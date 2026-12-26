@@ -63,7 +63,15 @@ button:disabled{cursor:not-allowed;opacity:.5}
 .retirer{color:#5c4f4b;font-size:14px;padding-left:0;margin-bottom:-10px}
 
 /* Réglages */
-.reglages{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end}
+.reglages{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px 20px;align-items:end}
+.pas{display:grid;gap:4px}.pas label{display:block}
+.pas div{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;background:var(--papier);color:var(--encre);border:2px solid var(--encre);border-radius:8px;overflow:hidden}
+.pas button{border:0;background:#efe6d8;font-weight:800;font-size:22px;line-height:1;min-height:46px}
+.pas button:hover:not(:disabled){background:#e2d6c2}.pas button:active:not(:disabled){background:var(--jaune)}
+.pas input{width:100%;border:0;background:none;text-align:center;font:400 20px/1 var(--titre);font-variant-numeric:tabular-nums;-moz-appearance:textfield;border-radius:0}
+.pas input::-webkit-inner-spin-button,.pas input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pas :focus-visible{outline-offset:-3px;box-shadow:none}
+.reglages select{width:100%}
 .reglages label{font-weight:600;display:grid;gap:4px;font-size:15px}
 select,.champ{background:var(--papier);color:var(--encre);border:2px solid var(--encre);border-radius:8px;padding:9px 12px;min-height:46px;font-size:16px;font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -84,10 +92,10 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 /* Le lecteur est 3 fois plus haut que l'écran : le titre YouTube reste hors cadre */
 .lecteur{position:absolute;left:0;top:-100%;width:100%;height:300%;pointer-events:none}
 .lecteur iframe{width:100%;height:100%;border:0;display:block}
-#image{position:absolute;inset:0;overflow:hidden;background:#000}
+#image{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;background:#000}
 #image img{position:absolute;max-width:none;transform-origin:0 0}
-.cache{position:absolute;inset:0;background:var(--gris);color:var(--encre);display:grid;place-items:center;text-align:center;overflow:hidden}
-.amorce{position:absolute;inset:0;background:
+.cache{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--gris);color:var(--encre);display:grid;place-items:center;text-align:center;overflow:hidden}
+.amorce{position:absolute;top:0;left:0;width:100%;height:100%;background:
   linear-gradient(var(--encre),var(--encre)) center/100% 2px no-repeat,linear-gradient(var(--encre),var(--encre)) center/2px 100% no-repeat,
   conic-gradient(#1c0f0e33 var(--a,0deg),#0000 0)}
 .amorce::before,.amorce::after{content:"";position:absolute;left:50%;top:50%;height:78%;aspect-ratio:1;border:3px solid var(--encre);border-radius:50%;transform:translate(-50%,-50%)}
@@ -121,14 +129,33 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .podium li:first-child{background:var(--jaune);padding-block:22px}
 .podium b{font:400 25px/1.1 var(--titre);overflow-wrap:anywhere}
 .podium .rang{font-size:30px}
+/* Salon : la télé montre, les téléphones répondent */
+.offre{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--rideau2);border-radius:10px;padding:14px 18px}
+.offre p{flex:1 1 260px}
+.offre form{display:flex;gap:10px;flex:1 1 100%}
+.offre .champ,#codeSalon{text-transform:uppercase;letter-spacing:.12em}
+.salon{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;background:var(--papier);color:var(--encre);border-radius:10px;padding:18px 22px}
+#qr svg{display:block;width:clamp(130px,24vw,230px);height:auto}
+.salon div+div{display:grid;gap:8px}
+#codeSalon{font:400 clamp(38px,8vw,64px)/1 var(--titre)}
+.billet .nomtel{font:400 20px/1.2 var(--titre);padding:6px 0;overflow-wrap:anywhere}
+.surtel{font-weight:600;color:#17683a}
+.attente{background:var(--papier);color:var(--encre);border-radius:10px;padding:16px 20px;font-weight:800;font-size:20px;text-align:center}
+#tel .gros{width:100%}
+@supports not (aspect-ratio:1){.ecran::before{content:"";display:block;padding-top:56.25%}.amorce::before{width:43.9%}.amorce::after{width:37.1%}}
+@media(min-width:1500px){
+  main{width:min(100% - 48px,1240px)}.reglages label{font-size:18px}.enseigne h1{font-size:58px}.enseigne p,.scores li,.essais{font-size:24px}
+  .poincons li{width:52px;height:62px;font-size:24px}.message{font-size:30px}.verdict strong{font-size:52px}.verdict{font-size:22px}.attente{font-size:30px}.etat{font-size:22px}
+}
 @media(max-width:560px){
+  .salon{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
   .billet{--t:92px;grid-template-columns:minmax(0,1fr) 92px;
     -webkit-mask:radial-gradient(circle 10px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
     mask:radial-gradient(circle 10px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
   .billet .corps{padding-inline:14px 12px}
   .repondre{flex-direction:column}.repondre input{flex:none;width:100%}
   .actions>.gros{width:100%}
-  .reglages label{flex:1 1 44%}.reglages select{width:100%}
+  .reglages{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pas div{grid-template-columns:44px minmax(0,1fr) 44px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -138,15 +165,30 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
   <header class="enseigne"><h1 id="titre">Blind test 2 secondes</h1><p id="sous">2 secondes d'extrait, et tu trouves d'où ça vient.</p></header>
 
   <section id="accueil" class="billets">
-    <p id="alerteFichier" class="alerte" hidden>YouTube refuse de jouer les vidéos quand la page est ouverte directement. Ferme cet onglet, puis double-clique sur <code>Lancer le blind test.bat</code> dans le même dossier.</p>
-    <h2>Qui joue, et sur quels thèmes ?</h2>
+    <p id="alerteFichier" class="alerte" hidden>YouTube refuse de jouer les vidéos quand la page est ouverte directement. Ferme cet onglet et double-clique sur <code>Lancer le blind test.bat</code>, ou va sur <code>kruikruik.github.io/blind-test</code>.</p>
+    <div class="offre" id="offre">
+      <button class="moyen" id="ouvrirSalon" type="button">Jouer sur la télé avec les téléphones</button>
+      <p>Cet écran montre les extraits, chacun répond sur son téléphone.</p>
+      <button class="lien" id="jaiCode" type="button">J'ai un code</button>
+      <form id="formCode" hidden><input class="champ" id="champCode" aria-label="Code affiché sur la télé" placeholder="Code" maxlength="5" size="8" autocomplete="off" spellcheck="false"><button class="moyen">Rejoindre</button></form>
+    </div>
+    <div class="salon" id="salon" hidden>
+      <div id="qr"></div>
+      <div><h2>Scanne avec ton téléphone</h2><p>Ou va sur <b>kruikruik.github.io/blind-test</b>, « J'ai un code » :</p><b id="codeSalon"></b><p id="etatSalon" role="status"></p></div>
+    </div>
+    <h2 id="titreJoueurs">Qui joue, et sur quels thèmes ?</h2>
     <div id="joueurs" class="billets"></div>
-    <div class="actions"><button class="moyen" id="ajouterJoueur" type="button">Ajouter un joueur</button><p>1 thème = 3 guess, puis 2 de plus par thème ajouté.</p></div>
+    <div class="actions"><button class="moyen" id="ajouterJoueur" type="button">Ajouter un joueur</button></div>
+    <h2>Les règles</h2>
     <div class="reglages">
-      <label for="manches">Extraits par joueur<select id="manches"><option>3</option><option selected>5</option><option>10</option></select></label>
-      <label for="revoirs">Revoir l'extrait<select id="revoirs"><option value="0">Jamais</option><option value="1" selected>1 fois</option><option value="99">Autant qu'on veut</option></select></label>
+      <div class="pas"><label for="duree">Secondes par extrait</label><div><input id="duree"></div></div>
+      <div class="pas"><label for="guessBase">Guess pour 1 thème</label><div><input id="guessBase"></div></div>
+      <div class="pas"><label for="guessPlus">Guess par thème en plus</label><div><input id="guessPlus"></div></div>
+      <div class="pas"><label for="manches">Extraits par joueur</label><div><input id="manches"></div></div>
+      <label for="revoirs">Revoir l'extrait<select id="revoirs"><option value="0">Jamais</option><option value="1" selected>1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option><option value="99">Autant qu'on veut</option></select></label>
       <label for="son">Son des vidéos<select id="son"><option value="1" selected>Avec</option><option value="0">Sans</option></select></label>
     </div>
+    <div class="actions"><p id="phraseGuess"></p><button class="lien" id="regleOrigine" type="button">Remettre les règles d'origine</button></div>
     <p id="erreurAccueil" class="alerte" role="alert" hidden></p>
     <div class="actions"><button class="gros" id="lancer" type="button">Lancer la partie</button></div>
     <details id="mesExtraits">
@@ -179,16 +221,17 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 
     <div id="zoneReponse" class="billets" hidden>
       <ul class="poincons" id="poincons"></ul>
+      <div id="attenteTel" class="billets" hidden><p class="attente" id="attenteNom"></p><div class="actions milieu"><button class="lien" id="repondreIci" type="button">Répondre sur cet écran</button></div></div>
       <form id="formReponse" class="repondre">
         <input id="reponse" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <button class="gros" id="proposer">Proposer</button>
       </form>
       <p class="message" id="message" role="status"></p>
       <p class="essais" id="essais"></p>
-      <div class="actions milieu">
+      <div class="actions milieu" id="aides">
         <button class="moyen" id="revoir" type="button">Revoir l'extrait</button>
         <button class="lien" id="passer" type="button">Je donne ma langue au chat</button>
-        <button class="lien" id="autre" type="button">Extrait raté, en tirer un autre</button>
+        <button class="lien" id="autre" type="button">Écran noir ou titre visible ? Autre extrait</button>
       </div>
     </div>
 
@@ -203,15 +246,46 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
     <ol class="podium" id="podium"></ol>
     <div class="actions milieu"><button class="gros" id="rejouer" type="button">Rejouer</button><button class="moyen" id="retour" type="button">Changer les joueurs</button></div>
   </section>
+
+  <section id="tel" class="billets" hidden>
+    <p id="tPerdu" class="alerte" role="status" hidden></p>
+    <form id="tInscription" class="billets">
+      <div class="billet"><div class="corps"><label for="tNom">Ton prénom</label><input id="tNom" maxlength="18" autocomplete="off" placeholder="Prénom">
+        <div class="themes" id="tThemes" role="group" aria-label="Tes thèmes"></div></div><div class="talon"><b id="tGuess"></b><span>guess</span></div></div>
+      <p id="tPhrase"></p>
+      <p id="tErreur" class="alerte" role="alert" hidden></p>
+      <button class="gros">Rejoindre la partie</button>
+    </form>
+    <div id="tJeu" class="billets" hidden>
+      <ul class="scores" id="tScores" aria-label="Joueurs"></ul>
+      <button class="gros" id="tAction" type="button"></button>
+      <div id="tReponse" class="billets">
+        <ul class="poincons" id="tPoincons"></ul>
+        <form id="tForm" class="repondre"><input id="tChamp" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="gros" id="tProposer">Proposer</button></form>
+      </div>
+      <p class="message" id="tMessage" role="status"></p>
+      <p class="essais" id="tEssais"></p>
+      <div class="actions milieu" id="tAides">
+        <button class="moyen" id="tRevoir" type="button"></button>
+        <button class="lien" id="tPasser" type="button">Je donne ma langue au chat</button>
+        <button class="lien" id="tAutre" type="button">Écran noir ou titre visible ? Autre extrait</button>
+      </div>
+      <div class="verdict" id="tVerdict"><span class="etat" id="tEtat"></span><strong id="tSolution"></strong><span id="tDetail"></span></div>
+      <ol class="podium" id="tPodium"></ol>
+      <div class="actions milieu"><button class="lien" id="tAccepter" type="button">Sa réponse était bonne, compter le point</button><button class="lien" id="tModifier" type="button">Changer mon prénom ou mes thèmes</button></div>
+    </div>
+  </section>
 </main>
 
 <script>
 {
 'use strict';
 /* ───────── Réglages du jeu ───────── */
-const DUREE = 2;          // secondes d'extrait montrées
+/* Règles réglables sur l'accueil : [minimum, maximum, pas, valeur d'origine] */
+const REGLES = {duree:[.5,15,.5,2], guessBase:[1,20,1,3], guessPlus:[0,10,1,2], manches:[1,30,1,5]};
+let DUREE = 2;            // secondes d'extrait montrées
 const AMORCE = 2.4;       // décompte 3-2-1 avant l'extrait
-const GUESS_BASE = 3, GUESS_PAR_THEME = 2;
+let GUESS_BASE = 3, GUESS_PAR_THEME = 2;
 const THEMES = {film:'Films', serie:'Séries', anime:'Animes', manga:'Mangas', webtoon:'Webtoons'};
 const UN_THEME = {film:'Film', serie:'Série', anime:'Anime', manga:'Manga', webtoon:'Webtoon'};
 
@@ -257,6 +331,9 @@ serie:[
 ['gpv7ayf_tyE','La Chronique des Bridgerton','bridgerton'],['X4bF_quwNtw','Lucifer'],['49_44FFKZ1M','Alice in Borderland'],
 ['IN5TD4VRcSM','All of Us Are Dead'],['85z53bAebsI','Suits : Avocats sur mesure','suits|avocats sur mesure']]};
 
+/* Passages repérés dans les vidéos : secondes où l'image est bien visible (ni fondu au noir, ni carton de texte) */
+const MOMENTS = {};
+
 /* Titres français et abréviations : si un titre contient la clé, ces réponses sont acceptées */
 const SURNOMS = {
 'shingeki no kyojin':'l attaque des titans|snk|aot|attack on titan','kimetsu no yaiba':'demon slayer|kny|les rodeurs de la nuit','boku no hero academia':'my hero academia|mha|bnha',
@@ -270,10 +347,15 @@ const SURNOMS = {
 
 /* ───────── Petits outils ───────── */
 const $ = id => document.getElementById(id);
+const remplir = (e,...n) => {e.textContent='';e.append(...n)};
 const hasard = a => a[Math.floor(Math.random()*a.length)];
-const lire = (k,d) => {try{return JSON.parse(localStorage.getItem('bt2s.'+k)) ?? d}catch{return d}};
+const lire = (k,d) => {try{const v=JSON.parse(localStorage.getItem('bt2s.'+k));return v===null?d:v}catch{return d}};
 const ecrire = (k,v) => {try{localStorage.setItem('bt2s.'+k,JSON.stringify(v))}catch{}};
 const pause = ms => new Promise(r => setTimeout(r,ms));
+const virgule = n => String(n).replace('.',',');
+const secondes = n => virgule(n)+(n>=2?' secondes':' seconde');
+const nomJeu = () => 'Blind test '+secondes(DUREE), sousJeu = () => secondes(DUREE)+' d\'extrait, et tu trouves d\'où ça vient.';
+const phraseGuess = () => `1 thème = ${GUESS_BASE} guess${GUESS_PAR_THEME?`, puis ${GUESS_PAR_THEME} de plus par thème ajouté`:', quel que soit le nombre de thèmes'}.`;
 const pluriel = (n,m) => n+' '+m+(n>1?'s':'');
 
 /* ───────── Comparaison des réponses ───────── */
@@ -320,7 +402,7 @@ const DEMANDES = {
   manga:  {pages:3, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"JP"'},
   webtoon:{pages:3, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"KR"'}};
 const enCours = {};
-const chargerAnilist = theme => enCours[theme] ??= (async () => {
+const chargerAnilist = theme => enCours[theme] || (enCours[theme] = (async () => {
   let c = lire('anilist2.'+theme,null);
   if(!c || Date.now()-c.quand>7*864e5 || !c.liste.length){
     const liste=[];
@@ -330,11 +412,11 @@ const chargerAnilist = theme => enCours[theme] ??= (async () => {
           body:JSON.stringify({query:`query($p:Int){Page(page:$p,perPage:50){media(${DEMANDES[theme].filtre},isAdult:false,sort:POPULARITY_DESC){id title{romaji english native} synonyms trailer{id site} bannerImage coverImage{large}}}}`,variables:{p}})});
         if(!r.ok) throw new Error('AniList '+r.status);
         for(const m of (await r.json()).data.Page.media){
-          const v = m.trailer?.site==='youtube' ? m.trailer.id : null;
-          if(theme==='anime' ? v : m.bannerImage) liste.push({id:m.id,t:m.title,s:m.synonyms||[],v,b:m.bannerImage,c:m.coverImage?.large});
+          const v = m.trailer&&m.trailer.site==='youtube' ? m.trailer.id : null;
+          if(theme==='anime' ? v : m.bannerImage) liste.push({id:m.id,t:m.title,s:m.synonyms||[],v,b:m.bannerImage,c:m.coverImage&&m.coverImage.large});
         }
       }
-    }catch(e){ console.warn(e); if(!liste.length && !c?.liste.length){delete enCours[theme];throw e} }
+    }catch(e){ console.warn(e); if(!liste.length && !(c&&c.liste.length)){delete enCours[theme];throw e} }
     if(liste.length){c={quand:Date.now(),liste};ecrire('anilist2.'+theme,c)}
   }
   stock[theme] = c.liste.map(m => {
@@ -342,7 +424,7 @@ const chargerAnilist = theme => enCours[theme] ??= (async () => {
     return fabriquer(theme,'al:'+m.id,titre,[m.t.romaji,m.t.native,...m.s],theme==='anime'?{video:m.v,autre}:{image:m.b,couverture:m.c,autre});
   });
   recalculer();
-})();
+})());
 const recalculer = () => {toutesCles = new Set(Object.values(stock).flat().concat(mes).flatMap(i=>i.cles))};
 
 /* ───────── Mes extraits (gardés dans le navigateur) ───────── */
@@ -352,7 +434,7 @@ const operation = async (mode,f) => {const b=await base;return new Promise((ok,k
 const chargerMes = async () => {
   try{ mes=(await operation('readonly',s=>s.getAll())).map(e=>fabriquer(e.theme,e.id,e.titre,e.alias,{video:e.video,fichier:e.fichier})) }catch{ mes=[] }
   recalculer(); $('nbMes').textContent=mes.length;
-  $('listeMes').replaceChildren(...mes.map(m=>{
+  remplir($('listeMes'),...mes.map(m=>{
     const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
     s.textContent=`${m.titre} · ${UN_THEME[m.theme]}, ${m.video?'vidéo':'image'}`;
     b.className='lien';b.type='button';b.textContent='Retirer';b.setAttribute('aria-label','Retirer '+m.titre);
@@ -388,7 +470,7 @@ let jeton=0;                                                // change dès qu'on
 class Annule extends Error{}
 
 let lecteur=null, pretYt=null, erreurYt=null;
-const preparerYt = () => pretYt ??= new Promise((ok,ko)=>{
+const preparerYt = () => pretYt || (pretYt = new Promise((ok,ko)=>{
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
   s.onerror=()=>{pretYt=null;ko(new Error('youtube'))};
   window.onYouTubeIframeAPIReady=()=>{
@@ -397,9 +479,10 @@ const preparerYt = () => pretYt ??= new Promise((ok,ko)=>{
       events:{onReady:()=>ok(),onError:e=>{erreurYt=e.data}}});
   };
   document.head.append(s);
-});
+}));
 const etatYt = () => {try{return lecteur.getPlayerState()}catch{return -1}};
 const tempsYt = () => {try{return lecteur.getCurrentTime()||0}catch{return 0}};
+const videoChargee = () => {try{return lecteur.getVideoData().video_id}catch{return null}};
 const attendre = async (test,limite,j) => {const fin=performance.now()+limite;
   while(!test()){if(j!==jeton)throw new Annule;if(erreurYt!==null)throw new Error('yt'+erreurYt);if(performance.now()>fin)throw new Error('delai');await image()}};
 
@@ -415,22 +498,27 @@ const preparerVideo = async (item,j) => {
   await Promise.race([preparerYt(),pause(15000).then(()=>{throw new Error('youtube')})]);
   if(j!==jeton) throw new Annule;
   lecteur.mute();lecteur.loadVideoById(item.video);
-  await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&(lecteur.getVideoData?.()?.video_id??item.video)===item.video,20000,j);
+  try{lecteur.unloadModule('captions')}catch{}              // pas de sous-titres : ils aideraient à trouver
+  await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&videoChargee()===item.video,20000,j);
   const d=item.duree=lecteur.getDuration();                 // ni logos du début, ni titre de fin
   item.attente=Math.max(0,Math.min(ICONE,d-AMORCE-DUREE-1));
-  await jouerDepuis(Math.max(0,Math.min(d*(.08+Math.random()*.45),d-item.attente-AMORCE-DUREE-1)),j);
+  item.debuts=(MOMENTS[item.video]||[]).map(s=>s-DUREE/2).filter(s=>s>=0&&s+DUREE<d);
+  await jouerDepuis(departPour(item,item.debuts.length?hasard(item.debuts):d*(.4+Math.random()*.25)),j);
 };
+const departPour = (item,debut) => Math.max(0,Math.min(debut,item.duree-DUREE-1)-AMORCE-item.attente-.4);
 const montrerVideo = async (item,j) => {
   $('image').hidden=true;$('cadreYt').hidden=false;
   const iconePartie=()=>performance.now()-marque>=item.attente*1000;
   if(item.debut===undefined){
-    await (item.prep??=preparerVideo(item,j));
+    await (item.prep=item.prep||preparerVideo(item,j));
     await attendre(iconePartie,20000,j);
-    const d=item.duree,t=tempsYt();                         // le joueur a trop attendu : la vidéo approche de la fin
-    if(etatYt()!==1||(d>30&&t>d*.78)||t+AMORCE+DUREE+.3>d){
-      await jouerDepuis(Math.max(0,Math.min(d*.1,d-item.attente-AMORCE-DUREE-1)),j);await attendre(iconePartie,20000,j);
+    const d=item.duree, suivant=()=>item.debuts.find(s=>s>=tempsYt()+AMORCE&&s<tempsYt()+AMORCE+8);
+    const tropTard=()=>etatYt()!==1||tempsYt()>d*.8||tempsYt()+AMORCE+DUREE+.3>d;
+    if(item.debuts.length?suivant()===undefined:(d>30&&tropTard())){   // le joueur a attendu : on revient à un bon passage
+      await jouerDepuis(departPour(item,item.debuts.length?hasard(item.debuts):d*(.3+Math.random()*.3)),j);await attendre(iconePartie,20000,j);
     }
-    item.debut=Math.max(.1,Math.min(tempsYt()+AMORCE,d-DUREE-.3));
+    item.debut=Math.max(.1,Math.min(item.debuts.length&&suivant()!==undefined?suivant():tempsYt()+AMORCE,d-DUREE-.3));
+    await attendre(()=>tempsYt()>=item.debut-AMORCE,15000,j);
   }else{
     lecteur.mute();await jouerDepuis(Math.max(0,item.debut-AMORCE-item.attente),j);
     await attendre(()=>tempsYt()>=item.debut-AMORCE,20000,j);
@@ -439,7 +527,7 @@ const montrerVideo = async (item,j) => {
   if($('son').value==='1'){lecteur.unMute();lecteur.setVolume(100)}
   $('cache').hidden=true;
   let vu=0,avant=performance.now();                         // on ne compte que le temps réellement joué
-  const limite=avant+9000;
+  const limite=avant+DUREE*1000+7000;
   while(vu<DUREE&&performance.now()<limite){await image();if(j!==jeton)throw new Annule;const m=performance.now();if(etatYt()===1)vu+=(m-avant)/1000;avant=m}
   cacher('Alors, c\'était quoi ?');lecteur.mute();lecteur.pauseVideo();
 };
@@ -462,9 +550,9 @@ const preparerImage = async item => {
 };
 const montrerImage = async (item,j) => {
   $('cadreYt').hidden=true;$('image').hidden=false;
-  await (item.prep??=preparerImage(item));
+  await (item.prep=item.prep||preparerImage(item));
   if(j!==jeton) throw new Annule;
-  $('image').replaceChildren(item.img);placer(item.img,item.zone);
+  remplir($('image'),item.img);placer(item.img,item.zone);
   let t0=performance.now(),r;
   while((r=AMORCE-(performance.now()-t0)/1000)>0){decompter(r);await image();if(j!==jeton)throw new Annule}
   $('cache').hidden=true;t0=performance.now();
@@ -472,7 +560,7 @@ const montrerImage = async (item,j) => {
   cacher('Alors, c\'était quoi ?');
 };
 const montrer = (item,j) => item.video ? montrerVideo(item,j) : montrerImage(item,j);
-const couper = () => {jeton++;try{lecteur?.mute();lecteur?.pauseVideo()}catch{}};
+const couper = () => {jeton++;try{lecteur.mute();lecteur.pauseVideo()}catch{}};
 const devoiler = item => {                                  // après la réponse : on laisse voir la suite
   $('cache').hidden=true;
   if(item.video){try{lecteur.seekTo(Math.max(0,item.debut||0),true);if($('son').value==='1')lecteur.unMute();lecteur.playVideo()}catch{}}
@@ -480,22 +568,53 @@ const devoiler = item => {                                  // après la répons
 };
 
 /* ───────── Écran d'accueil ───────── */
-let joueurs = lire('joueurs',null) || [{nom:'',themes:['film','serie']},{nom:'',themes:['anime']}];
+let joueurs = lire('joueurs',null) || [];
+if(!joueurs.length) joueurs = [{nom:'',themes:['film','serie']},{nom:'',themes:['anime']}];
+const garderJoueurs = () => ecrire('joueurs',joueurs.filter(j=>!j.tel));
 const nbGuess = j => j.themes.length ? GUESS_BASE+GUESS_PAR_THEME*(j.themes.length-1) : 0;
 const dessinerJoueurs = () => {
-  $('joueurs').replaceChildren(...joueurs.map((j,i)=>{
+  remplir($('joueurs'),...joueurs.map((j,i)=>{
     const d=document.createElement('div');d.className='billet';
+    if(j.tel){                                              // inscrit depuis son téléphone : il y change lui-même ses thèmes
+      d.innerHTML='<div class="corps"><p class="nomtel"></p><p class="surtel">Sur son téléphone</p><p class="t"></p><button type="button" class="lien retirer">Retirer ce joueur</button></div><div class="talon"><b></b><span>guess</span></div>';
+      d.querySelector('.nomtel').textContent=j.nom;d.querySelector('.t').textContent=j.themes.map(t=>THEMES[t]).join(', ');d.querySelector('b').textContent=nbGuess(j);
+      d.querySelector('.retirer').onclick=()=>{salon.exclus.add(j.tel);joueurs.splice(joueurs.indexOf(j),1);dessinerJoueurs()};
+      return d;
+    }
     d.innerHTML=`<div class="corps"><label for="nom${i}">Joueur ${i+1}</label><input id="nom${i}" maxlength="18" autocomplete="off" placeholder="Prénom">
       <div class="themes" role="group" aria-label="Thèmes du joueur ${i+1}">${Object.entries(THEMES).map(([k,v])=>`<button type="button" class="theme" data-t="${k}">${v}</button>`).join('')}</div>
       ${joueurs.length>1?`<button type="button" class="lien retirer">Retirer ce joueur</button>`:''}</div><div class="talon"><b></b><span>guess</span></div>`;
-    const maj=()=>{d.querySelector('b').textContent=nbGuess(j);d.querySelectorAll('.theme').forEach(b=>b.setAttribute('aria-pressed',j.themes.includes(b.dataset.t)));ecrire('joueurs',joueurs)};
-    const nom=d.querySelector('input');nom.value=j.nom;nom.oninput=()=>{j.nom=nom.value;ecrire('joueurs',joueurs)};
+    const maj=()=>{d.querySelector('b').textContent=nbGuess(j);d.querySelectorAll('.theme').forEach(b=>b.setAttribute('aria-pressed',j.themes.includes(b.dataset.t)));garderJoueurs()};
+    const nom=d.querySelector('input');nom.value=j.nom;nom.oninput=()=>{j.nom=nom.value;garderJoueurs()};
     d.querySelectorAll('.theme').forEach(b=>b.onclick=()=>{const t=b.dataset.t;j.themes=j.themes.includes(t)?j.themes.filter(x=>x!==t):[...j.themes,t];maj()});
-    const r=d.querySelector('.retirer');if(r)r.onclick=()=>{joueurs.splice(i,1);ecrire('joueurs',joueurs);dessinerJoueurs()};
+    const r=d.querySelector('.retirer');if(r)r.onclick=()=>{joueurs.splice(i,1);garderJoueurs();dessinerJoueurs()};
     maj();return d}));
 };
 $('ajouterJoueur').onclick=()=>{joueurs.push({nom:'',themes:['film']});dessinerJoueurs();$('nom'+(joueurs.length-1)).focus()};
-for(const id of ['manches','revoirs','son']){const v=lire(id,null);if(v!==null&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).onchange=()=>ecrire(id,$(id).value)}
+const lireRegle = id => {                                   // accepte « 2,5 » et ramène dans les limites
+  const [min,max,pas,origine]=REGLES[id], v=parseFloat(String($(id).value).replace(',','.'));
+  return Number.isFinite(v)?Math.min(max,Math.max(min,Math.round(v/pas)*pas)):origine;
+};
+const appliquerRegles = () => {
+  for(const id in REGLES){const v=lireRegle(id),[min,max]=REGLES[id],[moins,plus]=$(id).parentNode.querySelectorAll('button');
+    $(id).value=virgule(v);moins.disabled=v<=min;plus.disabled=v>=max;ecrire(id,String(v))}
+  DUREE=lireRegle('duree');GUESS_BASE=lireRegle('guessBase');GUESS_PAR_THEME=lireRegle('guessPlus');
+  $('phraseGuess').textContent=phraseGuess();if(visible('accueil'))enseigne(nomJeu(),sousJeu());dessinerJoueurs();
+};
+const visible = id => !$(id).hidden;
+const installerRegles = () => {
+  for(const id in REGLES){
+    const e=$(id),nom=e.parentNode.previousElementSibling.textContent,v=parseFloat(lire(id,null));
+    e.type='text';e.inputMode=id==='duree'?'decimal':'numeric';e.autocomplete='off';e.value=Number.isFinite(v)?v:REGLES[id][3];
+    const bouton=(signe,sens,mot)=>{const b=document.createElement('button');b.type='button';b.textContent=signe;b.setAttribute('aria-label',mot+' : '+nom);b.onclick=()=>{e.value=lireRegle(id)+sens*REGLES[id][2];appliquerRegles()};return b};
+    e.before(bouton('−',-1,'Moins'));e.after(bouton('+',1,'Plus'));
+    e.onchange=appliquerRegles;e.onfocus=()=>e.select();
+    e.onkeydown=k=>{const s=k.key==='ArrowUp'?1:k.key==='ArrowDown'?-1:0;if(s){k.preventDefault();e.value=lireRegle(id)+s*REGLES[id][2];appliquerRegles()}else if(k.key==='Enter')appliquerRegles()};
+  }
+  $('regleOrigine').onclick=()=>{for(const id in REGLES)$(id).value=REGLES[id][3];appliquerRegles()};
+  appliquerRegles();
+};
+for(const id of ['revoirs','son']){const v=lire(id,null);if(v!==null&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).onchange=()=>ecrire(id,$(id).value)}
 $('aTheme').innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('aTheme').value='manga';
 $('alerteFichier').hidden=location.protocol!=='file:';
 
@@ -506,7 +625,8 @@ const enseigne = (t,s) => {$('titre').textContent=t;$('sous').textContent=s};
 const erreur = m => {$('erreurAccueil').textContent=m;$('erreurAccueil').hidden=!m};
 
 const commencer = async () => {
-  erreur('');
+  erreur('');appliquerRegles();
+  if(!joueurs.length) return erreur(salon?'Personne n\'a encore rejoint : scanne le QR code avec un téléphone.':'Ajoute au moins un joueur.');
   const vide=joueurs.findIndex(j=>!j.themes.length);
   if(vide>=0) return erreur(`${joueurs[vide].nom.trim()||'Joueur '+(vide+1)} n'a pas de thème : choisis-en au moins un.`);
   const voulus=[...new Set(joueurs.flatMap(j=>j.themes))], enLigne=voulus.filter(t=>DEMANDES[t]);
@@ -515,14 +635,14 @@ const commencer = async () => {
   const rates=[];
   for(const t of enLigne) try{await chargerAnilist(t)}catch{if(!mes.some(m=>m.theme===t))rates.push(THEMES[t])}
   $('lancer').disabled=false;$('lancer').textContent='Lancer la partie';
-  if(rates.length){ecran('accueil');enseigne('Blind test 2 secondes','2 secondes d\'extrait, et tu trouves d\'où ça vient.');
+  if(rates.length){ecran('accueil');enseigne(nomJeu(),sousJeu());
     return erreur(`La liste ${rates.join(' et ')} n'a pas pu se charger (AniList ne répond pas). Vérifie ta connexion et réessaie dans une minute, ou retire ${rates.length>1?'ces thèmes':'ce thème'}.`)}
-  partie={joueurs:joueurs.map((j,i)=>({nom:j.nom.trim()||'Joueur '+(i+1),themes:[...j.themes],guess:nbGuess(j),points:0,utilises:0})),manches:+$('manches').value,n:0,vus:new Set()};
+  partie={joueurs:joueurs.map((j,i)=>({nom:j.nom.trim()||'Joueur '+(i+1),tel:j.tel,themes:[...j.themes],guess:nbGuess(j),points:0,utilises:0})),manches:lireRegle('manches'),n:0,vus:new Set(),casses:new Set()};
   ecran('jeu');nouveauTour();
 };
 const tirer = j => {                                        // un thème au hasard, puis une œuvre pas encore vue
   const recents=new Set(lire('recents',[])), themes=[...j.themes].sort(()=>Math.random()-.5);
-  const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!partie.casses?.has(i.id)&&!partie.vus.has(i.theme+i.saga));
+  const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!partie.casses.has(i.id)&&!partie.vus.has(i.theme+i.saga));
   for(const neuf of [true,false]) for(const t of themes){
     const l=dispo(t).filter(i=>!neuf||!recents.has(i.id));
     if(!l.length) continue;
@@ -531,25 +651,27 @@ const tirer = j => {                                        // un thème au hasa
   }
   return null;
 };
-const dessinerScores = () => $('scores').replaceChildren(...partie.joueurs.map(j=>{const li=document.createElement('li');li.textContent=`${j.nom} : ${j.points}`;li.className=j===tour?.joueur?'actif':'';return li}));
+const dessinerScores = () => remplir($('scores'),...partie.joueurs.map(j=>{const li=document.createElement('li');li.textContent=`${j.nom} : ${j.points}`;li.className=tour&&j===tour.joueur?'actif':'';return li}));
 const nouveauTour = () => {
   couper();
   const N=partie.joueurs.length;
   if(partie.n>=N*partie.manches) return finir();
   const joueur=partie.joueurs[partie.n%N];
-  tour={joueur,reste:joueur.guess,essais:[],revoirs:+$('revoirs').value,item:null,fini:false};
+  tour={joueur,ici:!joueur.tel,reste:joueur.guess,essais:[],revoirs:+$('revoirs').value,item:null,fini:false};
   enseigne('À '+joueur.nom+' de jouer',`Extrait ${Math.floor(partie.n/N)+1} sur ${partie.manches} · ${joueur.guess} guess`);
-  dessinerScores();cacher('Prêt ? L\'extrait ne dure que 2 secondes.');
+  dessinerScores();cacher('Prêt ? L\'extrait dure '+secondes(DUREE)+'.');
   $('zonePret').hidden=false;$('zoneReponse').hidden=true;$('zoneVerdict').hidden=true;$('voir').disabled=false;$('voir').focus({preventScroll:true});
   const item=tour.avance=tirer(joueur);                     // préparé pendant que le joueur s'installe
   if(item){item.prep=item.video?preparerVideo(item,jeton):preparerImage(item);item.prep.catch(()=>{})}
 };
+const TACTILE = matchMedia('(pointer:coarse)').matches;      // sur téléphone, le clavier cacherait l'extrait et les boutons
+const viser = () => {if(tour.ici&&!TACTILE)$('reponse').focus({preventScroll:true})};
 const occuper = o => {for(const id of ['proposer','passer','autre'])$(id).disabled=o;$('revoir').disabled=o||tour.revoirs<=0;$('revoir').hidden=+$('revoirs').value===0};
 const projeter = async nouveau => {
   const j=nouveau&&tour.avance?jeton:++jeton;
   $('zonePret').hidden=true;$('zoneReponse').hidden=false;occuper(true);dessinerEssais();
   if(nouveau) $('message').textContent='';
-  let pannes=0;
+  let pannes=0;tour.panne='';
   while(true){
     if(nouveau||!tour.item){tour.item=tour.avance||tirer(tour.joueur);tour.avance=null;if(!tour.item){enPanne('Il n\'y a plus d\'extrait disponible pour ces thèmes. Ajoutes-en, ou choisis plus de thèmes.');return}}
     cacher('L\'extrait se prépare…');
@@ -557,27 +679,31 @@ const projeter = async nouveau => {
     catch(e){
       if(e instanceof Annule||j!==jeton) return;
       console.warn('Extrait écarté',tour.item.id,e.message);
-      (partie.casses??=new Set).add(tour.item.id);nouveau=true;
+      partie.casses.add(tour.item.id);nouveau=true;
       if(e.message==='yt153'||e.message==='youtube'){enPanne(e.message==='yt153'?'YouTube bloque la lecture dans ce navigateur. Essaie avec Chrome, sans bloqueur de pub.':'YouTube ne répond pas. Vérifie ta connexion.');return}
       if(++pannes>=6){enPanne('Plusieurs extraits de suite ne se lancent pas. Vérifie ta connexion, puis réessaie.');return}
     }
   }
   partie.vus.add(tour.item.theme+tour.item.saga);ecrire('recents',[...lire('recents',[]).filter(x=>x!==tour.item.id),tour.item.id].slice(-120));
-  occuper(false);$('reponse').focus({preventScroll:true});
+  occuper(false);viser();
 };
-const enPanne = m => {couper();cacher(m);$('zoneReponse').hidden=true;$('zonePret').hidden=false;$('voir').disabled=false;tour.item=null};
+const enPanne = m => {couper();tour.panne=m;cacher(m);$('zoneReponse').hidden=true;$('zonePret').hidden=false;$('voir').disabled=false;tour.item=null};
 const dessinerEssais = () => {
+  $('attenteTel').hidden=tour.ici;$('formReponse').hidden=$('aides').hidden=!tour.ici;
+  $('attenteNom').textContent=tour.joueur.nom+' répond sur son téléphone';
   const total=tour.joueur.guess, uses=total-tour.reste;
   $('poincons').innerHTML=Array.from({length:total},(_,i)=>`<li class="${i<uses?'use':''}">${i<uses?'✕':i+1}</li>`).join('');
   $('poincons').setAttribute('aria-label',`${tour.reste} guess restants sur ${total}`);
   $('autre').hidden=tour.essais.length>0;                   // on ne change plus d'extrait après une réponse
-  $('essais').replaceChildren(...tour.essais.map(t=>{const s=document.createElement('s');s.textContent=t;return s}));
+  remplir($('essais'),...tour.essais.map(t=>{const s=document.createElement('s');s.textContent=t;return s}));
   $('revoir').textContent=tour.revoirs>0&&tour.revoirs<50?`Revoir l'extrait (${tour.revoirs})`:'Revoir l\'extrait';
 };
-$('formReponse').onsubmit=e=>{
-  e.preventDefault();if($('proposer').disabled||tour.fini)return;
-  const r=$('reponse').value.trim();if(!r)return $('message').textContent='Écris un titre avant de proposer.';
-  $('reponse').value='';$('reponse').focus({preventScroll:true});
+$('formReponse').onsubmit=e=>{e.preventDefault();proposer($('reponse').value)};
+$('repondreIci').onclick=()=>{tour.ici=true;dessinerEssais();viser()};
+const proposer=texte=>{
+  if($('proposer').disabled||!tour||tour.fini)return;
+  const r=texte.trim();if(!r)return $('message').textContent='Écris un titre avant de proposer.';
+  $('reponse').value='';viser();
   if(tour.essais.some(x=>cle(x)===cle(r))) return $('message').textContent='Déjà proposé, ça ne compte pas.';
   tour.reste--;tour.joueur.utilises++;
   if(estJuste(r,tour.item)) return conclure(true);
@@ -602,11 +728,12 @@ const finir = () => {
   const l=[...partie.joueurs].sort((a,b)=>b.points-a.points||a.utilises-b.utilises), max=l[0];
   const egal=l.filter(j=>j.points===max.points&&j.utilises===max.utilises);
   enseigne(l.length===1?'Partie terminée':egal.length>1?'Égalité !':max.nom+' gagne !',l.length>1?'À égalité de points, celui qui a utilisé le moins de guess passe devant.':'');
-  $('podium').replaceChildren(...l.map(j=>{const li=document.createElement('li'),rang=l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1;
+  remplir($('podium'),...l.map(j=>{const li=document.createElement('li'),rang=l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1;
     li.innerHTML=`<b class="rang">${rang}</b><b class="n"></b><span>${j.points} sur ${partie.manches}<br>${j.utilises} guess</span>`;li.querySelector('.n').textContent=j.nom;return li}));
+  partie.classement=l.map(j=>({nom:j.nom,points:j.points,utilises:j.utilises,rang:l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1}));
   ecran('fin');$('rejouer').focus({preventScroll:true});
 };
-const accueil = () => {couper();tour=null;enseigne('Blind test 2 secondes','2 secondes d\'extrait, et tu trouves d\'où ça vient.');dessinerJoueurs();ecran('accueil')};
+const accueil = () => {couper();tour=null;enseigne(nomJeu(),sousJeu());dessinerJoueurs();ecran('accueil')};
 
 $('lancer').onclick=commencer;$('rejouer').onclick=commencer;$('retour').onclick=accueil;$('quitter').onclick=()=>partie.n?finir():accueil();
 $('voir').onclick=()=>projeter(true);
@@ -616,7 +743,191 @@ $('passer').onclick=()=>conclure(false);
 $('accepter').onclick=()=>{tour.joueur.points++;$('etat').textContent='Point accordé';$('etat').className='etat ok';$('accepter').hidden=true;dessinerScores()};
 $('suivant').onclick=()=>{partie.n++;nouveauTour()};
 
-dessinerJoueurs();recalculer();chargerMes();
+/* ───────── Salon : télé + téléphones ─────────
+   La télé mène la partie et publie son état ; les téléphones envoient leurs actions.
+   Les messages passent par deux relais publics gratuits, chiffrés avec une clé tirée du code affiché. */
+const RELAIS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const PAGE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://kruikruik.github.io/blind-test/';
+const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ', FORME_CODE=/^[A-HJ-NP-Z]{5}$/;
+const texteEnOctets=s=>new TextEncoder().encode(s), alea=n=>crypto.getRandomValues(new Uint8Array(n));
+const coller=(...m)=>{const o=new Uint8Array(m.reduce((s,x)=>s+x.length,0));let i=0;for(const x of m){o.set(x,i);i+=x.length}return o};
+
+const relier=async(code,moi,autre,recevoir)=>{             // renvoie {envoyer, enLigne, reveiller}
+  const empreinte=new Uint8Array(await crypto.subtle.digest('SHA-256',texteEnOctets('bt2s sujet '+code)));
+  const sujet='bt2s/'+[...empreinte.slice(0,10)].map(x=>x.toString(16).padStart(2,'0')).join('')+'/';
+  const cleAes=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',texteEnOctets('bt2s cle '+code)),'AES-GCM',false,['encrypt','decrypt']);
+  const paquet=(type,...corps)=>{const c=coller(...corps),l=[];let n=c.length;do{let b=n%128;n=n>>7;l.push(n?b|128:b)}while(n);return coller([type],l,c)};
+  const chaine=s=>{const b=texteEnOctets(s);return coller([b.length>>8,b.length&255],b)};
+  const lignes=RELAIS.map(url=>{                            // petit client MQTT 3.1.1
+    const L={pret:false,ws:null};let essai=0,minuterie=0,reste=new Uint8Array(0);
+    const ouvrir=()=>{
+      clearTimeout(minuterie);let ws;
+      const retenter=()=>{if(L.ws!==ws)return;L.pret=false;L.ws=null;clearTimeout(minuterie);minuterie=setTimeout(ouvrir,Math.min(8000,700*2**essai++))};
+      try{ws=L.ws=new WebSocket(url,'mqtt')}catch{L.ws=ws=null;return}
+      ws.binaryType='arraybuffer';reste=new Uint8Array(0);
+      ws.onopen=()=>ws.send(paquet(0x10,chaine('MQTT'),[4,2,0,40],chaine('bt2s'+[...alea(8)].map(x=>x.toString(16)).join(''))));
+      ws.onclose=ws.onerror=retenter;
+      ws.onmessage=e=>{
+        reste=coller(reste,new Uint8Array(e.data));
+        while(reste.length>1){
+          let n=0,m=1,i=1,b;do{if(i>=reste.length)return;b=reste[i++];n+=(b&127)*m;m*=128}while(b&128);
+          if(reste.length<i+n)return;
+          const type=reste[0]>>4,c=reste.slice(i,i+n);reste=reste.slice(i+n);
+          if(type===2){if(c[1])return ws.close();ws.send(paquet(0x82,[0,1],chaine(sujet+autre),[0]))}
+          else if(type===9){L.pret=true;essai=0}
+          else if(type===3) ouvrirMessage(c.slice(2+c[0]*256+c[1]));
+        }
+      };
+    };
+    L.ouvrir=ouvrir;ouvrir();return L;
+  });
+  const ouvrirMessage=async o=>{try{recevoir(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},cleAes,o.slice(12)))))}catch{}};
+  setInterval(()=>lignes.forEach(L=>{if(L.pret)try{L.ws.send(new Uint8Array([0xC0,0]))}catch{}}),20000);
+  return{
+    envoyer:async objet=>{const iv=alea(12),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},cleAes,texteEnOctets(JSON.stringify(objet))));
+      const p=paquet(0x30,chaine(sujet+moi),iv,c);lignes.forEach(L=>{if(L.pret&&L.ws.readyState===1)try{L.ws.send(p)}catch{}})},
+    enLigne:()=>lignes.some(L=>L.pret),
+    reveiller:()=>lignes.forEach(L=>{if(!L.ws||L.ws.readyState>1)L.ouvrir()})};
+};
+
+/* Côté télé */
+let salon=null;
+const phase=()=>visible('accueil')?($('lancer').disabled?'charge':'salon'):visible('fin')?'fin':visible('zoneVerdict')?'verdict':visible('zonePret')?'pret':$('proposer').disabled?'extrait':'reponse';
+const etatTele=()=>{
+  const p=phase(), e={p,regles:[DUREE,GUESS_BASE,GUESS_PAR_THEME],vus:salon.vus,exclus:[...salon.exclus],alerte:p==='salon'?$('erreurAccueil').textContent:''};
+  if(p==='salon'||p==='charge') e.joueurs=joueurs.map(j=>({id:j.tel||'',nom:j.nom.trim()||'Joueur',guess:nbGuess(j)}));
+  else{
+    e.joueurs=partie.joueurs.map(j=>({id:j.tel||'',nom:j.nom,points:j.points}));
+    if(p==='fin') e.classement=partie.classement;
+    else{e.n=partie.n;e.actif=partie.joueurs.indexOf(tour.joueur);e.sous=visible('zoneVerdict')?'':$('sous').textContent;e.total=tour.joueur.guess;e.reste=tour.reste;e.essais=tour.essais;e.message=$('message').textContent;
+      e.revoir=+$('revoirs').value?tour.revoirs:-1;e.autre=!tour.essais.length;if(p==='pret')e.alerte=tour.panne||''}
+    if(p==='verdict') Object.assign(e,{etat:$('etat').textContent,ok:$('etat').classList.contains('ok'),solution:$('solution').textContent,detail:$('detail').textContent,accepter:visible('accepter'),suivant:$('suivant').textContent});
+  }
+  return e;
+};
+const recevoirTele=m=>{
+  if(typeof m.id!=='string'||!m.id) return;
+  const id=m.id.slice(0,24);
+  if(m.a==='ici'){                                          // présence, envoyée toutes les 3 s : inscrit ou met à jour le joueur
+    if(m.retour) salon.exclus.delete(id);
+    if(salon.exclus.has(id)) return;
+    const nom=String(m.nom||'').trim().slice(0,18)||'Joueur', themes=Object.keys(THEMES).filter(t=>Array.isArray(m.themes)&&m.themes.includes(t));
+    if(!themes.length) return;
+    let j=joueurs.find(x=>x.tel===id);
+    if(!j){if(joueurs.length>=20)return;j={tel:id};joueurs.push(j)}
+    if(j.nom!==nom||j.themes.join()!==themes.join()){j.nom=nom;j.themes=themes;if(visible('accueil')&&!$('lancer').disabled){dessinerJoueurs();erreur('')}}
+    return;
+  }
+  if(!(m.q>(salon.vus[id]||0))) return;                     // déjà reçu par l'autre relais
+  salon.vus[id]=m.q;
+  if(m.a==='lancer'){if(visible('accueil'))$('lancer').click();else if(visible('fin'))$('rejouer').click();return}
+  if(m.a==='retour'){if(visible('fin'))$('retour').click();return}
+  if(!partie||!tour||m.n!==partie.n||!visible('jeu')) return;
+  const p=phase();
+  if(p==='verdict'){if(m.a==='suivant')$('suivant').click();if(m.a==='accepter'&&visible('accepter'))$('accepter').click();return}
+  if(tour.joueur.tel!==id) return;                          // pour le reste, c'est à lui de jouer
+  if(m.a==='voir'&&p==='pret') $('voir').click();
+  else if(p==='reponse'){
+    if(m.a==='guess') proposer(String(m.v||'').slice(0,120));
+    else if(m.a==='revoir'&&tour.revoirs>0) $('revoir').click();
+    else if(m.a==='autre'&&!tour.essais.length) $('autre').click();
+    else if(m.a==='passer') $('passer').click();
+  }
+};
+$('ouvrirSalon').onclick=async()=>{
+  $('ouvrirSalon').disabled=true;
+  const ancien=lire('salon',null), code=ancien&&Date.now()-ancien.quand<6*36e5?ancien.code:[...alea(5)].map(x=>LETTRES[x%LETTRES.length]).join('');
+  ecrire('salon',{code,quand:Date.now()});
+  salon={vus:{},exclus:new Set()};
+  let lien;try{lien=await relier(code,'tele','tel',recevoirTele)}catch{salon=null;$('ouvrirSalon').disabled=false;return erreur('Ce navigateur ne permet pas de relier les téléphones. Ouvre le jeu depuis kruikruik.github.io/blind-test avec un navigateur à jour.')}
+  joueurs=joueurs.filter(j=>j.nom.trim());dessinerJoueurs();erreur('');
+  $('offre').hidden=true;$('salon').hidden=false;$('codeSalon').textContent=code;$('titreJoueurs').textContent='Les joueurs';
+  preparerYt().catch(()=>{});
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.crossOrigin='anonymous';s.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';
+  s.onload=()=>{const q=qrcode(0,'M');q.addData(PAGE+'#'+code);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true})};document.head.append(s);
+  let avant='',quand=0;
+  setInterval(()=>{                                         // publie dès que quelque chose change, et au moins toutes les 2 s
+    $('etatSalon').textContent=!lien.enLigne()?'Connexion en cours…':joueurs.some(j=>j.tel)?'Quand tout le monde est là, lancez la partie.':'En attente des joueurs…';
+    const e=etatTele(),t=JSON.stringify(e);
+    if(t!==avant||Date.now()-quand>2000){avant=t;quand=Date.now();lien.envoyer({...e,k:quand})}
+  },150);
+};
+$('jaiCode').onclick=()=>{$('formCode').hidden=false;$('jaiCode').hidden=true;$('champCode').focus()};
+$('formCode').onsubmit=e=>{e.preventDefault();const c=$('champCode').value.trim().toUpperCase();if(FORME_CODE.test(c))location.hash=c;else erreur('Le code fait 5 lettres : il est affiché sur la télé, sous « Scanne avec ton téléphone ».')};
+
+/* Côté téléphone */
+const demarrerTel=async code=>{
+  for(const s of ['accueil','jeu','fin'])$(s).hidden=true;$('tel').hidden=false;
+  const moi=lire('tel',null)||{id:[...alea(9)].map(x=>x.toString(36)).join(''),nom:'',themes:['film','serie']};
+  let inscrit=false,retour=false,etat=null,recu=0,attente=null,debut=Date.now(),monTour=null,lien=null;
+  const maj=()=>{$('tGuess').textContent=nbGuess(moi);$('tThemes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',moi.themes.includes(b.dataset.t)))};
+  $('tThemes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" class="theme" data-t="${k}">${v}</button>`).join('');
+  $('tThemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;moi.themes=moi.themes.includes(t)?moi.themes.filter(x=>x!==t):[...moi.themes,t];maj()});
+  $('tNom').value=moi.nom;maj();$('tPhrase').textContent=phraseGuess();enseigne(nomJeu(),'Tu réponds ici, les extraits passent sur la télé.');
+  const presence=()=>{if(inscrit&&lien)lien.envoyer({id:moi.id,a:'ici',nom:moi.nom,themes:moi.themes,retour})};
+  const agir=(a,v)=>{                                       // renvoyé jusqu'à ce que la télé confirme
+    if(attente) return;
+    attente={id:moi.id,q:Date.now(),a,v,n:etat?etat.n:undefined};let fois=0;const moiMeme=attente;
+    const pousser=()=>{if(attente!==moiMeme)return;if(++fois>8){attente=null;$('tMessage').textContent='La télé n\'a pas répondu, réessaie.';return dessiner()}lien.envoyer(moiMeme);setTimeout(pousser,900)};
+    pousser();dessiner();
+  };
+  const montrerSi=(id,ok)=>{$(id).hidden=!ok};
+  const dessiner=()=>{
+    const perdu=!recu||Date.now()-recu>9000;
+    montrerSi('tPerdu',perdu&&Date.now()-debut>5000);
+    $('tPerdu').textContent=recu?'La télé ne répond plus. Vérifie que le jeu y est toujours ouvert.':'Je ne trouve pas la télé. Vérifie que le code '+code+' est bien celui affiché dessus.';
+    montrerSi('tInscription',!inscrit);montrerSi('tJeu',inscrit&&etat);
+    if(!inscrit||!etat) return;
+    const e=etat,p=e.p,enJeu=e.n!==undefined,actif=enJeu?e.joueurs[e.actif]:null,cestMoi=!!actif&&actif.id===moi.id,dedans=e.joueurs.some(j=>j.id===moi.id),exclu=e.exclus.includes(moi.id),oqp=!!attente;
+    remplir($('tScores'),...e.joueurs.map((j,i)=>{const li=document.createElement('li');li.textContent=j.points===undefined?`${j.nom} · ${j.guess} guess`:`${j.nom} : ${j.points}`;li.className=enJeu&&i===e.actif?'actif':'';return li}));
+    montrerSi('tScores',p!=='fin');
+    if(exclu) enseigne('Tu as été retiré','Reviens quand tu veux.');
+    else if(p==='salon'||p==='charge') enseigne(dedans?'Tu es dans la partie !':'Connexion…',p==='charge'?'Les titres se chargent…':'Lancez quand tout le monde est là.');
+    else if(p==='fin') enseigne('Partie terminée','Le classement est aussi sur la télé.');
+    else if(p==='verdict') enseigne('C\'était…','');
+    else if(cestMoi) enseigne('À toi de jouer !',p==='extrait'?'Regarde la télé !':e.sous);
+    else enseigne('Au tour de '+actif.nom,dedans?'Regarde la télé.':'La partie a déjà commencé : tu joueras à la prochaine.');
+    const action=exclu?['Revenir dans la partie','revenir']:p==='salon'&&dedans?['Lancer la partie','lancer']:p==='fin'?['Rejouer','lancer']:p==='verdict'?[e.suivant,'suivant']:p==='pret'&&cestMoi?['Voir l\'extrait','voir']:null;
+    montrerSi('tAction',action);if(action){$('tAction').textContent=action[0];$('tAction').dataset.a=action[1];$('tAction').disabled=oqp}
+    const joue=cestMoi&&(p==='reponse'||p==='extrait');
+    montrerSi('tReponse',joue);montrerSi('tAides',joue&&p==='reponse');
+    $('tProposer').disabled=oqp||p!=='reponse';
+    if(joue) $('tPoincons').innerHTML=Array.from({length:e.total},(_,i)=>i<e.total-e.reste?'<li class="use">✕</li>':`<li>${i+1}</li>`).join('');
+    montrerSi('tRevoir',e.revoir>=0);$('tRevoir').disabled=oqp||!(e.revoir>0);$('tRevoir').textContent='Revoir l\'extrait'+(e.revoir>0&&e.revoir<50?` (${e.revoir})`:'');
+    montrerSi('tAutre',e.autre);$('tAutre').disabled=$('tPasser').disabled=oqp;
+    if(!oqp) $('tMessage').textContent=e.alerte||(p==='reponse'?e.message:'');
+    remplir($('tEssais'),...(enJeu&&p!=='verdict'?e.essais:[]).map(t=>{const s=document.createElement('s');s.textContent=t;return s}));
+    montrerSi('tVerdict',p==='verdict');
+    if(p==='verdict'){$('tEtat').textContent=e.etat;$('tEtat').className='etat'+(e.ok?' ok':'');$('tSolution').textContent=e.solution;$('tDetail').textContent=e.detail}
+    montrerSi('tPodium',p==='fin');
+    if(p==='fin') remplir($('tPodium'),...e.classement.map(j=>{const li=document.createElement('li');li.innerHTML='<b class="rang"></b><b></b><span></span>';li.children[0].textContent=j.rang;li.children[1].textContent=j.nom;li.children[2].textContent=j.points+(j.points>1?' points':' point');return li}));
+    montrerSi('tAccepter',p==='verdict'&&e.accepter);$('tAccepter').disabled=oqp;
+    montrerSi('tModifier',p==='salon'||p==='fin');
+    const cle2=cestMoi&&p==='pret'?e.n:null;                // une petite vibration quand c'est son tour
+    if(cle2!==null&&cle2!==monTour){monTour=cle2;try{navigator.vibrate(180)}catch{}}
+  };
+  $('tInscription').onsubmit=e=>{e.preventDefault();moi.nom=$('tNom').value.trim();
+    const pb=!moi.nom?'Écris ton prénom.':!moi.themes.length?'Choisis au moins un thème.':'';$('tErreur').textContent=pb;$('tErreur').hidden=!pb;if(pb)return;
+    ecrire('tel',moi);inscrit=true;presence();dessiner();veiller();scrollTo(0,0)};
+  $('tModifier').onclick=()=>{inscrit=false;enseigne(nomJeu(),'Change ce que tu veux, puis rejoins la partie.');dessiner()};
+  $('tAction').onclick=()=>{const a=$('tAction').dataset.a;if(a==='revenir'){retour=true;presence();setTimeout(()=>retour=false,2500)}else agir(a)};
+  $('tForm').onsubmit=e=>{e.preventDefault();const v=$('tChamp').value.trim();if($('tProposer').disabled)return;if(!v)return $('tMessage').textContent='Écris un titre avant de proposer.';$('tChamp').value='';agir('guess',v)};
+  $('tRevoir').onclick=()=>agir('revoir');$('tPasser').onclick=()=>agir('passer');$('tAutre').onclick=()=>agir('autre');$('tAccepter').onclick=()=>agir('accepter');
+  const veiller=async()=>{try{await navigator.wakeLock.request('screen')}catch{}}; // garde l'écran allumé si possible
+  try{lien=await relier(code,'tel','tele',m=>{
+    if(!m||!m.p||(etat&&m.k<=etat.k)) return;
+    etat=m;recu=Date.now();
+    if(m.regles&&m.regles.join()!==[DUREE,GUESS_BASE,GUESS_PAR_THEME].join()){[DUREE,GUESS_BASE,GUESS_PAR_THEME]=m.regles;maj();$('tPhrase').textContent=phraseGuess();if(!inscrit)$('titre').textContent=nomJeu()}
+    if(attente&&m.vus[moi.id]>=attente.q)attente=null;dessiner()})}
+  catch{$('tPerdu').hidden=false;$('tPerdu').textContent='Ce navigateur ne peut pas se relier à la télé. Essaie avec Chrome ou Safari à jour.';return}
+  setInterval(()=>{presence();dessiner()},3000);
+  addEventListener('visibilitychange',()=>{if(!document.hidden){lien.reveiller();if(inscrit){presence();veiller()}}});
+};
+
+addEventListener('hashchange',()=>location.reload());
+const codeRecu=location.hash.slice(1).toUpperCase();
+if(FORME_CODE.test(codeRecu)) demarrerTel(codeRecu);
+else{installerRegles();recalculer();chargerMes()}
 }
 </script>
 </body>
