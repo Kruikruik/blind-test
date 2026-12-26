@@ -1359,7 +1359,7 @@ const montrerRoue = (zone,q,tourner,attente) => {           // tourner : null si
     }
     const bas=zone.querySelector('.suite'), angle=360*6-zone._milieux[q.index];
     if(q.etat==='tourne'&&zone._tourne!==q.cle){zone._tourne=q.cle;faireTourner(zone,angle,true)}
-    if(q.etat==='fini'&&!zone._anim) faireTourner(zone,angle,false);
+    if(q.etat==='fini') setTimeout(()=>{if(zone._roue===q.cle)faireTourner(zone,angle,false)},zone._anim?500:0);   // la bonne case, même si l'appareil a sauté des images
     remplir(bas);
     if(q.etat==='attente') bas.append(tourner?bouton('Tourner la roue',tourner,'gros'):texteDe('p',attente));
     if(q.etat==='fini'){const x=texteDe('p','','resultat');const k=q.cases[q.index][3];if(k)x.append(texteDe('small',RARETES[k]+(k===4?' !':'')));x.append(texteDe('b',q.cases[q.index][0]),q.texte);bas.append(x)}
