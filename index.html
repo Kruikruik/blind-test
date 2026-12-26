@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Blind test 2 secondes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23a81c17'/%3E%3Cpath d='M11 8l13 8-13 8z' fill='%23ffc933'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Univers : salle de cinéma. Rideau rouge, enseigne lumineuse, billets poinçonnés, amorce de pellicule. */
+:root{
+  color-scheme:light;
+  --rideau:#a81c17; --rideau2:#7d100d; --encre:#1c0f0e; --papier:#fffdf9; --gris:#d8d3c8; --jaune:#ffc933; --vert:#17683a;
+  --titre:"Bowlby One","Arial Black",Impact,sans-serif; --texte:Figtree,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.5 var(--texte);
+  background:var(--rideau) repeating-linear-gradient(90deg,transparent 0 38px,var(--rideau2) 54px,transparent 70px 76px)}
+main{width:min(100% - 24px,920px);margin:0 auto;padding:18px 0 48px;display:grid;gap:18px}
+h2{font:400 21px/1.15 var(--titre);margin:0}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--encre);outline-offset:2px;box-shadow:0 0 0 7px var(--jaune)}
+
+/* Enseigne */
+.enseigne{background:var(--papier);color:var(--encre);border:6px solid var(--encre);border-radius:6px;text-align:center;padding:14px 16px 16px;
+  background-image:linear-gradient(transparent calc(100% - 2px),#d9d2c6 0);background-size:100% 100%}
+.enseigne h1{font:400 clamp(25px,6.4vw,46px)/1.05 var(--titre);margin:0;overflow-wrap:anywhere}
+.enseigne p{margin-top:6px;font-weight:600;font-size:16px}
+
+/* Boutons */
+.gros{background:var(--jaune);color:var(--encre);border:0;border-radius:10px;font:400 19px/1.1 var(--titre);padding:17px 24px;min-height:56px;transition:transform .15s,background .15s}
+.gros:hover:not(:disabled){background:#ffd960}.gros:active:not(:disabled){transform:translateY(2px)}
+.moyen{background:var(--papier);color:var(--encre);border:2px solid var(--encre);border-radius:10px;font-weight:800;padding:10px 16px;min-height:46px}
+.moyen:hover:not(:disabled){background:#f3ece0}
+.lien{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:10px 6px;min-height:44px}
+.lien:hover{text-decoration-thickness:2px}
+
+/* Billets joueurs */
+.billets{display:grid;gap:14px}
+.billet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 118px;background:var(--papier);color:var(--encre);border-radius:10px;
+  -webkit-mask:radial-gradient(circle 10px at calc(100% - 118px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 118px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 10px at calc(100% - 118px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 118px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.billet .corps{padding:14px 18px 16px}
+.billet label{font-weight:800;font-size:14px;display:block;margin-bottom:4px}
+.billet input{width:100%;border:0;border-bottom:3px solid var(--encre);background:none;font:400 20px/1.2 var(--titre);padding:6px 0;min-height:44px;border-radius:0}
+.billet input::placeholder{color:#776d69}
+.talon{border-left:3px dashed #a39a92;display:grid;place-content:center;text-align:center;padding:10px}
+.talon b{font:400 46px/1 var(--titre);display:block}
+.talon span{font-weight:600;font-size:14px}
+.themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.theme{border:2px solid var(--encre);background:transparent;color:var(--encre);border-radius:8px;padding:7px 13px;min-height:44px;font-weight:800;transition:background .15s}
+.theme[aria-pressed=true]{background:var(--encre);color:#fff}
+.theme[aria-pressed=true]::before{content:"✓ "}
+.theme:hover{background:#efe6d8}.theme[aria-pressed=true]:hover{background:#3a2422}
+.retirer{color:#5c4f4b;font-size:14px;padding-left:0;margin-bottom:-10px}
+
+/* Réglages */
+.reglages{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end}
+.reglages label{font-weight:600;display:grid;gap:4px;font-size:15px}
+select,.champ{background:var(--papier);color:var(--encre);border:2px solid var(--encre);border-radius:8px;padding:9px 12px;min-height:46px;font-size:16px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+details{background:var(--rideau2);border-radius:10px}
+summary{cursor:pointer;font-weight:800;padding:14px 18px;min-height:48px}
+details>div{padding:2px 18px 18px;display:grid;gap:14px}
+.ajout{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}
+.ajout label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.ajout .champ{width:100%}
+.mes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mes li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff40;padding-top:4px}
+.mes span{overflow-wrap:anywhere}
+.alerte{background:var(--encre);color:#fff;border-radius:10px;padding:14px 18px;font-weight:600}
+.alerte code{color:var(--jaune);font-size:15px}
+
+/* Écran de projection */
+.ecran{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border:6px solid var(--encre);border-radius:6px;width:100%;max-width:calc((100vh - 390px)*1.78);min-width:min(100%,430px);margin:0 auto}
+/* Le lecteur est 3 fois plus haut que l'écran : le titre YouTube reste hors cadre */
+.lecteur{position:absolute;left:0;top:-100%;width:100%;height:300%;pointer-events:none}
+.lecteur iframe{width:100%;height:100%;border:0;display:block}
+#image{position:absolute;inset:0;overflow:hidden;background:#000}
+#image img{position:absolute;max-width:none;transform-origin:0 0}
+.cache{position:absolute;inset:0;background:var(--gris);color:var(--encre);display:grid;place-items:center;text-align:center;overflow:hidden}
+.amorce{position:absolute;inset:0;background:
+  linear-gradient(var(--encre),var(--encre)) center/100% 2px no-repeat,linear-gradient(var(--encre),var(--encre)) center/2px 100% no-repeat,
+  conic-gradient(#1c0f0e33 var(--a,0deg),#0000 0)}
+.amorce::before,.amorce::after{content:"";position:absolute;left:50%;top:50%;height:78%;aspect-ratio:1;border:3px solid var(--encre);border-radius:50%;transform:translate(-50%,-50%)}
+.amorce::after{height:66%}
+#compte{position:relative;font:400 clamp(70px,19vw,170px)/1 var(--titre)}
+#compte.mots{font-size:clamp(19px,4.6vw,32px);line-height:1.15;background:var(--gris);padding:12px 18px;max-width:84%}
+
+/* Réponse */
+.poincons{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;list-style:none;margin:0;padding:0}
+.poincons li{width:34px;height:42px;background:var(--papier);color:var(--encre);border-radius:4px;display:grid;place-items:center;font-weight:800}
+.poincons li.use{background:var(--rideau2);color:#fff;box-shadow:inset 0 0 0 2px #ffffff70}
+.repondre{display:flex;gap:10px}
+.repondre input{flex:1;background:var(--papier);color:var(--encre);border:3px solid var(--encre);border-radius:10px;padding:12px 16px;font-size:19px;font-weight:600;min-height:58px}
+.repondre input::placeholder{color:#776d69}
+.centre{text-align:center}
+.message{min-height:26px;font-weight:800;font-size:18px;text-align:center}
+.actions.milieu{justify-content:center}
+.essais{text-align:center;font-weight:600}
+.essais s{margin:0 6px;text-decoration-thickness:2px;display:inline-block}
+
+/* Verdict + scores */
+.verdict{background:var(--papier);color:var(--encre);border-radius:10px;padding:18px 20px;display:grid;gap:6px;text-align:center}
+.verdict strong{font:400 clamp(23px,5.4vw,36px)/1.1 var(--titre);overflow-wrap:anywhere}
+.etat{justify-self:center;font-weight:800;color:#fff;background:var(--encre);border-radius:6px;padding:4px 14px}
+.etat.ok{background:var(--vert)}
+.scores{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center}
+.scores li{background:var(--rideau2);border-radius:8px;padding:7px 14px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.scores li.actif{background:var(--jaune);color:var(--encre)}
+.podium{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.podium li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--papier);color:var(--encre);border-radius:10px;padding:14px 18px;font-weight:600}
+.podium li:first-child{background:var(--jaune);padding-block:22px}
+.podium b{font:400 25px/1.1 var(--titre);overflow-wrap:anywhere}
+.podium .rang{font-size:30px}
+@media(max-width:560px){
+  .billet{--t:92px;grid-template-columns:minmax(0,1fr) 92px;
+    -webkit-mask:radial-gradient(circle 10px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+    mask:radial-gradient(circle 10px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+  .billet .corps{padding-inline:14px 12px}
+  .repondre{flex-direction:column}.repondre input{flex:none;width:100%}
+  .actions>.gros{width:100%}
+  .reglages label{flex:1 1 44%}.reglages select{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="enseigne"><h1 id="titre">Blind test 2 secondes</h1><p id="sous">2 secondes d'extrait, et tu trouves d'où ça vient.</p></header>
+
+  <section id="accueil" class="billets">
+    <p id="alerteFichier" class="alerte" hidden>YouTube refuse de jouer les vidéos quand la page est ouverte directement. Ferme cet onglet, puis double-clique sur <code>Lancer le blind test.bat</code> dans le même dossier.</p>
+    <h2>Qui joue, et sur quels thèmes ?</h2>
+    <div id="joueurs" class="billets"></div>
+    <div class="actions"><button class="moyen" id="ajouterJoueur" type="button">Ajouter un joueur</button><p>1 thème = 3 guess, puis 2 de plus par thème ajouté.</p></div>
+    <div class="reglages">
+      <label for="manches">Extraits par joueur<select id="manches"><option>3</option><option selected>5</option><option>10</option></select></label>
+      <label for="revoirs">Revoir l'extrait<select id="revoirs"><option value="0">Jamais</option><option value="1" selected>1 fois</option><option value="99">Autant qu'on veut</option></select></label>
+      <label for="son">Son des vidéos<select id="son"><option value="1" selected>Avec</option><option value="0">Sans</option></select></label>
+    </div>
+    <p id="erreurAccueil" class="alerte" role="alert" hidden></p>
+    <div class="actions"><button class="gros" id="lancer" type="button">Lancer la partie</button></div>
+    <details id="mesExtraits">
+      <summary>Ajouter mes propres extraits (<span id="nbMes">0</span>)</summary>
+      <div>
+        <p>Un lien YouTube, ou des images : cases de manga, captures de webtoon… Ils se mélangent au catalogue et restent sur cet ordinateur.</p>
+        <form id="formAjout" class="ajout">
+          <label for="aTitre">Titre à trouver<input class="champ" id="aTitre" autocomplete="off" required></label>
+          <label for="aAlias">Autres réponses acceptées<input class="champ" id="aAlias" autocomplete="off" placeholder="séparées par des virgules"></label>
+          <label for="aTheme">Thème<select id="aTheme"></select></label>
+          <label for="aLien">Lien YouTube<input class="champ" id="aLien" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…"></label>
+          <label for="aImages">ou images<input class="champ" id="aImages" type="file" accept="image/*" multiple></label>
+          <button class="moyen">Ajouter l'extrait</button>
+        </form>
+        <p id="msgAjout" role="status"></p>
+        <ul id="listeMes" class="mes"></ul>
+      </div>
+    </details>
+  </section>
+
+  <section id="jeu" class="billets" hidden>
+    <ul class="scores" id="scores" aria-label="Scores"></ul>
+    <div class="ecran">
+      <div class="lecteur" id="cadreYt"><div id="yt"></div></div>
+      <div id="image" hidden></div>
+      <div class="cache" id="cache"><div class="amorce" id="amorce"></div><div id="compte" class="mots"></div></div>
+    </div>
+
+    <div id="zonePret" class="actions milieu"><button class="gros" id="voir" type="button">Voir l'extrait</button></div>
+
+    <div id="zoneReponse" class="billets" hidden>
+      <ul class="poincons" id="poincons"></ul>
+      <form id="formReponse" class="repondre">
+        <input id="reponse" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button class="gros" id="proposer">Proposer</button>
+      </form>
+      <p class="message" id="message" role="status"></p>
+      <p class="essais" id="essais"></p>
+      <div class="actions milieu">
+        <button class="moyen" id="revoir" type="button">Revoir l'extrait</button>
+        <button class="lien" id="passer" type="button">Je donne ma langue au chat</button>
+        <button class="lien" id="autre" type="button">Extrait raté, en tirer un autre</button>
+      </div>
+    </div>
+
+    <div id="zoneVerdict" class="billets" hidden>
+      <div class="verdict" role="status"><span class="etat" id="etat"></span><strong id="solution"></strong><span id="detail"></span></div>
+      <div class="actions milieu"><button class="gros" id="suivant" type="button">Joueur suivant</button><button class="lien" id="accepter" type="button">Sa réponse était bonne, compter le point</button></div>
+    </div>
+    <div class="actions milieu"><button class="lien" id="quitter" type="button">Arrêter la partie</button></div>
+  </section>
+
+  <section id="fin" class="billets" hidden>
+    <ol class="podium" id="podium"></ol>
+    <div class="actions milieu"><button class="gros" id="rejouer" type="button">Rejouer</button><button class="moyen" id="retour" type="button">Changer les joueurs</button></div>
+  </section>
+</main>
+
+<script>
+{
+'use strict';
+/* ───────── Réglages du jeu ───────── */
+const DUREE = 2;          // secondes d'extrait montrées
+const AMORCE = 2.4;       // décompte 3-2-1 avant l'extrait
+const GUESS_BASE = 3, GUESS_PAR_THEME = 2;
+const THEMES = {film:'Films', serie:'Séries', anime:'Animes', manga:'Mangas', webtoon:'Webtoons'};
+const UN_THEME = {film:'Film', serie:'Série', anime:'Anime', manga:'Manga', webtoon:'Webtoon'};
+
+/* ───────── Catalogue films et séries : [vidéo YouTube, titre affiché, autres réponses acceptées] ───────── */
+const CATALOGUE = {
+film:[
+['YoHD9XEInc0','Inception'],['zSWdZVtXT7E','Interstellar'],['vKQi3bBA1y8','Matrix','the matrix'],
+['EXeTwQWrcwY','The Dark Knight : Le Chevalier noir','the dark knight|le chevalier noir|batman|batman the dark knight|dark knight'],
+['5PSNL1qE6VY','Avatar'],['kVrqfYjkTdQ','Titanic'],['TcMBFSGVi1c','Avengers : Endgame','avengers|endgame|avengers 4'],
+['6ZfuNTqbHE8','Avengers : Infinity War','avengers|infinity war|avengers 3'],['zAGVQLHvwOY','Joker','the joker'],
+['xy8aJw1vYHo','Joker : Folie à deux','joker|joker 2|folie a deux'],['5xH0HfJHsaY','Parasite'],['n9xhJrPXop4','Dune','dune premiere partie|dune part one'],
+['uYPbbksJxIg','Oppenheimer'],['pBk4NYhWNMM','Barbie'],['giXco2jaZ_4','Top Gun : Maverick','top gun|top gun 2|maverick'],
+['hEJnMQG9ev8','Mad Max : Fury Road','mad max|fury road'],['owK1qxDselE','Gladiator'],['bLvqoHBptjg','Forrest Gump'],
+['s7EdQ4FqbhY','Pulp Fiction'],['qtRKdVHc-cE','Fight Club'],
+['V75dMMIW2B4','Le Seigneur des anneaux : La Communauté de l\'anneau','le seigneur des anneaux|la communaute de l anneau|the lord of the rings|lord of the rings|lotr'],
+['VyHV0BRtdxo','Harry Potter à l\'école des sorciers','harry potter|harry potter 1'],['lc0UehYemQA','Jurassic Park'],['DzfpyUB60YY','Get Out'],
+['7d_jQycdQGo','Whiplash'],['0pdqf4P9MB8','La La Land'],['xjDjIWPwcPU','Black Panther'],
+['g4Hbz2jLxvQ','Spider-Man : New Generation','spiderman|spider man|into the spider verse|spider verse|spider man into the spider verse|new generation'],
+['JfVOs4VSpmA','Spider-Man : No Way Home','spiderman|spider man|no way home|spider man 3'],['ONHBaC-pfsk','Deadpool'],['v-PjgYDrg70','Toy Story'],
+['C0BMx-qxsP4','John Wick'],['0fUCuvNlOCg','Django Unchained','django'],['5iaYLCiq5RM','Shutter Island'],
+['iszwuX1AK6A','Le Loup de Wall Street','the wolf of wall street|wolf of wall street'],['KnrRy6kSFF0','Inglourious Basterds'],
+['qvsgGtivCgs','Retour vers le futur','back to the future'],
+['sGbxmsDFVnE','Star Wars : Le Réveil de la Force','star wars|star wars 7|le reveil de la force|the force awakens|star wars the force awakens'],
+['mqqft2x_Aa4','The Batman','batman'],['d96cjJhvlMA','Les Gardiens de la galaxie','guardians of the galaxy'],['8ugaeA-nMTc','Iron Man'],
+['mfmrPu43DF8','Hunger Games','the hunger games'],
+['naQr0uTrH_s','Pirates des Caraïbes : La Malédiction du Black Pearl','pirates des caraibes|pirates of the caribbean|la malediction du black pearl'],
+['CwXOrWvPBPk','Shrek'],['7TavVZMewpY','Le Roi lion','the lion king'],['Rvr68u6k5sI','Coco'],['ORFWdXl_zJ4','Là-haut','up'],
+['34WIbmXkewU','Intouchables','the intouchables'],['HUECWi5pX7o','Le Fabuleux Destin d\'Amélie Poulain','amelie|amelie poulain'],
+['xKJmEC5ieOk','Ça','it|ca'],['Div0iP65aZo','Logan','wolverine|logan wolverine'],['ej3ioOneTy8','Seul sur Mars','the martian'],
+['LoebZZ8K5N0','The Revenant'],['NgsQ8mVkN8w','Ratatouille'],['jWM0ct-OLsM','Zootopie','zootopia'],['yRUAzGQ3nSY','Vice-versa','inside out']],
+serie:[
+['b9EkMc79ZSU','Stranger Things'],['HhesaQXLuRY','Breaking Bad'],['KPLWWIOCOOQ','Game of Thrones','got|le trone de fer'],
+['oqxAJKy0ii4','Squid Game'],['Di310WS8zLk','Mercredi','wednesday|wednesday addams|mercredi addams'],['ndl1W4ltcmg','The Witcher','sorceleur'],
+['rrwycJ08PSA','Dark'],['oVzVdvGIC7U','Peaky Blinders'],['fXmAurh012s','Arcane'],
+['_InqQJRqGW4','La Casa de papel','casa de papel|money heist'],['M1bhOaLV4FU','The Boys'],['aOC8E8z_ifw','The Mandalorian','mandalorian|star wars the mandalorian'],
+['s9APLXM9Ei8','Chernobyl','tchernobyl'],['uLtkt8BonwM','The Last of Us','tlou'],['sfAc2U20uyg','The Walking Dead','twd'],['JWtnJjn6ng0','The Crown'],
+['DotnJ7tTA34','House of the Dragon','hotd'],['HN4oydykJFc','Better Call Saul'],['ga0iTWXCGa0','Lupin'],['nW948Va-l10','Loki'],
+['sj9J2ecsSpo','WandaVision','wanda vision'],['0DAmWHxeoKw','Umbrella Academy','the umbrella academy'],['5hAXVqrljbs','Ozark'],['xl8zdCY-abw','Narcos'],
+['jDiYGjp5iFg','Black Mirror'],['9BqKiZhEFFw','Westworld'],['OzYxJV_rmE8','Succession'],['xEQP4VVuyrY','Severance'],
+['Ades3pQbeh8','One Piece (la série Netflix)','one piece|one piece netflix|one piece live action'],['yAN5uspO_hk','Shōgun','shogun'],['y-cqqAJIXhs','The Bear'],
+['9GgxinPwAGc','Vikings'],['YQeUmSD1c3g','Dexter'],['AL9zLctDJaU','Prison Break'],['xIBiJ_SzJTA','Mr. Robot','mr robot|mister robot'],
+['xK7S9mrFWL4','Sherlock','sherlock holmes'],['xCwwxNbtK6Y','Cobra Kai','karate kid'],['cKOegEuCcfw','Andor','star wars andor'],
+['gpv7ayf_tyE','La Chronique des Bridgerton','bridgerton'],['X4bF_quwNtw','Lucifer'],['49_44FFKZ1M','Alice in Borderland'],
+['IN5TD4VRcSM','All of Us Are Dead'],['85z53bAebsI','Suits : Avocats sur mesure','suits|avocats sur mesure']]};
+
+/* Titres français et abréviations : si un titre contient la clé, ces réponses sont acceptées */
+const SURNOMS = {
+'shingeki no kyojin':'l attaque des titans|snk|aot|attack on titan','kimetsu no yaiba':'demon slayer|kny|les rodeurs de la nuit','boku no hero academia':'my hero academia|mha|bnha',
+'jujutsu kaisen':'jjk|jujutsu','hunter x hunter':'hxh','hagane no renkinjutsushi':'fullmetal alchemist|fma|fmab','sword art online':'sao','nanatsu no taizai':'seven deadly sins|the seven deadly sins',
+'ore dake level up':'solo leveling','na honjaman level up':'solo leveling','tensei shitara slime':'moi quand je me reincarne en slime|slime|tensura','kimi no na wa':'your name','sen to chihiro':'le voyage de chihiro|chihiro|spirited away',
+'howl no ugoku':'le chateau ambulant|howl','mononoke hime':'princesse mononoke','tonari no totoro':'mon voisin totoro|totoro','koe no katachi':'a silent voice|silent voice','yakusoku no neverland':'the promised neverland|promised neverland',
+'shigatsu wa kimi':'your lie in april','kono subarashii':'konosuba','captain tsubasa':'olive et tom','city hunter':'nicky larson','saint seiya':'les chevaliers du zodiaque|chevaliers du zodiaque','meitantei conan':'detective conan',
+'ansatsu kyoushitsu':'assassination classroom','zankyou no terror':'terror in resonance','enen no shouboutai':'fire force','dungeon ni deai':'danmachi','re zero':'re zero','one punch man':'opm','vinland saga':'vinland','jojo no kimyou':'jojo|jjba|jojos bizarre adventure',
+'sousou no frieren':'frieren','kusuriya no hitorigoto':'les carnets de l apothicaire|the apothecary diaries','oshi no ko':'oshi no ko','spy x family':'spy family','kaguya sama':'kaguya|love is war|kaguya sama love is war','bungou stray dogs':'bungo stray dogs|bsd',
+'jeonjijeok dokja':'omniscient reader|orv|lecteur omniscient','sin ui tap':'tower of god|tog','yeoshin gangrim':'true beauty','hwasan gwihwan':'return of the mount hua sect|mount hua','teenage mercenary':'teenage mercenary|mercenary enrollment','ibhagyongbyeong':'mercenary enrollment|teenage mercenary','wind breaker':'wind breaker','noblesse':'noblesse','lookism':'lookism|oemojisangjuui','bastard':'bastard'};
+
+/* ───────── Petits outils ───────── */
+const $ = id => document.getElementById(id);
+const hasard = a => a[Math.floor(Math.random()*a.length)];
+const lire = (k,d) => {try{return JSON.parse(localStorage.getItem('bt2s.'+k)) ?? d}catch{return d}};
+const ecrire = (k,v) => {try{localStorage.setItem('bt2s.'+k,JSON.stringify(v))}catch{}};
+const pause = ms => new Promise(r => setTimeout(r,ms));
+const pluriel = (n,m) => n+' '+m+(n>1?'s':'');
+
+/* ───────── Comparaison des réponses ───────── */
+const norme = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/&/g,' et ')
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const sansArticle = s => s.replace(/^(le|la|les|l|the|un|une|a|an) (?=.{2})/,'');
+const cle = s => sansArticle(norme(s)).replace(/ /g,'');
+/* Titre sans sa saison : « Haikyuu!! Season 2 » → « Haikyuu!! » */
+const sansSaison = s => s.replace(/\s*[-:(]?\s*\b(the final season|final season|saison \d+|season \d+|\d+(st|nd|rd|th) season|part \d+|cour \d+|s\d+|the movie)\b.*$/i,'').replace(/\s+(II|III|IV|V|\d)$/,'').trim();
+const variantes = titres => {
+  const out = new Set();
+  for(const t of titres){ if(!t) continue;
+    const base = sansSaison(t), tete = base.split(/ ?: | - | ~/)[0].trim();
+    for(const v of [t,base,tete]) if(cle(v).length>=2) out.add(cle(v));
+  }
+  const n = titres.map(t=>norme(t||''));
+  for(const k in SURNOMS) if(n.some(t=>(' '+t+' ').includes(' '+k+' ')||t.startsWith(k))) SURNOMS[k].split('|').forEach(v=>out.add(cle(v)));
+  return [...out];
+};
+const distance = (a,b) => {
+  if(Math.abs(a.length-b.length)>3) return 9;
+  let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}
+  return p[b.length];
+};
+const tolerance = n => n<5?0:n<8?1:n<13?2:3;
+const chiffres = s => s.replace(/\D/g,'');
+const estJuste = (reponse,item) => {
+  const g = cle(reponse); if(!g) return false;
+  if(item.cles.includes(g)) return true;
+  if(toutesCles.has(g)) return false;                       // c'est le titre exact d'une autre œuvre
+  return item.cles.some(c => chiffres(c)===chiffres(g) && distance(g,c)<=tolerance(c.length));
+};
+
+/* ───────── Catalogue ───────── */
+const stock = {film:[],serie:[],anime:[],manga:[],webtoon:[]};
+let toutesCles = new Set(), mes = [];
+const fabriquer = (theme,id,titre,autres,plus) => ({theme,id,titre,saga:cle(sansSaison(titre).split(/ ?: /)[0])||cle(titre),cles:variantes([titre,...autres]),...plus});
+for(const t of ['film','serie']) stock[t] = CATALOGUE[t].map(([v,titre,a]) => fabriquer(t,'yt:'+v,titre,a?a.split('|'):[],{video:v}));
+
+/* Animes, mangas et webtoons : liste des plus populaires, demandée à AniList puis gardée 7 jours */
+const DEMANDES = {
+  anime:  {pages:4, filtre:'type:ANIME,format_in:[TV,MOVIE]'},
+  manga:  {pages:3, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"JP"'},
+  webtoon:{pages:3, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"KR"'}};
+const enCours = {};
+const chargerAnilist = theme => enCours[theme] ??= (async () => {
+  let c = lire('anilist2.'+theme,null);
+  if(!c || Date.now()-c.quand>7*864e5 || !c.liste.length){
+    const liste=[];
+    try{
+      for(let p=1;p<=DEMANDES[theme].pages;p++){
+        const r = await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body:JSON.stringify({query:`query($p:Int){Page(page:$p,perPage:50){media(${DEMANDES[theme].filtre},isAdult:false,sort:POPULARITY_DESC){id title{romaji english native} synonyms trailer{id site} bannerImage coverImage{large}}}}`,variables:{p}})});
+        if(!r.ok) throw new Error('AniList '+r.status);
+        for(const m of (await r.json()).data.Page.media){
+          const v = m.trailer?.site==='youtube' ? m.trailer.id : null;
+          if(theme==='anime' ? v : m.bannerImage) liste.push({id:m.id,t:m.title,s:m.synonyms||[],v,b:m.bannerImage,c:m.coverImage?.large});
+        }
+      }
+    }catch(e){ console.warn(e); if(!liste.length && !c?.liste.length){delete enCours[theme];throw e} }
+    if(liste.length){c={quand:Date.now(),liste};ecrire('anilist2.'+theme,c)}
+  }
+  stock[theme] = c.liste.map(m => {
+    const titre = m.t.english||m.t.romaji||m.t.native, autre = m.t.romaji&&m.t.romaji!==titre ? m.t.romaji : '';
+    return fabriquer(theme,'al:'+m.id,titre,[m.t.romaji,m.t.native,...m.s],theme==='anime'?{video:m.v,autre}:{image:m.b,couverture:m.c,autre});
+  });
+  recalculer();
+})();
+const recalculer = () => {toutesCles = new Set(Object.values(stock).flat().concat(mes).flatMap(i=>i.cles))};
+
+/* ───────── Mes extraits (gardés dans le navigateur) ───────── */
+const base = new Promise((ok,ko)=>{try{const r=indexedDB.open('bt2s',1);r.onupgradeneeded=()=>r.result.createObjectStore('extraits',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
+base.catch(()=>{});
+const operation = async (mode,f) => {const b=await base;return new Promise((ok,ko)=>{const t=b.transaction('extraits',mode),r=f(t.objectStore('extraits'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ko(t.error)})};
+const chargerMes = async () => {
+  try{ mes=(await operation('readonly',s=>s.getAll())).map(e=>fabriquer(e.theme,e.id,e.titre,e.alias,{video:e.video,fichier:e.fichier})) }catch{ mes=[] }
+  recalculer(); $('nbMes').textContent=mes.length;
+  $('listeMes').replaceChildren(...mes.map(m=>{
+    const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
+    s.textContent=`${m.titre} · ${UN_THEME[m.theme]}, ${m.video?'vidéo':'image'}`;
+    b.className='lien';b.type='button';b.textContent='Retirer';b.setAttribute('aria-label','Retirer '+m.titre);
+    b.onclick=async()=>{await operation('readwrite',o=>o.delete(m.id));chargerMes()};
+    li.append(s,b);return li}));
+};
+const idYoutube = u => (String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||String(u).match(/^([\w-]{11})$/)||[])[1];
+$('formAjout').onsubmit = async e => {
+  e.preventDefault();
+  const titre=$('aTitre').value.trim(), lien=$('aLien').value.trim(), images=[...$('aImages').files], video=lien&&idYoutube(lien);
+  if(!titre) return $('msgAjout').textContent='Écris le titre à trouver.';
+  if(lien&&!video) return $('msgAjout').textContent='Ce lien YouTube n\'est pas reconnu. Copie-le depuis le bouton « Partager » de la vidéo.';
+  if(!video&&!images.length) return $('msgAjout').textContent='Ajoute un lien YouTube ou au moins une image.';
+  const commun={titre,theme:$('aTheme').value,alias:$('aAlias').value.split(',').map(s=>s.trim()).filter(Boolean)}, lot=[];
+  if(video) lot.push({...commun,id:'moi:'+video,video});
+  images.forEach((f,i)=>lot.push({...commun,id:'moi:'+Date.now()+'-'+i,fichier:f}));
+  try{
+    await operation('readwrite',s=>{let r;lot.forEach(x=>r=s.put(x));return r});
+    $('msgAjout').textContent=pluriel(lot.length,'extrait')+(lot.length>1?' ajoutés':' ajouté')+' pour « '+titre+' ».';
+    ['aTitre','aAlias','aLien','aImages'].forEach(i=>$(i).value='');$('aTitre').focus();chargerMes();
+  }catch{$('msgAjout').textContent='Impossible d\'enregistrer ici : le navigateur bloque le stockage (navigation privée ?).'}
+};
+
+/* ───────── Projecteur : décompte, 2 secondes, rideau ───────── */
+const cacher = (mots) => {$('cache').hidden=false;$('amorce').style.setProperty('--a','0deg');$('compte').className='mots';$('compte').textContent=mots};
+const decompter = reste => {                                // reste : secondes avant l'extrait
+  $('cache').hidden=false;$('compte').className='';
+  const pas=AMORCE/3, n=Math.min(3,Math.max(1,Math.ceil(reste/pas)));
+  $('compte').textContent=n;$('amorce').style.setProperty('--a',(360*(1-(reste-(n-1)*pas)/pas))+'deg');
+};
+const image = () => new Promise(r=>{let f=0;const g=()=>{if(!f){f=1;r()}};requestAnimationFrame(g);setTimeout(g,80)});
+let jeton=0;                                                // change dès qu'on quitte l'extrait en cours
+class Annule extends Error{}
+
+let lecteur=null, pretYt=null, erreurYt=null;
+const preparerYt = () => pretYt ??= new Promise((ok,ko)=>{
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{pretYt=null;ko(new Error('youtube'))};
+  window.onYouTubeIframeAPIReady=()=>{
+    lecteur=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
+      playerVars:{controls:0,disablekb:1,fs:0,iv_load_policy:3,playsinline:1,rel:0,origin:location.origin},
+      events:{onReady:()=>ok(),onError:e=>{erreurYt=e.data}}});
+  };
+  document.head.append(s);
+});
+const etatYt = () => {try{return lecteur.getPlayerState()}catch{return -1}};
+const tempsYt = () => {try{return lecteur.getCurrentTime()||0}catch{return 0}};
+const attendre = async (test,limite,j) => {const fin=performance.now()+limite;
+  while(!test()){if(j!==jeton)throw new Annule;if(erreurYt!==null)throw new Error('yt'+erreurYt);if(performance.now()>fin)throw new Error('delai');await image()}};
+
+const montrerVideo = async (item,j) => {
+  $('image').hidden=true;$('cadreYt').hidden=false;erreurYt=null;
+  await Promise.race([preparerYt(),pause(15000).then(()=>{throw new Error('youtube')})]);
+  if(j!==jeton) throw new Annule;
+  lecteur.mute();
+  if(item.debut===undefined){
+    lecteur.loadVideoById(item.video);
+    await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&(lecteur.getVideoData?.()?.video_id??item.video)===item.video,20000,j);
+    const d=lecteur.getDuration();                          // ni logos du début, ni titre de fin
+    item.debut=Math.max(AMORCE+.3,d*(.14+Math.random()*.6));
+    if(item.debut+DUREE>d-1) item.debut=Math.max(0,d/2-1);
+  }
+  const depart=Math.max(0,item.debut-AMORCE);
+  lecteur.seekTo(depart,true);lecteur.playVideo();
+  await attendre(()=>etatYt()===1&&Math.abs(tempsYt()-depart)<1.5,20000,j);
+  await attendre(()=>{decompter(Math.max(0,item.debut-tempsYt()));return etatYt()===1&&tempsYt()>=item.debut},20000,j);
+  if($('son').value==='1'){lecteur.unMute();lecteur.setVolume(100)}
+  $('cache').hidden=true;
+  let vu=0,avant=performance.now();                         // on ne compte que le temps réellement joué
+  const limite=avant+9000;
+  while(vu<DUREE&&performance.now()<limite){await image();if(j!==jeton)throw new Annule;const m=performance.now();if(etatYt()===1)vu+=(m-avant)/1000;avant=m}
+  cacher('Alors, c\'était quoi ?');lecteur.mute();lecteur.pauseVideo();
+};
+
+const cadrer = (img,item) => {                              // zone 16:9 au hasard dans l'image
+  const W=img.naturalWidth,H=img.naturalHeight,r=16/9;
+  const tirer=()=>{const w=Math.min(W,H*r)*(.62+Math.random()*.33),h=w/r;return{x:Math.random()*(W-w),y:Math.random()*(H-h),w}};
+  if(!item.fichier) return tirer();
+  try{                                                      // image perso : on évite les zones vides d'une page
+    const c=document.createElement('canvas');c.width=48;c.height=27;const g=c.getContext('2d',{willReadFrequently:true});let mieux=null;
+    for(let i=0;i<14;i++){const z=tirer();g.drawImage(img,z.x,z.y,z.w,z.w/r,0,0,48,27);const p=g.getImageData(0,0,48,27).data;let s=0,q=0,n=0;
+      for(let k=0;k<p.length;k+=4){const l=(p[k]+p[k+1]+p[k+2])/3;s+=l;q+=l*l;n++}z.v=q/n-(s/n)**2;if(!mieux||z.v>mieux.v*1.15)mieux=z}
+    return mieux}catch{return tirer()}
+};
+const placer = (img,z) => {const e=$('image').clientWidth/z.w;img.style.width=img.naturalWidth*e+'px';img.style.transform=`translate(${-z.x*e}px,${-z.y*e}px)`};
+const montrerImage = async (item,j) => {
+  $('cadreYt').hidden=true;$('image').hidden=false;
+  if(!item.img){
+    const img=new Image;img.alt='';img.src=item.fichier?URL.createObjectURL(item.fichier):item.image;
+    await Promise.race([img.decode(),pause(15000).then(()=>{throw new Error('delai')})]);
+    item.img=img;item.zone=cadrer(img,item);
+  }
+  if(j!==jeton) throw new Annule;
+  $('image').replaceChildren(item.img);placer(item.img,item.zone);
+  let t0=performance.now(),r;
+  while((r=AMORCE-(performance.now()-t0)/1000)>0){decompter(r);await image();if(j!==jeton)throw new Annule}
+  $('cache').hidden=true;t0=performance.now();
+  while(performance.now()-t0<DUREE*1000){await image();if(j!==jeton)throw new Annule}
+  cacher('Alors, c\'était quoi ?');
+};
+const montrer = (item,j) => item.video ? montrerVideo(item,j) : montrerImage(item,j);
+const couper = () => {jeton++;try{lecteur?.mute();lecteur?.pauseVideo()}catch{}};
+const devoiler = item => {                                  // après la réponse : on laisse voir la suite
+  $('cache').hidden=true;
+  if(item.video){try{lecteur.seekTo(Math.max(0,item.debut||0),true);if($('son').value==='1')lecteur.unMute();lecteur.playVideo()}catch{}}
+  else if(item.img){const W=item.img.naturalWidth,H=item.img.naturalHeight,w=Math.max(W,H*16/9);placer(item.img,{x:(W-w)/2,y:(H-w*9/16)/2,w})}
+};
+
+/* ───────── Écran d'accueil ───────── */
+let joueurs = lire('joueurs',null) || [{nom:'',themes:['film','serie']},{nom:'',themes:['anime']}];
+const nbGuess = j => j.themes.length ? GUESS_BASE+GUESS_PAR_THEME*(j.themes.length-1) : 0;
+const dessinerJoueurs = () => {
+  $('joueurs').replaceChildren(...joueurs.map((j,i)=>{
+    const d=document.createElement('div');d.className='billet';
+    d.innerHTML=`<div class="corps"><label for="nom${i}">Joueur ${i+1}</label><input id="nom${i}" maxlength="18" autocomplete="off" placeholder="Prénom">
+      <div class="themes" role="group" aria-label="Thèmes du joueur ${i+1}">${Object.entries(THEMES).map(([k,v])=>`<button type="button" class="theme" data-t="${k}">${v}</button>`).join('')}</div>
+      ${joueurs.length>1?`<button type="button" class="lien retirer">Retirer ce joueur</button>`:''}</div><div class="talon"><b></b><span>guess</span></div>`;
+    const maj=()=>{d.querySelector('b').textContent=nbGuess(j);d.querySelectorAll('.theme').forEach(b=>b.setAttribute('aria-pressed',j.themes.includes(b.dataset.t)));ecrire('joueurs',joueurs)};
+    const nom=d.querySelector('input');nom.value=j.nom;nom.oninput=()=>{j.nom=nom.value;ecrire('joueurs',joueurs)};
+    d.querySelectorAll('.theme').forEach(b=>b.onclick=()=>{const t=b.dataset.t;j.themes=j.themes.includes(t)?j.themes.filter(x=>x!==t):[...j.themes,t];maj()});
+    const r=d.querySelector('.retirer');if(r)r.onclick=()=>{joueurs.splice(i,1);ecrire('joueurs',joueurs);dessinerJoueurs()};
+    maj();return d}));
+};
+$('ajouterJoueur').onclick=()=>{joueurs.push({nom:'',themes:['film']});dessinerJoueurs();$('nom'+(joueurs.length-1)).focus()};
+for(const id of ['manches','revoirs','son']){const v=lire(id,null);if(v!==null&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).onchange=()=>ecrire(id,$(id).value)}
+$('aTheme').innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('aTheme').value='manga';
+$('alerteFichier').hidden=location.protocol!=='file:';
+
+/* ───────── Partie ───────── */
+let partie=null, tour=null;
+const ecran = id => {for(const s of ['accueil','jeu','fin'])$(s).hidden=s!==id;scrollTo(0,0)};
+const enseigne = (t,s) => {$('titre').textContent=t;$('sous').textContent=s};
+const erreur = m => {$('erreurAccueil').textContent=m;$('erreurAccueil').hidden=!m};
+
+const commencer = async () => {
+  erreur('');
+  const vide=joueurs.findIndex(j=>!j.themes.length);
+  if(vide>=0) return erreur(`${joueurs[vide].nom.trim()||'Joueur '+(vide+1)} n'a pas de thème : choisis-en au moins un.`);
+  const voulus=[...new Set(joueurs.flatMap(j=>j.themes))], enLigne=voulus.filter(t=>DEMANDES[t]);
+  $('lancer').disabled=true;$('lancer').textContent=enLigne.length?'Chargement des titres…':'C\'est parti…';
+  if(voulus.some(t=>t!=='manga'&&t!=='webtoon')) preparerYt().catch(()=>{});
+  const rates=[];
+  for(const t of enLigne) try{await chargerAnilist(t)}catch{if(!mes.some(m=>m.theme===t))rates.push(THEMES[t])}
+  $('lancer').disabled=false;$('lancer').textContent='Lancer la partie';
+  if(rates.length){ecran('accueil');enseigne('Blind test 2 secondes','2 secondes d\'extrait, et tu trouves d\'où ça vient.');
+    return erreur(`La liste ${rates.join(' et ')} n'a pas pu se charger (AniList ne répond pas). Vérifie ta connexion et réessaie dans une minute, ou retire ${rates.length>1?'ces thèmes':'ce thème'}.`)}
+  partie={joueurs:joueurs.map((j,i)=>({nom:j.nom.trim()||'Joueur '+(i+1),themes:[...j.themes],guess:nbGuess(j),points:0,utilises:0})),manches:+$('manches').value,n:0,vus:new Set()};
+  ecran('jeu');nouveauTour();
+};
+const tirer = j => {                                        // un thème au hasard, puis une œuvre pas encore vue
+  const recents=new Set(lire('recents',[])), themes=[...j.themes].sort(()=>Math.random()-.5);
+  const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!partie.casses?.has(i.id)&&!partie.vus.has(i.theme+i.saga));
+  for(const neuf of [true,false]) for(const t of themes){
+    const l=dispo(t).filter(i=>!neuf||!recents.has(i.id));
+    if(!l.length) continue;
+    const perso=l.filter(i=>i.id.startsWith('moi:'));       // tes extraits sortent plus souvent que le catalogue
+    return {...hasard(perso.length&&Math.random()<.4?perso:l)};
+  }
+  return null;
+};
+const dessinerScores = () => $('scores').replaceChildren(...partie.joueurs.map(j=>{const li=document.createElement('li');li.textContent=`${j.nom} : ${j.points}`;li.className=j===tour?.joueur?'actif':'';return li}));
+const nouveauTour = () => {
+  couper();
+  const N=partie.joueurs.length;
+  if(partie.n>=N*partie.manches) return finir();
+  const joueur=partie.joueurs[partie.n%N];
+  tour={joueur,reste:joueur.guess,essais:[],revoirs:+$('revoirs').value,item:null,fini:false};
+  enseigne('À '+joueur.nom+' de jouer',`Extrait ${Math.floor(partie.n/N)+1} sur ${partie.manches} · ${joueur.guess} guess`);
+  dessinerScores();cacher('Prêt ? L\'extrait ne dure que 2 secondes.');
+  $('zonePret').hidden=false;$('zoneReponse').hidden=true;$('zoneVerdict').hidden=true;$('voir').disabled=false;$('voir').focus({preventScroll:true});
+};
+const occuper = o => {for(const id of ['proposer','passer','autre'])$(id).disabled=o;$('revoir').disabled=o||tour.revoirs<=0;$('revoir').hidden=+$('revoirs').value===0};
+const projeter = async nouveau => {
+  const j=++jeton;
+  $('zonePret').hidden=true;$('zoneReponse').hidden=false;occuper(true);dessinerEssais();
+  if(nouveau) $('message').textContent='';
+  let pannes=0;
+  while(true){
+    if(nouveau||!tour.item){tour.item=tirer(tour.joueur);if(!tour.item){enPanne('Il n\'y a plus d\'extrait disponible pour ces thèmes. Ajoutes-en, ou choisis plus de thèmes.');return}}
+    cacher('L\'extrait se prépare…');
+    try{await montrer(tour.item,j);break}
+    catch(e){
+      if(e instanceof Annule||j!==jeton) return;
+      console.warn('Extrait écarté',tour.item.id,e.message);
+      (partie.casses??=new Set).add(tour.item.id);nouveau=true;
+      if(e.message==='yt153'||e.message==='youtube'){enPanne(e.message==='yt153'?'YouTube bloque la lecture dans ce navigateur. Essaie avec Chrome, sans bloqueur de pub.':'YouTube ne répond pas. Vérifie ta connexion.');return}
+      if(++pannes>=6){enPanne('Plusieurs extraits de suite ne se lancent pas. Vérifie ta connexion, puis réessaie.');return}
+    }
+  }
+  partie.vus.add(tour.item.theme+tour.item.saga);ecrire('recents',[...lire('recents',[]).filter(x=>x!==tour.item.id),tour.item.id].slice(-120));
+  occuper(false);$('reponse').focus({preventScroll:true});
+};
+const enPanne = m => {couper();cacher(m);$('zoneReponse').hidden=true;$('zonePret').hidden=false;$('voir').disabled=false;tour.item=null};
+const dessinerEssais = () => {
+  const total=tour.joueur.guess, uses=total-tour.reste;
+  $('poincons').innerHTML=Array.from({length:total},(_,i)=>`<li class="${i<uses?'use':''}">${i<uses?'✕':i+1}</li>`).join('');
+  $('poincons').setAttribute('aria-label',`${tour.reste} guess restants sur ${total}`);
+  $('autre').hidden=tour.essais.length>0;                   // on ne change plus d'extrait après une réponse
+  $('essais').replaceChildren(...tour.essais.map(t=>{const s=document.createElement('s');s.textContent=t;return s}));
+  $('revoir').textContent=tour.revoirs>0&&tour.revoirs<50?`Revoir l'extrait (${tour.revoirs})`:'Revoir l\'extrait';
+};
+$('formReponse').onsubmit=e=>{
+  e.preventDefault();if($('proposer').disabled||tour.fini)return;
+  const r=$('reponse').value.trim();if(!r)return $('message').textContent='Écris un titre avant de proposer.';
+  $('reponse').value='';$('reponse').focus({preventScroll:true});
+  if(tour.essais.some(x=>cle(x)===cle(r))) return $('message').textContent='Déjà proposé, ça ne compte pas.';
+  tour.reste--;tour.joueur.utilises++;
+  if(estJuste(r,tour.item)) return conclure(true);
+  tour.essais.push(r);dessinerEssais();
+  if(!tour.reste) return conclure(false);
+  $('message').textContent=`Raté, il reste ${tour.reste} guess.`;
+};
+const conclure = trouve => {
+  tour.fini=true;couper();
+  const {item,joueur}=tour, uses=joueur.guess-tour.reste;
+  if(trouve) joueur.points++;
+  $('zoneReponse').hidden=true;$('zoneVerdict').hidden=false;$('reponse').value='';$('message').textContent='';
+  $('etat').textContent=trouve?`Trouvé en ${uses} guess, +1 point`:'Pas trouvé';$('etat').className='etat'+(trouve?' ok':'');
+  $('solution').textContent=item.titre;$('detail').textContent=UN_THEME[item.theme]+(item.autre?' · '+item.autre:'');
+  $('accepter').hidden=trouve||!tour.essais.length;
+  $('suivant').textContent=partie.n+1>=partie.joueurs.length*partie.manches?'Voir le classement':partie.joueurs.length>1?'Joueur suivant':'Extrait suivant';
+  enseigne(trouve?'Bien joué '+joueur.nom+' !':'C\'était…',trouve?'':'Dommage '+joueur.nom+', au prochain extrait.');
+  dessinerScores();devoiler(item);$('suivant').focus({preventScroll:true});
+};
+const finir = () => {
+  couper();
+  const l=[...partie.joueurs].sort((a,b)=>b.points-a.points||a.utilises-b.utilises), max=l[0];
+  const egal=l.filter(j=>j.points===max.points&&j.utilises===max.utilises);
+  enseigne(l.length===1?'Partie terminée':egal.length>1?'Égalité !':max.nom+' gagne !',l.length>1?'À égalité de points, celui qui a utilisé le moins de guess passe devant.':'');
+  $('podium').replaceChildren(...l.map(j=>{const li=document.createElement('li'),rang=l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1;
+    li.innerHTML=`<b class="rang">${rang}</b><b class="n"></b><span>${j.points} sur ${partie.manches}<br>${j.utilises} guess</span>`;li.querySelector('.n').textContent=j.nom;return li}));
+  ecran('fin');$('rejouer').focus({preventScroll:true});
+};
+const accueil = () => {couper();tour=null;enseigne('Blind test 2 secondes','2 secondes d\'extrait, et tu trouves d\'où ça vient.');dessinerJoueurs();ecran('accueil')};
+
+$('lancer').onclick=commencer;$('rejouer').onclick=commencer;$('retour').onclick=accueil;$('quitter').onclick=()=>partie.n?finir():accueil();
+$('voir').onclick=()=>projeter(true);
+$('revoir').onclick=()=>{if(tour.revoirs<=0)return;tour.revoirs--;projeter(false)};
+$('autre').onclick=()=>projeter(true);
+$('passer').onclick=()=>conclure(false);
+$('accepter').onclick=()=>{tour.joueur.points++;$('etat').textContent='Point accordé';$('etat').className='etat ok';$('accepter').hidden=true;dessinerScores()};
+$('suivant').onclick=()=>{partie.n++;nouveauTour()};
+
+dessinerJoueurs();recalculer();chargerMes();
+}
+</script>
+</body>
+</html>
