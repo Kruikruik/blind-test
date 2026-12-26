@@ -228,7 +228,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
         <ul id="listeMes" class="mes"></ul>
       </div>
     </details>
-    <p class="credits">Vidéos : YouTube. Mangas et webtoons : AniList. Images de séries animées : <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA).</p>
+    <p class="credits">Vidéos : YouTube. Mangas : AniList. Images de séries : <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA).</p>
   </section>
 
   <section id="jeu" class="billets" hidden>
@@ -311,8 +311,8 @@ const REGLES = {duree:[.5,15,.5,2], guessBase:[1,20,1,3], guessPlus:[0,10,1,2], 
 let DUREE = 2;            // secondes d'extrait montrées
 const AMORCE = 2.4;       // décompte 3-2-1 avant l'extrait
 let GUESS_BASE = 3, GUESS_PAR_THEME = 2;
-const THEMES = {film:'Films', serie:'Séries', disney:'Disney', dessin:'Dessins animés', anime:'Animes', manga:'Mangas', webtoon:'Webtoons'};
-const UN_THEME = {film:'Film', serie:'Série', disney:'Disney', dessin:'Dessin animé', anime:'Anime', manga:'Manga', webtoon:'Webtoon'};
+const THEMES = {film:'Films', serie:'Séries', disney:'Disney', dessin:'Dessins animés', anime:'Animes', manga:'Mangas'};
+const UN_THEME = {film:'Film', serie:'Série', disney:'Disney', dessin:'Dessin animé', anime:'Anime', manga:'Manga'};
 
 /* ───────── Catalogue des vidéos : [vidéo YouTube, titre affiché, autres réponses acceptées] ───────── */
 const CATALOGUE = {
@@ -340,7 +340,66 @@ film:[
 
 ['34WIbmXkewU','Intouchables','the intouchables'],['HUECWi5pX7o','Le Fabuleux Destin d\'Amélie Poulain','amelie|amelie poulain'],
 ['xKJmEC5ieOk','Ça','it|ca'],['Div0iP65aZo','Logan','wolverine|logan wolverine'],['ej3ioOneTy8','Seul sur Mars','the martian'],
-['LoebZZ8K5N0','The Revenant']],
+['LoebZZ8K5N0','The Revenant'],
+['d9MyW72ELq0','Avatar 2 : La Voie de l\'eau','avatar|avatar 2|la voie de l eau|avatar the way of water'],
+['nb_fFj_0rq8','Avatar 3 : De feu et de cendres','avatar|avatar 3|avatar fire and ash|de feu et de cendres'],['4rgYUipGJNo','Gladiator II','gladiator|gladiator 2'],
+['VSB4wGIdDwo','Wonder Woman'],['WDkg3h8PCVU','Aquaman'],['X0tOpBuYasI','Black Adam'],['3cxixDgHUYw','Justice League','la ligue des justiciers'],
+['CmRih_VtVAs','Suicide Squad','harley quinn'],['eg5ciqQzmK0','The Suicide Squad','suicide squad|suicide squad 2'],['T6DJcgm3wNY','Man of Steel','superman'],
+['Ox8ZLF6cGM0','Superman'],['neY2xVmOfUM','Batman Begins','batman'],['g8evyE9TuYk','The Dark Knight Rises','batman|the dark knight|dark knight'],
+['ue80QwXMRHg','Thor : Ragnarok','thor|ragnarok|thor 3'],['dKrVegVI0Us','Captain America : Civil War','captain america|civil war'],
+['W4DlMggBPvc','Captain America : First Avenger','captain america|captain america the first avenger'],['eOrNdBpGMv8','Avengers','the avengers'],
+['HSzx-zryEgM','Doctor Strange','dr strange'],['20bpjtCbCz0','Deadpool 2','deadpool'],
+['73_1biulkYk','Deadpool & Wolverine','deadpool|deadpool 3|wolverine|deadpool and wolverine'],['8YjFbMbfXaQ','Shang-Chi et la Légende des Dix Anneaux','shang chi'],
+['x_me3xsvDgk','Les Éternels','eternals'],['Z1BCujX3pw8','Captain Marvel'],['pWdKf3MneyI','Ant-Man'],['u9Mv98Gr5pY','Venom'],
+['39udgGPyYMg','Spider-Man : Homecoming','spiderman|spider man|homecoming'],['t06RUxPbp_c','Spider-Man','spiderman|spider man 1'],
+['-tnxzJ0SSOw','The Amazing Spider-Man','spiderman|spider man|amazing spiderman'],
+['shW9i6k8cB0','Spider-Man : Across the Spider-Verse','spiderman|spider man|spider verse|across the spider verse'],
+['pK2zYHWDZKo','X-Men : Days of Future Past','x men|days of future past'],
+['u3V5KDHRQvk','Les Gardiens de la galaxie 3','guardians of the galaxy|les gardiens de la galaxie|gardiens de la galaxie 3'],
+['18QQWa5MEcs','Les 4 Fantastiques : Premiers pas','les 4 fantastiques|les quatre fantastiques|fantastic four'],
+['vZ734NWnAHA','Star Wars : Un nouvel espoir','star wars|star wars 4|un nouvel espoir|la guerre des etoiles|a new hope'],
+['JNwNXF9Y6kY','Star Wars : L\'Empire contre-attaque','star wars|star wars 5|l empire contre attaque'],
+['5UnjrG_N8hU','Star Wars : La Revanche des Sith','star wars|star wars 3|la revanche des sith'],
+['Q0CbN8sfihY','Star Wars : Les Derniers Jedi','star wars|star wars 8|les derniers jedi|the last jedi'],
+['8Qn_spdM5Zg','Star Wars : L\'Ascension de Skywalker','star wars|star wars 9|l ascension de skywalker'],
+['frdj1zb9sMY','Rogue One','star wars|rogue one a star wars story'],['RFinNxS5KN4','Jurassic World','jurassic park'],
+['vn9mMeWcgoM','Jurassic World : Fallen Kingdom','jurassic world|jurassic world 2|jurassic park'],['odM92ap8_c0','Godzilla vs Kong','godzilla|king kong|kong'],
+['5guMumPFBag','Pacific Rim'],['itnqEauWQZM','Transformers : Rise of the Beasts','transformers'],['BIhNsAtPbPI','Mourir peut attendre','james bond|no time to die|007'],
+['6kw1UVovByw','Skyfall','james bond|007'],['36mnx8dBbGE','Casino Royale','james bond|007'],['z4UDNzXD3qA','Spectre','007 spectre|james bond|007'],
+['wb49-oV0F78','Mission impossible : Fallout','mission impossible|fallout'],['avz06PDqDbM','Mission impossible : Dead Reckoning','mission impossible|dead reckoning'],
+['qEVUtrk8_B4','John Wick : Chapitre 4','john wick|john wick 4'],['Skpu5HaVkOc','Fast & Furious 7','fast and furious|fast furious|furious 7|fast and furious 7'],
+['32RAq6JzY-w','Fast & Furious X','fast and furious|fast furious|fast x|fast and furious 10'],
+['HZ7PAyCDwEg','Fast & Furious : Hobbs & Shaw','fast and furious|fast furious|hobbs and shaw'],['VjctHUEmutw','Equalizer','the equalizer'],
+['cSp1dM2Vj48','Ready Player One'],['yUmSVcttXnI','Edge of Tomorrow'],['D9YZw_X5UzQ','Baby Driver'],['kl8F-8tR8to','Kingsman : Services secrets','kingsman'],
+['gCcx85zbxz4','Blade Runner 2049','blade runner'],['tFMo3UJ4B4g','Premier Contact','arrival'],['LdOM0x0XDMo','Tenet'],['F-eMt3SrfFU','Dunkerque','dunkirk'],
+['o4gHCmTQDVI','Le Prestige','the prestige'],['4CV41hoyS8A','Memento'],['znmZoVkCjpI','Seven','se7en'],['Ki4haFrqSrw','La Ligne verte','the green mile'],
+['PLl99DlL6b4','Les Évadés','the shawshank redemption|shawshank'],['UaVTIH8mujA','Le Parrain','the godfather'],['7pQQHnqBa2E','Scarface','tony montana'],
+['2ilzidi_J8Q','Les Affranchis','goodfellas'],['vayksn4Y93A','Reservoir Dogs'],['7kSuas6mRpk','Kill Bill'],
+['ELeMaP8EPAA','Once Upon a Time... in Hollywood','once upon a time in hollywood'],['S014oGZiSdI','Shining','the shining'],['YDGw1MTEe9k','L\'Exorciste','the exorcist'],
+['AWm_mkbdpCA','Scream','ghostface'],['k10ETZ41q5o','Conjuring : Les Dossiers Warren','conjuring|the conjuring'],['BcDK7lkzzsU','Smile'],['S-1QgOMQ-ls','Saw'],
+['X4d_v-HyR4o','Five Nights at Freddy\'s','fnaf|five nights at freddys'],['LjLamj-b0I8','Alien, le huitième passager','alien'],
+['CRRlbK5w8AE','Terminator 2 : Le Jugement dernier','terminator|terminator 2'],['LZl69yk5lEY','The Mask','le mask'],['dlnmQbPGuls','The Truman Show','truman show'],
+['HYUd7AOw_lk','Men in Black','mib'],['jEDaVHmw7r4','Maman, j\'ai raté l\'avion !','home alone'],['6hDkhw5Wkas','SOS Fantômes','ghostbusters'],['XBEVwaJEgaA','Gremlins'],
+['qYAETtIIClk','E.T., l\'extra-terrestre','et|e t the extra terrestrial'],['XkkzKHCx154','Les Aventuriers de l\'arche perdue','indiana jones|raiders of the lost ark'],
+['3VUblDwa648','Rocky','rocky balboa'],['Uv554B7YHk4','Creed','rocky'],['YPuhNtG47M0','Rambo : Last Blood','rambo'],
+['TBHIO60whNw','Edward aux mains d\'argent','edward scissorhands'],['OFVGCUIXJls','Charlie et la Chocolaterie','charlie and the chocolate factory|willy wonka'],
+['otNh9bTjXWg','Wonka','willy wonka'],['CoZqL9N6Rx4','Beetlejuice Beetlejuice','beetlejuice|beetlejuice 2'],
+['usEkWtuNn-w','Le Monde de Narnia','narnia|the chronicles of narnia'],
+['5sEaYB4rLFQ','Les Animaux fantastiques : Les Crimes de Grindelwald','les animaux fantastiques|fantastic beasts|harry potter'],
+['uxjNDE2fMjI','Twilight','twilight fascination|fascination'],['BjJcYdEOI0k','N\'oublie jamais','the notebook'],
+['SfZWFDs0LxA','Cinquante nuances de Grey','fifty shades of grey|50 nuances de grey'],['9ItBvH5J6ss','Nos étoiles contraires','the fault in our stars'],
+['T7A810duHvw','Il était temps','about time'],['6COmYeLsz4c','Wicked'],['mP0VHJYFOAU','Bohemian Rhapsody','queen|freddie mercury'],['wBDLRvjHVOY','Elvis'],
+['RbIxYm3mKzI','Don\'t Look Up','don t look up deni cosmique'],['lB95KLmpLR4','The Social Network','social network'],['qGqiHJTsRkQ','À couteaux tirés','knives out'],
+['gj5ibYSz8C0','Glass Onion','knives out|a couteaux tires'],['84TouqfIsiI','Split'],['2-_-1nJf8Vg','Gone Girl'],['3-ZP95NF_Wk','Sixième Sens','the sixth sense'],
+['hNCmb-4oXJA','Us'],['In8fuzj3gck','Nope'],['1Vnghdsjmd0','Midsommar'],['WR7cc5t7tv8','Sans un bruit','a quiet place'],['o2AsIXSh2xo','Bird Box'],
+['dtKMEAXyPkg','Je suis une légende','i am legend'],['Md6Dvxdr0AQ','World War Z'],['UrIbxk7idYA','300','trois cents'],['znTLzRJimeY','Troie','troy'],
+['1NJO0jxBtMo','Braveheart'],['OiTiKOy59o4','Gravity'],['YqNYrYUiMfg','1917'],['zwhP5b4tD6g','Il faut sauver le soldat Ryan','saving private ryan'],
+['gG22XNhtnoY','La Liste de Schindler','schindler s list'],['Way9Dexny3w','Dune : Deuxième partie','dune|dune 2|dune part two'],
+['8B1EtVPBSMw','Minecraft, le film','minecraft|a minecraft movie'],['szby7ZHLnkA','Sonic, le film','sonic|sonic the hedgehog'],
+['1roy4o4tqQM','Détective Pikachu','pokemon detective pikachu|pikachu|pokemon'],['eHp3MbsCbMg','Uncharted'],['8yh9BPUBbbQ','F1, le film','f1|formule 1|f1 the movie'],
+['X2m-08cOAbc','Free Guy'],['2QKg5SZ_35I','Jumanji : Bienvenue dans la jungle','jumanji'],['wxN1T1uxQ2g','Everything Everywhere All at Once'],
+['fQ9RqgcR24g','Le Cinquième Élément','the fifth element|le 5eme element|le 5e element'],['jawVxq1Iyl0','Léon','leon the professional'],['MVt32qoyhi0','Lucy'],
+['NNrK7xVG3PM','Valérian et la Cité des mille planètes','valerian'],['bKGxHflevuk','Sinners']],
 serie:[
 ['b9EkMc79ZSU','Stranger Things'],['HhesaQXLuRY','Breaking Bad'],['KPLWWIOCOOQ','Game of Thrones','got|le trone de fer'],
 ['oqxAJKy0ii4','Squid Game'],['Di310WS8zLk','Mercredi','wednesday|wednesday addams|mercredi addams'],['ndl1W4ltcmg','The Witcher','sorceleur'],
@@ -393,15 +452,42 @@ dessin:[
 ['P-E-IGQCsPo','Le Monstre des mers','the sea beast'],['f_fuHRyQbOc','Nimona'],['AzCAwdp1uIQ','KPop Demon Hunters'],
 ['VONRQMx78YI','Bee Movie : Drôle d\'abeille','bee movie'],['MyqZf8LiWvM','En route !','home']]};
 
-/* Séries animées sans bande-annonce : une image d'épisode tirée au hasard sur TVmaze. [numéro TVmaze, titre affiché, autres réponses] */
+/* Séries sans bande-annonce officielle : une image d'épisode tirée au hasard sur TVmaze. [numéro TVmaze, titre affiché, autres réponses] */
 const SERIES_IMAGES = {
+serie:[
+['431','Friends'],['526','The Office'],['171','How I Met Your Mother','himym'],['66','The Big Bang Theory','big bang theory|tbbt'],
+['118','Dr House','house|docteur house'],['123','Lost : Les Disparus','lost|les disparus'],['67','Grey\'s Anatomy'],['568','Malcolm','malcolm in the middle'],
+['7092','Kaamelott'],['53213','Un gars, une fille'],['53210','Caméra Café'],['21003','Scènes de ménages'],['7098','Dix pour cent','10 pour cent|call my agent'],
+['54780','HPI','haut potentiel intellectuel'],['7209','Bref.'],['2086','Engrenages'],['550','Desperate Housewives'],
+['427','Buffy contre les vampires','buffy|buffy the vampire slayer'],['506','Charmed'],
+['430','X-Files : Aux frontières du réel','x files|the x files|aux frontieres du reel'],['19','Supernatural'],['63','Vampire Diaries','the vampire diaries'],
+['176','Teen Wolf'],['567','Gossip Girl'],['5262','Riverdale'],['6','Les 100','the 100|les cent'],['37854','Élite'],['28826','Euphoria'],['53269','Heartstopper'],
+['36795','Sex Education'],['41632','Emily in Paris'],['49','Brooklyn Nine-Nine','brooklyn 99'],['80','Modern Family'],['318','Community'],['174','Parks and Recreation'],
+['532','Scrubs'],['587','That \'70s Show'],['530','Seinfeld'],['210','Doctor Who'],['435','Smallville'],['13','Flash','the flash'],['4','Arrow'],
+['1369','Daredevil','marvel s daredevil'],['7','Homeland'],['167','24 Heures chrono','24|24h chrono|jack bauer'],['60','NCIS : Enquêtes spéciales','ncis'],
+['109','Les Experts','csi'],['116','Mentalist','the mentalist'],['68','Castle'],['65','Bones'],['81','Esprits criminels','criminal minds'],['76','Sons of Anarchy','soa'],
+['179','Sur écoute','the wire'],['527','Les Soprano','the sopranos'],['385','Mad Men'],['5','True Detective'],['32','Fargo'],['10822','Mindhunter'],['26856','You'],
+['31365','Manifest'],['43','Outlander'],['789','Merlin'],['170','Orange Is the New Black','oitnb'],['52','Murder','how to get away with murder'],
+['43031','Reacher','jack reacher'],['27848','Yellowstone'],['49041','Fallout'],['38052','Silo'],['44458','Ted Lasso'],['51394','The White Lotus','white lotus'],
+['677','Rome'],['716','Spartacus'],['111','Once Upon a Time'],['8','Glee'],['548','Skins'],['791','Misfits'],['130','Mon oncle Charlie','two and a half men'],
+['582','Le Prince de Bel-Air','the fresh prince of bel air'],['692','Tout le monde déteste Chris','everybody hates chris'],
+['1824','Fear the Walking Dead','the walking dead'],['821','MacGyver'],['1070','Alerte à Malibu','baywatch'],['825','K 2000','knight rider'],
+['1058','L\'Agence tous risques','the a team|a team'],['466','Columbo'],['204','Stargate SG-1','stargate'],['206','Stargate Atlantis','stargate'],['134','Heroes'],
+['150','Shameless'],['676','Sex and the City'],['543','Monk'],['41428','Le Jeu de la dame','the queen s gambit'],['37883','Locke & Key','locke and key'],
+['42062','Outer Banks'],['44592','Mes premières fois','never have i ever'],['7194','13 Reasons Why','treize raisons'],['177','Pretty Little Liars'],['11','Gotham'],
+['31','Marvel : Les Agents du SHIELD','agents of shield|les agents du shield|agents of s h i e l d'],['465','Frères d\'armes','band of brothers'],
+['33352','Les Anneaux de pouvoir','the rings of power|le seigneur des anneaux|le seigneur des anneaux les anneaux de pouvoir'],['52343','Ahsoka','star wars'],
+['52260','Obi-Wan Kenobi','star wars|obi wan'],['43518','Moon Knight'],['43102','Hawkeye'],['43517','She-Hulk : Avocate','she hulk'],['43519','Ms. Marvel'],
+['41749','Falcon et le Soldat de l\'hiver','falcon|the falcon and the winter soldier'],['52330','iCarly'],['2189','Victorious']],
 disney:[
 ['396','Souvenirs de Gravity Falls','gravity falls'],['672','Phinéas et Ferb','phineas and ferb'],['2557','Kim Possible'],
 ['19621','La Bande à Picsou','ducktales|duck tales|picsou'],['4295','La Bande à Picsou','ducktales|duck tales|picsou'],['35072','Amphibia'],
 ['35073','Luz à Osville','the owl house|owl house'],['1551','Star Butterfly','star vs the forces of evil|star vs les forces du mal'],['6570','W.I.T.C.H.','witch'],
 ['10007','Jake Long','american dragon|jake long le dragon occidental|american dragon jake long'],['5935','La Cour de récré','recess'],
 ['9803','Lilo & Stitch, la série','lilo et stitch|lilo and stitch|stitch'],['18354','Les Remplaçants','the replacements'],
-['8370','Timon et Pumbaa','timon and pumbaa|le roi lion'],['5307','Aladdin']],
+['8370','Timon et Pumbaa','timon and pumbaa|le roi lion'],['5307','Aladdin'],
+['777','Hannah Montana','miley cyrus'],['807','Les Sorciers de Waverly Place','wizards of waverly place'],
+['915','La Vie de palace de Zack et Cody','zack et cody|the suite life of zack and cody']],
 dessin:[
 ['83','Les Simpson','the simpsons'],['112','South Park'],['538','Futurama'],['84','Les Griffin','family guy'],['215','American Dad!'],
 ['713','Bob l\'éponge','spongebob|spongebob squarepants|bob l eponge carre'],
@@ -478,7 +564,8 @@ const estJuste = (reponse,item) => {
 };
 
 /* ───────── Catalogue ───────── */
-const stock = {film:[],serie:[],disney:[],dessin:[],anime:[],manga:[],webtoon:[]};
+const themeConnu = t => THEMES[t]?t:'manga';                // l'ancien thème Webtoons a rejoint Mangas
+const stock = {film:[],serie:[],disney:[],dessin:[],anime:[],manga:[]};
 let toutesCles = new Set(), mes = [];
 const fabriquer = (theme,id,titre,autres,plus) => ({theme,id,titre,saga:cle(sansSaison(titre).split(/ ?: /)[0])||cle(titre),cles:variantes([titre,...autres]),...plus});
 for(const t in CATALOGUE) stock[t] = CATALOGUE[t].map(([v,titre,a]) => fabriquer(t,'yt:'+v,titre,a?a.split('|'):[],{video:v}));
@@ -492,11 +579,10 @@ const trouverImage = async item => {
   item.image=hasard(l);
 };
 
-/* Animes, mangas et webtoons : liste des plus populaires, demandée à AniList puis gardée 7 jours */
+/* Animes et mangas : liste des plus populaires, demandée à AniList puis gardée 7 jours */
 const DEMANDES = {
   anime:  {pages:4, filtre:'type:ANIME,format_in:[TV,MOVIE]'},
-  manga:  {pages:3, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"JP"'},
-  webtoon:{pages:3, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"KR"'}};
+  manga:  {pages:2, max:80, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"JP"'}};      // au-delà, c'est trop peu connu
 const enCours = {};
 const chargerAnilist = theme => enCours[theme] || (enCours[theme] = (async () => {
   let c = lire('anilist2.'+theme,null);
@@ -515,7 +601,7 @@ const chargerAnilist = theme => enCours[theme] || (enCours[theme] = (async () =>
     }catch(e){ console.warn(e); if(!liste.length && !(c&&c.liste.length)){delete enCours[theme];throw e} }
     if(liste.length){c={quand:Date.now(),liste};ecrire('anilist2.'+theme,c)}
   }
-  stock[theme] = c.liste.map(m => {
+  stock[theme] = c.liste.slice(0,DEMANDES[theme].max).map(m => {
     const titre = m.t.english||m.t.romaji||m.t.native, autre = m.t.romaji&&m.t.romaji!==titre ? m.t.romaji : '';
     return fabriquer(theme,'al:'+m.id,titre,[m.t.romaji,m.t.native,...m.s],theme==='anime'?{video:m.v,autre}:{image:m.b,couverture:m.c,autre});
   });
@@ -573,7 +659,7 @@ const base = new Promise((ok,ko)=>{try{const r=indexedDB.open('bt2s',1);r.onupgr
 base.catch(()=>{});
 const operation = async (mode,f) => {const b=await base;return new Promise((ok,ko)=>{const t=b.transaction('extraits',mode),r=f(t.objectStore('extraits'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ko(t.error)})};
 const chargerMes = async () => {
-  try{ mes=(await operation('readonly',s=>s.getAll())).map(e=>fabriquer(e.theme,e.id,e.titre,e.alias,{video:e.video,fichier:e.fichier})) }catch{ mes=[] }
+  try{ mes=(await operation('readonly',s=>s.getAll())).map(e=>fabriquer(themeConnu(e.theme),e.id,e.titre,e.alias,{video:e.video,fichier:e.fichier})) }catch{ mes=[] }
   recalculer(); $('nbMes').textContent=mes.length;
   remplir($('listeMes'),...mes.map(m=>{
     const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');
@@ -672,7 +758,7 @@ const montrerVideo = async (item,j) => {
 
 const cadrer = (img,item) => {                              // zone 16:9 au hasard dans l'image
   const W=img.naturalWidth,H=img.naturalHeight,r=16/9;
-  const tirer=()=>{const w=Math.min(W,H*r)*(.62+Math.random()*.33),h=w/r;return{x:Math.random()*(W-w),y:Math.random()*(H-h),w}};
+  const tirer=()=>{const w=Math.min(W,H*r)*(item.tvmaze?.86+Math.random()*.14:.62+Math.random()*.33),h=w/r;return{x:Math.random()*(W-w),y:Math.random()*(H-h),w}};
   if(!item.fichier) return tirer();
   try{                                                      // image perso : on évite les zones vides d'une page
     const c=document.createElement('canvas');c.width=48;c.height=27;const g=c.getContext('2d',{willReadFrequently:true});let mieux=null;
@@ -708,6 +794,7 @@ const devoiler = item => {                                  // après la répons
 
 /* ───────── Écran d'accueil ───────── */
 let joueurs = lire('joueurs',null) || [];
+joueurs.forEach(j=>{j.themes=j.themes.filter(t=>THEMES[t])});
 if(!joueurs.length) joueurs = [{nom:'',themes:['film','serie']},{nom:'',themes:['anime']}];
 const garderJoueurs = () => ecrire('joueurs',joueurs.filter(j=>!j.tel));
 const nbGuess = j => j.themes.length ? GUESS_BASE+GUESS_PAR_THEME*(j.themes.length-1) : 0;
@@ -772,7 +859,7 @@ const commencer = async () => {
   if(vide>=0) return erreur(`${joueurs[vide].nom.trim()||'Joueur '+(vide+1)} n'a pas de thème : choisis-en au moins un.`);
   const voulus=[...new Set(joueurs.flatMap(j=>j.themes))], enLigne=voulus.filter(t=>DEMANDES[t]);
   $('lancer').disabled=true;$('lancer').textContent=enLigne.length?'Chargement des titres…':'C\'est parti…';
-  if(voulus.some(t=>t!=='manga'&&t!=='webtoon')) preparerYt().catch(()=>{});
+  if(voulus.some(t=>t!=='manga')) preparerYt().catch(()=>{});
   const rates=[];
   for(const t of enLigne) try{await chargerAnilist(t)}catch{if(!mes.some(m=>m.theme===t))rates.push(THEMES[t])}
   $('lancer').disabled=false;$('lancer').textContent='Lancer la partie';
@@ -1044,6 +1131,7 @@ const demarrerTel=async code=>{
   for(const s of ['accueil','jeu','fin'])$(s).hidden=true;$('tel').hidden=false;
   const moi=lire('tel',null)||{id:[...alea(9)].map(x=>x.toString(36)).join(''),nom:'',themes:['film','serie']};
   let dernierVerre='',inscrit=false,retour=false,etat=null,recu=0,attente=null,debut=Date.now(),monTour=null,lien=null;
+  moi.themes=moi.themes.filter(t=>THEMES[t]);
   const maj=()=>{$('tGuess').textContent=nbGuess(moi);$('tThemes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',moi.themes.includes(b.dataset.t)))};
   $('tThemes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" class="theme" data-t="${k}">${v}</button>`).join('');
   $('tThemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;moi.themes=moi.themes.includes(t)?moi.themes.filter(x=>x!==t):[...moi.themes,t];maj()});
