@@ -403,21 +403,38 @@ const tempsYt = () => {try{return lecteur.getCurrentTime()||0}catch{return 0}};
 const attendre = async (test,limite,j) => {const fin=performance.now()+limite;
   while(!test()){if(j!==jeton)throw new Annule;if(erreurYt!==null)throw new Error('yt'+erreurYt);if(performance.now()>fin)throw new Error('delai');await image()}};
 
-const montrerVideo = async (item,j) => {
-  $('image').hidden=true;$('cadreYt').hidden=false;erreurYt=null;
+/* Au démarrage, YouTube affiche une icône pause pendant quelques secondes : la vidéo tourne donc cachée avant l'extrait */
+const ICONE = 6;
+let marque=0;                                               // instant où la lecture en cours a démarré
+const jouerDepuis = async (t,j) => {
+  lecteur.seekTo(t,true);lecteur.playVideo();
+  await attendre(()=>etatYt()===1&&Math.abs(tempsYt()-t)<1.5,20000,j);marque=performance.now();
+};
+const preparerVideo = async (item,j) => {
+  erreurYt=null;
   await Promise.race([preparerYt(),pause(15000).then(()=>{throw new Error('youtube')})]);
   if(j!==jeton) throw new Annule;
-  lecteur.mute();
+  lecteur.mute();lecteur.loadVideoById(item.video);
+  await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&(lecteur.getVideoData?.()?.video_id??item.video)===item.video,20000,j);
+  const d=item.duree=lecteur.getDuration();                 // ni logos du début, ni titre de fin
+  item.attente=Math.max(0,Math.min(ICONE,d-AMORCE-DUREE-1));
+  await jouerDepuis(Math.max(0,Math.min(d*(.08+Math.random()*.45),d-item.attente-AMORCE-DUREE-1)),j);
+};
+const montrerVideo = async (item,j) => {
+  $('image').hidden=true;$('cadreYt').hidden=false;
+  const iconePartie=()=>performance.now()-marque>=item.attente*1000;
   if(item.debut===undefined){
-    lecteur.loadVideoById(item.video);
-    await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&(lecteur.getVideoData?.()?.video_id??item.video)===item.video,20000,j);
-    const d=lecteur.getDuration();                          // ni logos du début, ni titre de fin
-    item.debut=Math.max(AMORCE+.3,d*(.14+Math.random()*.6));
-    if(item.debut+DUREE>d-1) item.debut=Math.max(0,d/2-1);
+    await (item.prep??=preparerVideo(item,j));
+    await attendre(iconePartie,20000,j);
+    const d=item.duree,t=tempsYt();                         // le joueur a trop attendu : la vidéo approche de la fin
+    if(etatYt()!==1||(d>30&&t>d*.78)||t+AMORCE+DUREE+.3>d){
+      await jouerDepuis(Math.max(0,Math.min(d*.1,d-item.attente-AMORCE-DUREE-1)),j);await attendre(iconePartie,20000,j);
+    }
+    item.debut=Math.max(.1,Math.min(tempsYt()+AMORCE,d-DUREE-.3));
+  }else{
+    lecteur.mute();await jouerDepuis(Math.max(0,item.debut-AMORCE-item.attente),j);
+    await attendre(()=>tempsYt()>=item.debut-AMORCE,20000,j);
   }
-  const depart=Math.max(0,item.debut-AMORCE);
-  lecteur.seekTo(depart,true);lecteur.playVideo();
-  await attendre(()=>etatYt()===1&&Math.abs(tempsYt()-depart)<1.5,20000,j);
   await attendre(()=>{decompter(Math.max(0,item.debut-tempsYt()));return etatYt()===1&&tempsYt()>=item.debut},20000,j);
   if($('son').value==='1'){lecteur.unMute();lecteur.setVolume(100)}
   $('cache').hidden=true;
@@ -438,13 +455,14 @@ const cadrer = (img,item) => {                              // zone 16:9 au hasa
     return mieux}catch{return tirer()}
 };
 const placer = (img,z) => {const e=$('image').clientWidth/z.w;img.style.width=img.naturalWidth*e+'px';img.style.transform=`translate(${-z.x*e}px,${-z.y*e}px)`};
+const preparerImage = async item => {
+  const img=new Image;img.alt='';img.src=item.fichier?URL.createObjectURL(item.fichier):item.image;
+  await Promise.race([img.decode(),pause(15000).then(()=>{throw new Error('delai')})]);
+  item.img=img;item.zone=cadrer(img,item);
+};
 const montrerImage = async (item,j) => {
   $('cadreYt').hidden=true;$('image').hidden=false;
-  if(!item.img){
-    const img=new Image;img.alt='';img.src=item.fichier?URL.createObjectURL(item.fichier):item.image;
-    await Promise.race([img.decode(),pause(15000).then(()=>{throw new Error('delai')})]);
-    item.img=img;item.zone=cadrer(img,item);
-  }
+  await (item.prep??=preparerImage(item));
   if(j!==jeton) throw new Annule;
   $('image').replaceChildren(item.img);placer(item.img,item.zone);
   let t0=performance.now(),r;
@@ -523,15 +541,17 @@ const nouveauTour = () => {
   enseigne('À '+joueur.nom+' de jouer',`Extrait ${Math.floor(partie.n/N)+1} sur ${partie.manches} · ${joueur.guess} guess`);
   dessinerScores();cacher('Prêt ? L\'extrait ne dure que 2 secondes.');
   $('zonePret').hidden=false;$('zoneReponse').hidden=true;$('zoneVerdict').hidden=true;$('voir').disabled=false;$('voir').focus({preventScroll:true});
+  const item=tour.avance=tirer(joueur);                     // préparé pendant que le joueur s'installe
+  if(item){item.prep=item.video?preparerVideo(item,jeton):preparerImage(item);item.prep.catch(()=>{})}
 };
 const occuper = o => {for(const id of ['proposer','passer','autre'])$(id).disabled=o;$('revoir').disabled=o||tour.revoirs<=0;$('revoir').hidden=+$('revoirs').value===0};
 const projeter = async nouveau => {
-  const j=++jeton;
+  const j=nouveau&&tour.avance?jeton:++jeton;
   $('zonePret').hidden=true;$('zoneReponse').hidden=false;occuper(true);dessinerEssais();
   if(nouveau) $('message').textContent='';
   let pannes=0;
   while(true){
-    if(nouveau||!tour.item){tour.item=tirer(tour.joueur);if(!tour.item){enPanne('Il n\'y a plus d\'extrait disponible pour ces thèmes. Ajoutes-en, ou choisis plus de thèmes.');return}}
+    if(nouveau||!tour.item){tour.item=tour.avance||tirer(tour.joueur);tour.avance=null;if(!tour.item){enPanne('Il n\'y a plus d\'extrait disponible pour ces thèmes. Ajoutes-en, ou choisis plus de thèmes.');return}}
     cacher('L\'extrait se prépare…');
     try{await montrer(tour.item,j);break}
     catch(e){
