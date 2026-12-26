@@ -230,8 +230,8 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <p class="essais" id="essais"></p>
       <div class="actions milieu" id="aides">
         <button class="moyen" id="revoir" type="button">Revoir l'extrait</button>
-        <button class="lien" id="passer" type="button">Je donne ma langue au chat</button>
         <button class="lien" id="autre" type="button">Écran noir ou titre visible ? Autre extrait</button>
+        <button class="lien" id="passer" type="button">Je donne ma langue au chat</button>
       </div>
     </div>
 
@@ -267,8 +267,8 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <p class="essais" id="tEssais"></p>
       <div class="actions milieu" id="tAides">
         <button class="moyen" id="tRevoir" type="button"></button>
-        <button class="lien" id="tPasser" type="button">Je donne ma langue au chat</button>
         <button class="lien" id="tAutre" type="button">Écran noir ou titre visible ? Autre extrait</button>
+        <button class="lien" id="tPasser" type="button">Je donne ma langue au chat</button>
       </div>
       <div class="verdict" id="tVerdict"><span class="etat" id="tEtat"></span><strong id="tSolution"></strong><span id="tDetail"></span></div>
       <ol class="podium" id="tPodium"></ol>
@@ -330,9 +330,6 @@ serie:[
 ['xK7S9mrFWL4','Sherlock','sherlock holmes'],['xCwwxNbtK6Y','Cobra Kai','karate kid'],['cKOegEuCcfw','Andor','star wars andor'],
 ['gpv7ayf_tyE','La Chronique des Bridgerton','bridgerton'],['X4bF_quwNtw','Lucifer'],['49_44FFKZ1M','Alice in Borderland'],
 ['IN5TD4VRcSM','All of Us Are Dead'],['85z53bAebsI','Suits : Avocats sur mesure','suits|avocats sur mesure']]};
-
-/* Passages repérés dans les vidéos : secondes où l'image est bien visible (ni fondu au noir, ni carton de texte) */
-const MOMENTS = {};
 
 /* Titres français et abréviations : si un titre contient la clé, ces réponses sont acceptées */
 const SURNOMS = {
@@ -502,23 +499,20 @@ const preparerVideo = async (item,j) => {
   await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&videoChargee()===item.video,20000,j);
   const d=item.duree=lecteur.getDuration();                 // ni logos du début, ni titre de fin
   item.attente=Math.max(0,Math.min(ICONE,d-AMORCE-DUREE-1));
-  item.debuts=(MOMENTS[item.video]||[]).map(s=>s-DUREE/2).filter(s=>s>=0&&s+DUREE<d);
-  await jouerDepuis(departPour(item,item.debuts.length?hasard(item.debuts):d*(.4+Math.random()*.25)),j);
+  await jouerDepuis(departPour(item,d*(.35+Math.random()*.3)),j);
 };
 const departPour = (item,debut) => Math.max(0,Math.min(debut,item.duree-DUREE-1)-AMORCE-item.attente-.4);
 const montrerVideo = async (item,j) => {
-  $('image').hidden=true;$('cadreYt').hidden=false;
+  $('image').hidden=true;
   const iconePartie=()=>performance.now()-marque>=item.attente*1000;
   if(item.debut===undefined){
     await (item.prep=item.prep||preparerVideo(item,j));
     await attendre(iconePartie,20000,j);
-    const d=item.duree, suivant=()=>item.debuts.find(s=>s>=tempsYt()+AMORCE&&s<tempsYt()+AMORCE+8);
-    const tropTard=()=>etatYt()!==1||tempsYt()>d*.8||tempsYt()+AMORCE+DUREE+.3>d;
-    if(item.debuts.length?suivant()===undefined:(d>30&&tropTard())){   // le joueur a attendu : on revient à un bon passage
-      await jouerDepuis(departPour(item,item.debuts.length?hasard(item.debuts):d*(.3+Math.random()*.3)),j);await attendre(iconePartie,20000,j);
+    const d=item.duree, t=tempsYt();
+    if(etatYt()!==1||(d>30&&t>d*.8)||t+AMORCE+DUREE+.3>d){  // le joueur a trop attendu : on repart plus tôt dans la vidéo
+      await jouerDepuis(departPour(item,d*(.3+Math.random()*.3)),j);await attendre(iconePartie,20000,j);
     }
-    item.debut=Math.max(.1,Math.min(item.debuts.length&&suivant()!==undefined?suivant():tempsYt()+AMORCE,d-DUREE-.3));
-    await attendre(()=>tempsYt()>=item.debut-AMORCE,15000,j);
+    item.debut=Math.max(.1,Math.min(tempsYt()+AMORCE,d-DUREE-.3));
   }else{
     lecteur.mute();await jouerDepuis(Math.max(0,item.debut-AMORCE-item.attente),j);
     await attendre(()=>tempsYt()>=item.debut-AMORCE,20000,j);
@@ -549,7 +543,7 @@ const preparerImage = async item => {
   item.img=img;item.zone=cadrer(img,item);
 };
 const montrerImage = async (item,j) => {
-  $('cadreYt').hidden=true;$('image').hidden=false;
+  $('image').hidden=false;                                  // se pose par-dessus le lecteur, qu'il ne faut jamais masquer : la vidéo reviendrait noire
   await (item.prep=item.prep||preparerImage(item));
   if(j!==jeton) throw new Annule;
   remplir($('image'),item.img);placer(item.img,item.zone);
