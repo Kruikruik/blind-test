@@ -84,6 +84,10 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .mes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mes li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff40;padding-top:4px}
 .mes span{overflow-wrap:anywhere}
+.boisson{background:var(--jaune);color:var(--encre);border-radius:10px;padding:16px 20px;display:grid;gap:8px;text-align:center;font-weight:800;font-size:19px}
+.boisson p+p{font-weight:600;font-size:17px}
+.boisson .actions{justify-content:center}
+#reglesAlcool{background:var(--rideau2);border-radius:10px;padding:16px 18px;display:grid;gap:14px}
 .credits{font-size:14px}.credits a{color:inherit}
 .alerte{background:var(--encre);color:#fff;border-radius:10px;padding:14px 18px;font-weight:600}
 .alerte code{color:var(--jaune);font-size:15px}
@@ -111,6 +115,11 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .repondre{display:flex;gap:10px}
 .repondre input{flex:1;background:var(--papier);color:var(--encre);border:3px solid var(--encre);border-radius:10px;padding:12px 16px;font-size:19px;font-weight:600;min-height:58px}
 .repondre input::placeholder{color:#776d69}
+.repondre{position:relative}
+.idees{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:3;list-style:none;margin:0;padding:0;background:var(--papier);color:var(--encre);border:3px solid var(--encre);border-radius:10px;overflow:hidden}
+.idees li{padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer;overflow-wrap:anywhere;line-height:1.35}
+.idees li+li{border-top:1px solid #d9d2c6}
+.idees li:hover{background:#efe6d8}.idees li[aria-selected=true]{background:var(--encre);color:#fff}
 .centre{text-align:center}
 .message{min-height:26px;font-weight:800;font-size:18px;text-align:center}
 .actions.milieu{justify-content:center}
@@ -154,7 +163,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
     -webkit-mask:radial-gradient(circle 10px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
     mask:radial-gradient(circle 10px at calc(100% - 92px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 92px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
   .billet .corps{padding-inline:14px 12px}
-  .repondre{flex-direction:column}.repondre input{flex:none;width:100%}
+  .repondre{flex-direction:column}.idees{position:static}.repondre input{flex:none;width:100%}
   .actions>.gros{width:100%}
   .reglages{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pas div{grid-template-columns:44px minmax(0,1fr) 44px}
 }
@@ -188,6 +197,17 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <div class="pas"><label for="manches">Extraits par joueur</label><div><input id="manches"></div></div>
       <label for="revoirs">Revoir l'extrait<select id="revoirs"><option value="0">Jamais</option><option value="1" selected>1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option><option value="99">Autant qu'on veut</option></select></label>
       <label for="son">Son des vidéos<select id="son"><option value="1" selected>Avec</option><option value="0">Sans</option></select></label>
+      <label for="suggestions">Titres proposés en tapant<select id="suggestions"><option value="1" selected>Avec</option><option value="0">Sans</option></select></label>
+      <label for="alcool">Mode Alcool<select id="alcool"><option value="0" selected>Non</option><option value="1">Oui</option></select></label>
+    </div>
+    <div id="reglesAlcool" hidden>
+      <div class="reglages">
+        <div class="pas"><label for="gorgeesRate">Gorgées si pas trouvé</label><div><input id="gorgeesRate"></div></div>
+        <div class="pas"><label for="gorgeesDon">À donner si trouvé du 1er coup</label><div><input id="gorgeesDon"></div></div>
+        <label for="dore">Tour doré, gorgées doublées<select id="dore"><option value="1" selected>Avec</option><option value="0">Sans</option></select></label>
+        <label for="tournee">Tournée si personne ne trouve<select id="tournee"><option value="1" selected>Avec</option><option value="0">Sans</option></select></label>
+      </div>
+      <p>Entre adultes. L'eau et les softs comptent pareil, chacun s'arrête quand il veut, et on ne conduit pas après.</p>
     </div>
     <div class="actions"><p id="phraseGuess"></p><button class="lien" id="regleOrigine" type="button">Remettre les règles d'origine</button></div>
     <p id="erreurAccueil" class="alerte" role="alert" hidden></p>
@@ -226,6 +246,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <div id="attenteTel" class="billets" hidden><p class="attente" id="attenteNom"></p><div class="actions milieu"><button class="lien" id="repondreIci" type="button">Répondre sur cet écran</button></div></div>
       <form id="formReponse" class="repondre">
         <input id="reponse" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <ul class="idees" id="idees" role="listbox" aria-label="Titres proches" hidden></ul>
         <button class="gros" id="proposer">Proposer</button>
       </form>
       <p class="message" id="message" role="status"></p>
@@ -239,6 +260,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 
     <div id="zoneVerdict" class="billets" hidden>
       <div class="verdict" role="status"><span class="etat" id="etat"></span><strong id="solution"></strong><span id="detail"></span></div>
+      <div class="boisson" id="boisson" role="status" hidden></div>
       <div class="actions milieu"><button class="gros" id="suivant" type="button">Joueur suivant</button><button class="lien" id="accepter" type="button">Sa réponse était bonne, compter le point</button></div>
     </div>
     <div class="actions milieu"><button class="lien" id="quitter" type="button">Arrêter la partie</button></div>
@@ -263,7 +285,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <button class="gros" id="tAction" type="button"></button>
       <div id="tReponse" class="billets">
         <ul class="poincons" id="tPoincons"></ul>
-        <form id="tForm" class="repondre"><input id="tChamp" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="gros" id="tProposer">Proposer</button></form>
+        <form id="tForm" class="repondre"><input id="tChamp" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><ul class="idees" id="tIdees" role="listbox" aria-label="Titres proches" hidden></ul><button class="gros" id="tProposer">Proposer</button></form>
       </div>
       <p class="message" id="tMessage" role="status"></p>
       <p class="essais" id="tEssais"></p>
@@ -273,6 +295,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
         <button class="lien" id="tPasser" type="button">Je donne ma langue au chat</button>
       </div>
       <div class="verdict" id="tVerdict"><span class="etat" id="tEtat"></span><strong id="tSolution"></strong><span id="tDetail"></span></div>
+      <div class="boisson" id="tBoisson" role="status" hidden></div>
       <ol class="podium" id="tPodium"></ol>
       <div class="actions milieu"><button class="lien" id="tAccepter" type="button">Sa réponse était bonne, compter le point</button><button class="lien" id="tModifier" type="button">Changer mon prénom ou mes thèmes</button></div>
     </div>
@@ -284,7 +307,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 'use strict';
 /* ───────── Réglages du jeu ───────── */
 /* Règles réglables sur l'accueil : [minimum, maximum, pas, valeur d'origine] */
-const REGLES = {duree:[.5,15,.5,2], guessBase:[1,20,1,3], guessPlus:[0,10,1,2], manches:[1,30,1,5]};
+const REGLES = {duree:[.5,15,.5,2], guessBase:[1,20,1,3], guessPlus:[0,10,1,2], manches:[1,30,1,5], gorgeesRate:[0,3,1,1], gorgeesDon:[0,3,1,1]};
 let DUREE = 2;            // secondes d'extrait montrées
 const AMORCE = 2.4;       // décompte 3-2-1 avant l'extrait
 let GUESS_BASE = 3, GUESS_PAR_THEME = 2;
@@ -500,6 +523,51 @@ const chargerAnilist = theme => enCours[theme] || (enCours[theme] = (async () =>
 })());
 const recalculer = () => {toutesCles = new Set(Object.values(stock).flat().concat(mes).flatMap(i=>i.cles))};
 
+/* ───────── Titres proposés pendant la frappe ─────────
+   On cherche dans tous les titres du thème annoncé, sans jamais regarder la solution : la liste n'aide qu'à écrire. */
+const nomCourt = i => {                                     // animes et mangas : une seule proposition pour toutes les saisons
+  if(!i.id.startsWith('al:')) return i.titre;
+  const n=i.titre.replace(/\s*[-:(]?\s*\b(the final season|final season|season \d+|\d+(st|nd|rd|th) season|part \d+|cour \d+)\b.*$/i,'').trim();
+  return i.cles.includes(cle(n))?n:i.titre;
+};
+const chercherTitres = (texte,items,essais) => {
+  const q=norme(texte).replace(/ /g,''), sans=cle(texte); if(q.length<2) return [];
+  const flou=sans.length<4?0:sans.length<8?1:2, faits=new Set(essais.map(cle)), notes=new Map();
+  for(const i of items){
+    const nom=nomCourt(i), plein=norme(i.titre), mots=plein.split(' ');
+    let note=9;
+    if(plein.replace(/ /g,'').startsWith(q)||i.cles.some(c=>c.startsWith(sans))) note=0;
+    else if(mots.some((m,k)=>mots.slice(k).join('').startsWith(sans))) note=1;
+    else if(sans.length>2&&i.cles.some(c=>c.includes(sans))) note=2;
+    else if(flou) for(const c of i.cles){const d=Math.min(distance(sans,c.slice(0,sans.length)),distance(sans,c.slice(0,sans.length+1)));if(d<=flou)note=Math.min(note,2+d)}
+    if(note<9&&!faits.has(cle(nom))&&!(notes.get(nom)<=note)) notes.set(nom,note);
+  }
+  return [...notes].sort((a,b)=>a[1]-b[1]||a[0].length-b[0].length||a[0].localeCompare(b[0])).slice(0,5).map(x=>x[0]);
+};
+const proposerTitres = (champ,liste,source) => {            // source() → {items, essais} ou null si désactivé
+  let choix=-1;
+  const fermer=()=>{liste.hidden=true;liste.textContent='';choix=-1;champ.setAttribute('aria-expanded','false');champ.removeAttribute('aria-activedescendant')};
+  const prendre=li=>{champ.value=li.textContent;fermer();champ.focus({preventScroll:true})};   // remplit le champ, sans dépenser de guess
+  const marquer=()=>[...liste.children].forEach((li,k)=>{li.setAttribute('aria-selected',k===choix);if(k===choix)champ.setAttribute('aria-activedescendant',li.id)});
+  champ.setAttribute('role','combobox');champ.setAttribute('aria-autocomplete','list');champ.setAttribute('aria-controls',liste.id);fermer();
+  champ.addEventListener('input',()=>{
+    const s=source(), l=s?chercherTitres(champ.value,s.items,s.essais):[];
+    fermer();if(!l.length||(l.length===1&&l[0]===champ.value)) return;
+    remplir(liste,...l.map((t,k)=>{const li=document.createElement('li');li.textContent=t;li.id=liste.id+k;li.setAttribute('role','option');li.setAttribute('aria-selected','false');
+      li.onpointerdown=e=>e.preventDefault();li.onmousedown=e=>e.preventDefault();li.onclick=()=>prendre(li);return li}));
+    liste.hidden=false;champ.setAttribute('aria-expanded','true');
+  });
+  champ.addEventListener('keydown',e=>{
+    if(liste.hidden) return;
+    const n=liste.children.length;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();choix=(choix+(e.key==='ArrowDown'?1:choix<0?0:-1)+n)%n;marquer()}
+    else if(e.key==='Enter'&&choix>=0){e.preventDefault();prendre(liste.children[choix])}
+    else if(e.key==='Escape') fermer();
+  });
+  champ.form.addEventListener('submit',fermer);
+  return fermer;
+};
+
 /* ───────── Mes extraits (gardés dans le navigateur) ───────── */
 const base = new Promise((ok,ko)=>{try{const r=indexedDB.open('bt2s',1);r.onupgradeneeded=()=>r.result.createObjectStore('extraits',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
 base.catch(()=>{});
@@ -685,7 +753,9 @@ const installerRegles = () => {
   $('regleOrigine').onclick=()=>{for(const id in REGLES)$(id).value=REGLES[id][3];appliquerRegles()};
   appliquerRegles();
 };
-for(const id of ['revoirs','son']){const v=lire(id,null);if(v!==null&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).onchange=()=>ecrire(id,$(id).value)}
+for(const id of ['revoirs','son','suggestions','alcool','dore','tournee']){const v=lire(id,null);if(v!==null&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).onchange=()=>ecrire(id,$(id).value)}
+const montrerAlcool = () => {$('reglesAlcool').hidden=$('alcool').value!=='1'};
+$('alcool').addEventListener('change',montrerAlcool);montrerAlcool();
 $('aTheme').innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('aTheme').value='manga';
 $('alerteFichier').hidden=location.protocol!=='file:';
 
@@ -708,7 +778,8 @@ const commencer = async () => {
   $('lancer').disabled=false;$('lancer').textContent='Lancer la partie';
   if(rates.length){ecran('accueil');enseigne(nomJeu(),sousJeu());
     return erreur(`La liste ${rates.join(' et ')} n'a pas pu se charger (AniList ne répond pas). Vérifie ta connexion et réessaie dans une minute, ou retire ${rates.length>1?'ces thèmes':'ce thème'}.`)}
-  partie={joueurs:joueurs.map((j,i)=>({nom:j.nom.trim()||'Joueur '+(i+1),tel:j.tel,themes:[...j.themes],guess:nbGuess(j),points:0,utilises:0})),manches:lireRegle('manches'),n:0,vus:new Set(),casses:new Set()};
+  partie={joueurs:joueurs.map((j,i)=>({nom:j.nom.trim()||'Joueur '+(i+1),tel:j.tel,themes:[...j.themes],guess:nbGuess(j),points:0,utilises:0,gorgees:0})),manches:lireRegle('manches'),trouves:0,
+    alcool:$('alcool').value==='1'?{rate:lireRegle('gorgeesRate'),don:lireRegle('gorgeesDon'),dore:$('dore').value==='1',tournee:$('tournee').value==='1'}:null,n:0,vus:new Set(),casses:new Set()};
   ecran('jeu');nouveauTour();
 };
 const tirer = (j,theme) => {                                        // un thème au hasard, puis une œuvre pas encore vue
@@ -725,17 +796,18 @@ const tirer = (j,theme) => {                                        // un thème
 const dessinerScores = () => remplir($('scores'),...partie.joueurs.map(j=>{const li=document.createElement('li');li.textContent=`${j.nom} : ${j.points}`;li.className=tour&&j===tour.joueur?'actif':'';return li}));
 const annoncer = item => {                                 // le thème est dit avant l'extrait, et reste affiché
   tour.theme=item?item.theme:null;
-  enseigne('À '+tour.joueur.nom+' de jouer',`${item?'Thème : '+UN_THEME[item.theme]+' · ':''}extrait ${Math.floor(partie.n/partie.joueurs.length)+1} sur ${partie.manches} · ${tour.joueur.guess} guess`.replace(/^e/,'E'));
+  enseigne('À '+tour.joueur.nom+' de jouer',`${item?'Thème : '+UN_THEME[item.theme]+' · ':''}extrait ${Math.floor(partie.n/partie.joueurs.length)+1} sur ${partie.manches} · ${tour.joueur.guess} guess${tour.dore?' · tour doré':''}`.replace(/^e/,'E'));
 };
 const nouveauTour = () => {
   couper();
   const N=partie.joueurs.length;
   if(partie.n>=N*partie.manches) return finir();
   const joueur=partie.joueurs[partie.n%N];
-  tour={joueur,ici:!joueur.tel,reste:joueur.guess,essais:[],revoirs:+$('revoirs').value,item:null,fini:false};
+  if(partie.n%N===0) partie.trouves=0;
+  tour={joueur,dore:!!partie.alcool&&partie.alcool.dore&&Math.random()<1/6,bu:[],don:0,ici:!joueur.tel,reste:joueur.guess,essais:[],revoirs:+$('revoirs').value,item:null,fini:false};
   const item=tour.avance=tirer(joueur);                     // préparé pendant que le joueur s'installe
   annoncer(item);
-  dessinerScores();cacher((item?'Thème : '+UN_THEME[item.theme]+'\n':'')+'Prêt ? L\'extrait dure '+secondes(DUREE)+'.');
+  dessinerScores();cacher((item?'Thème : '+UN_THEME[item.theme]+'\n':'')+'Prêt ? L\'extrait dure '+secondes(DUREE)+'.'+(tour.dore?'\nTour doré : gorgées doublées':''));
   $('zonePret').hidden=false;$('zoneReponse').hidden=true;$('zoneVerdict').hidden=true;$('voir').disabled=false;$('voir').focus({preventScroll:true});
   if(item){item.prep=item.video?preparerVideo(item,jeton):preparerImage(item);item.prep.catch(()=>{})}
 };
@@ -774,6 +846,7 @@ const dessinerEssais = () => {
   $('revoir').textContent=tour.revoirs>0&&tour.revoirs<50?`Revoir l'extrait (${tour.revoirs})`:'Revoir l\'extrait';
 };
 $('formReponse').onsubmit=e=>{e.preventDefault();proposer($('reponse').value)};
+const fermerIdees = proposerTitres($('reponse'),$('idees'),()=>$('suggestions').value==='1'&&tour&&tour.theme?{items:stock[tour.theme].concat(mes.filter(m=>m.theme===tour.theme)),essais:tour.essais}:null);
 $('repondreIci').onclick=()=>{tour.ici=true;dessinerEssais();viser()};
 const proposer=texte=>{
   if($('proposer').disabled||!tour||tour.fini)return;
@@ -786,10 +859,45 @@ const proposer=texte=>{
   if(!tour.reste) return conclure(false);
   $('message').textContent=`Raté, il reste ${tour.reste} guess.`;
 };
+/* ───────── Mode Alcool ─────────
+   Les gorgées sont comptées pour rappeler de boire de l'eau ; elles ne changent jamais le classement. */
+const EAU = 8;                                              // un verre d'eau toutes les 8 gorgées
+const gorgees = n => n+' gorgée'+(n>1?'s':'');
+const verser = (joueur,n,type) => {joueur.gorgees+=n;tour.bu.push({joueur,n,type})};
+const servir = (trouve,premierCoup) => {                    // recalculé si le point est accordé après coup
+  const a=partie.alcool; if(!a) return;
+  tour.bu.forEach(b=>b.joueur.gorgees-=b.n);tour.bu=[];
+  const N=partie.joueurs.length, fois=tour.dore?2:1;
+  tour.don=trouve&&premierCoup&&N>1?Math.min(4,a.don*fois):0;
+  if(!trouve&&a.rate) verser(tour.joueur,Math.min(4,a.rate*fois),'rate');
+  if(a.tournee&&N>1&&partie.n%N===N-1&&!partie.trouves) partie.joueurs.forEach(j=>verser(j,1,'tournee'));
+  dessinerBoisson();
+};
+const donner = i => {const j=partie.joueurs[i];if(!tour.don||!j||j===tour.joueur)return;verser(j,tour.don,'offert');tour.don=0;dessinerBoisson()};
+const lignesBoisson = () => {
+  const l=[], nom=tour.joueur.nom, tournee=tour.bu.some(b=>b.type==='tournee');
+  for(const b of tour.bu) if(b.type!=='tournee') l.push(b.joueur.nom+' boit '+gorgees(b.n)+(b.type==='offert'?', offerte'+(b.n>1?'s':'')+' par '+nom:tour.dore?' (tour doré)':''));
+  if(tournee) l.push('Personne n\'a trouvé de tout le tour : tournée, tout le monde boit 1 gorgée');
+  if(tour.don) l.push(nom+' donne '+gorgees(tour.don)+' : à qui ?');
+  for(const j of partie.joueurs){
+    const ajout=tour.bu.reduce((s,b)=>s+(b.joueur===j?b.n:0),0);
+    if(Math.floor(j.gorgees/EAU)>Math.floor((j.gorgees-ajout)/EAU)) l.push(j.nom+' en est à '+gorgees(j.gorgees)+(j.gorgees>=2*EAU?' : on passe au sans alcool.':' : un grand verre d\'eau avant de continuer.'));
+  }
+  return l;
+};
+const remplirBoisson = (zone,lignes,choix,agir) => {        // même affichage sur la télé et sur le téléphone
+  zone.hidden=!lignes.length;
+  remplir(zone,...lignes.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
+  if(choix.length){const d=document.createElement('div');d.className='actions';d.append(...choix.map(c=>{const b=document.createElement('button');b.type='button';b.className='moyen';b.textContent=c.nom;b.onclick=()=>agir(c.i);return b}));zone.append(d)}
+};
+const choixBoisson = () => tour.don?partie.joueurs.map((j,i)=>({i,nom:j.nom})).filter(c=>partie.joueurs[c.i]!==tour.joueur):[];
+const dessinerBoisson = () => remplirBoisson($('boisson'),lignesBoisson(),choixBoisson(),donner);
+
 const conclure = trouve => {
-  tour.fini=true;couper();
+  tour.fini=true;couper();fermerIdees();
   const {item,joueur}=tour, uses=joueur.guess-tour.reste;
-  if(trouve) joueur.points++;
+  if(trouve){joueur.points++;partie.trouves++}
+  $('boisson').hidden=true;servir(trouve,uses===1);
   $('zoneReponse').hidden=true;$('zoneVerdict').hidden=false;$('reponse').value='';$('message').textContent='';
   $('etat').textContent=trouve?`Trouvé en ${uses} guess, +1 point`:'Pas trouvé';$('etat').className='etat'+(trouve?' ok':'');
   $('solution').textContent=item.titre;$('detail').textContent=UN_THEME[item.theme]+(item.autre?' · '+item.autre:'');
@@ -804,8 +912,8 @@ const finir = () => {
   const egal=l.filter(j=>j.points===max.points&&j.utilises===max.utilises);
   enseigne(l.length===1?'Partie terminée':egal.length>1?'Égalité !':max.nom+' gagne !',l.length>1?'À égalité de points, celui qui a utilisé le moins de guess passe devant.':'');
   remplir($('podium'),...l.map(j=>{const li=document.createElement('li'),rang=l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1;
-    li.innerHTML=`<b class="rang">${rang}</b><b class="n"></b><span>${j.points} sur ${partie.manches}<br>${j.utilises} guess</span>`;li.querySelector('.n').textContent=j.nom;return li}));
-  partie.classement=l.map(j=>({nom:j.nom,points:j.points,utilises:j.utilises,rang:l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1}));
+    li.innerHTML=`<b class="rang">${rang}</b><b class="n"></b><span>${j.points} sur ${partie.manches}<br>${j.utilises} guess${partie.alcool?'<br>'+gorgees(j.gorgees):''}</span>`;li.querySelector('.n').textContent=j.nom;return li}));
+  partie.classement=l.map(j=>({nom:j.nom,gorgees:partie.alcool?j.gorgees:undefined,points:j.points,utilises:j.utilises,rang:l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1}));
   ecran('fin');$('rejouer').focus({preventScroll:true});
 };
 const accueil = () => {couper();tour=null;enseigne(nomJeu(),sousJeu());dessinerJoueurs();ecran('accueil')};
@@ -815,7 +923,7 @@ $('voir').onclick=()=>projeter(true);
 $('revoir').onclick=()=>{if(tour.revoirs<=0)return;tour.revoirs--;projeter(false)};
 $('autre').onclick=()=>projeter(true);
 $('passer').onclick=()=>conclure(false);
-$('accepter').onclick=()=>{tour.joueur.points++;$('etat').textContent='Point accordé';$('etat').className='etat ok';$('accepter').hidden=true;dessinerScores()};
+$('accepter').onclick=()=>{tour.joueur.points++;partie.trouves++;servir(true,tour.essais.length===1);$('etat').textContent='Point accordé';$('etat').className='etat ok';$('accepter').hidden=true;dessinerScores()};
 $('suivant').onclick=()=>{partie.n++;nouveauTour()};
 
 /* ───────── Salon : télé + téléphones ─────────
@@ -870,13 +978,14 @@ let salon=null;
 const phase=()=>visible('accueil')?($('lancer').disabled?'charge':'salon'):visible('fin')?'fin':visible('zoneVerdict')?'verdict':visible('zonePret')?'pret':$('proposer').disabled?'extrait':'reponse';
 const etatTele=()=>{
   const p=phase(), e={p,regles:[DUREE,GUESS_BASE,GUESS_PAR_THEME],vus:salon.vus,exclus:[...salon.exclus],alerte:p==='salon'?$('erreurAccueil').textContent:''};
+  e.alcool=$('alcool').value==='1';
   if(p==='salon'||p==='charge') e.joueurs=joueurs.map(j=>({id:j.tel||'',nom:j.nom.trim()||'Joueur',guess:nbGuess(j)}));
   else{
     e.joueurs=partie.joueurs.map(j=>({id:j.tel||'',nom:j.nom,points:j.points}));
     if(p==='fin') e.classement=partie.classement;
-    else{e.n=partie.n;e.actif=partie.joueurs.indexOf(tour.joueur);e.sous=visible('zoneVerdict')?'':$('sous').textContent;e.total=tour.joueur.guess;e.reste=tour.reste;e.essais=tour.essais;e.message=$('message').textContent;
+    else{e.n=partie.n;e.actif=partie.joueurs.indexOf(tour.joueur);e.sous=visible('zoneVerdict')?'':$('sous').textContent;if($('suggestions').value==='1'&&tour.theme){e.theme=tour.theme;e.perso=mes.filter(m=>m.theme===tour.theme).map(m=>m.titre).slice(0,60)}e.total=tour.joueur.guess;e.reste=tour.reste;e.essais=tour.essais;e.message=$('message').textContent;
       e.revoir=+$('revoirs').value?tour.revoirs:-1;e.autre=!tour.essais.length;if(p==='pret')e.alerte=tour.panne||''}
-    if(p==='verdict') Object.assign(e,{etat:$('etat').textContent,ok:$('etat').classList.contains('ok'),solution:$('solution').textContent,detail:$('detail').textContent,accepter:visible('accepter'),suivant:$('suivant').textContent});
+    if(p==='verdict') Object.assign(e,{etat:$('etat').textContent,ok:$('etat').classList.contains('ok'),solution:$('solution').textContent,detail:$('detail').textContent,boire:partie.alcool?lignesBoisson():[],choix:choixBoisson(),accepter:visible('accepter'),suivant:$('suivant').textContent});
   }
   return e;
 };
@@ -899,7 +1008,7 @@ const recevoirTele=m=>{
   if(m.a==='retour'){if(visible('fin'))$('retour').click();return}
   if(!partie||!tour||m.n!==partie.n||!visible('jeu')) return;
   const p=phase();
-  if(p==='verdict'){if(m.a==='suivant')$('suivant').click();if(m.a==='accepter'&&visible('accepter'))$('accepter').click();return}
+  if(p==='verdict'){if(m.a==='suivant')$('suivant').click();if(m.a==='accepter'&&visible('accepter'))$('accepter').click();if(m.a==='donner'&&tour.joueur.tel===id)donner(m.v);return}
   if(tour.joueur.tel!==id) return;                          // pour le reste, c'est à lui de jouer
   if(m.a==='voir'&&p==='pret') $('voir').click();
   else if(p==='reponse'){
@@ -934,7 +1043,7 @@ $('formCode').onsubmit=e=>{e.preventDefault();const c=$('champCode').value.trim(
 const demarrerTel=async code=>{
   for(const s of ['accueil','jeu','fin'])$(s).hidden=true;$('tel').hidden=false;
   const moi=lire('tel',null)||{id:[...alea(9)].map(x=>x.toString(36)).join(''),nom:'',themes:['film','serie']};
-  let inscrit=false,retour=false,etat=null,recu=0,attente=null,debut=Date.now(),monTour=null,lien=null;
+  let dernierVerre='',inscrit=false,retour=false,etat=null,recu=0,attente=null,debut=Date.now(),monTour=null,lien=null;
   const maj=()=>{$('tGuess').textContent=nbGuess(moi);$('tThemes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',moi.themes.includes(b.dataset.t)))};
   $('tThemes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" class="theme" data-t="${k}">${v}</button>`).join('');
   $('tThemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;moi.themes=moi.themes.includes(t)?moi.themes.filter(x=>x!==t):[...moi.themes,t];maj()});
@@ -957,7 +1066,7 @@ const demarrerTel=async code=>{
     remplir($('tScores'),...e.joueurs.map((j,i)=>{const li=document.createElement('li');li.textContent=j.points===undefined?`${j.nom} · ${j.guess} guess`:`${j.nom} : ${j.points}`;li.className=enJeu&&i===e.actif?'actif':'';return li}));
     montrerSi('tScores',p!=='fin');
     if(exclu) enseigne('Tu as été retiré','Reviens quand tu veux.');
-    else if(p==='salon'||p==='charge') enseigne(dedans?'Tu es dans la partie !':'Connexion…',p==='charge'?'Les titres se chargent…':'Lancez quand tout le monde est là.');
+    else if(p==='salon'||p==='charge') enseigne(dedans?'Tu es dans la partie !':'Connexion…',p==='charge'?'Les titres se chargent…':'Lancez quand tout le monde est là.'+(e.alcool?' Mode Alcool activé.':''));
     else if(p==='fin') enseigne('Partie terminée','Le classement est aussi sur la télé.');
     else if(p==='verdict') enseigne('C\'était…','');
     else if(cestMoi) enseigne('À toi de jouer !',p==='extrait'?'Regarde la télé !':e.sous);
@@ -965,6 +1074,8 @@ const demarrerTel=async code=>{
     const action=exclu?['Revenir dans la partie','revenir']:p==='salon'&&dedans?['Lancer la partie','lancer']:p==='fin'?['Rejouer','lancer']:p==='verdict'?[e.suivant,'suivant']:p==='pret'&&cestMoi?['Voir l\'extrait','voir']:null;
     montrerSi('tAction',action);if(action){$('tAction').textContent=action[0];$('tAction').dataset.a=action[1];$('tAction').disabled=oqp}
     const joue=cestMoi&&(p==='reponse'||p==='extrait');
+    if(cestMoi&&e.theme&&DEMANDES[e.theme]) chargerAnilist(e.theme).catch(()=>{});   // titres à proposer, gardés 7 jours
+    if(!joue) fermerIdees();
     montrerSi('tReponse',joue);montrerSi('tAides',joue&&p==='reponse');
     $('tProposer').disabled=oqp||p!=='reponse';
     if(joue) $('tPoincons').innerHTML=Array.from({length:e.total},(_,i)=>i<e.total-e.reste?'<li class="use">✕</li>':`<li>${i+1}</li>`).join('');
@@ -974,8 +1085,10 @@ const demarrerTel=async code=>{
     remplir($('tEssais'),...(enJeu&&p!=='verdict'?e.essais:[]).map(t=>{const s=document.createElement('s');s.textContent=t;return s}));
     montrerSi('tVerdict',p==='verdict');
     if(p==='verdict'){$('tEtat').textContent=e.etat;$('tEtat').className='etat'+(e.ok?' ok':'');$('tSolution').textContent=e.solution;$('tDetail').textContent=e.detail}
+    const verre=p==='verdict'?JSON.stringify([e.boire,cestMoi&&e.choix,oqp]):'';
+    if(verre!==dernierVerre){dernierVerre=verre;if(verre)remplirBoisson($('tBoisson'),e.boire,cestMoi&&!oqp?e.choix:[],i=>agir('donner',i));else $('tBoisson').hidden=true}
     montrerSi('tPodium',p==='fin');
-    if(p==='fin') remplir($('tPodium'),...e.classement.map(j=>{const li=document.createElement('li');li.innerHTML='<b class="rang"></b><b></b><span></span>';li.children[0].textContent=j.rang;li.children[1].textContent=j.nom;li.children[2].textContent=j.points+(j.points>1?' points':' point');return li}));
+    if(p==='fin') remplir($('tPodium'),...e.classement.map(j=>{const li=document.createElement('li');li.innerHTML='<b class="rang"></b><b></b><span></span>';li.children[0].textContent=j.rang;li.children[1].textContent=j.nom;li.children[2].textContent=j.points+(j.points>1?' points':' point')+(j.gorgees===undefined?'':' · '+gorgees(j.gorgees));return li}));
     montrerSi('tAccepter',p==='verdict'&&e.accepter);$('tAccepter').disabled=oqp;
     montrerSi('tModifier',p==='salon'||p==='fin');
     const cle2=cestMoi&&p==='pret'?e.n:null;                // une petite vibration quand c'est son tour
@@ -987,6 +1100,13 @@ const demarrerTel=async code=>{
   $('tModifier').onclick=()=>{inscrit=false;enseigne(nomJeu(),'Change ce que tu veux, puis rejoins la partie.');dessiner()};
   $('tAction').onclick=()=>{const a=$('tAction').dataset.a;if(a==='revenir'){retour=true;presence();setTimeout(()=>retour=false,2500)}else agir(a)};
   $('tForm').onsubmit=e=>{e.preventDefault();const v=$('tChamp').value.trim();if($('tProposer').disabled)return;if(!v)return $('tMessage').textContent='Écris un titre avant de proposer.';$('tChamp').value='';agir('guess',v)};
+  let persoCle='',perso=[];
+  const fermerIdees=proposerTitres($('tChamp'),$('tIdees'),()=>{
+    if(!etat||!etat.theme) return null;
+    const k=etat.theme+JSON.stringify(etat.perso);          // les extraits ajoutés sur la télé doivent aussi pouvoir être proposés
+    if(k!==persoCle){persoCle=k;perso=etat.perso.map(t=>fabriquer(etat.theme,'moi:',t,[]))}
+    return{items:stock[etat.theme].concat(perso),essais:etat.essais};
+  });
   $('tRevoir').onclick=()=>agir('revoir');$('tPasser').onclick=()=>agir('passer');$('tAutre').onclick=()=>agir('autre');$('tAccepter').onclick=()=>agir('accepter');
   const veiller=async()=>{try{await navigator.wakeLock.request('screen')}catch{}}; // garde l'écran allumé si possible
   try{lien=await relier(code,'tel','tele',m=>{
