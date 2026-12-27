@@ -816,16 +816,27 @@ let jeton=0;                                                // change dès qu'on
 class Annule extends Error{}
 
 let lecteur=null, pretYt=null, erreurYt=null;
+/* L'adresse sans cookies est bridée par YouTube après beaucoup de lectures : elle ne sert que de secours */
+const HOTES = ['https://www.youtube.com','https://www.youtube-nocookie.com'];let hote=0;
+const creerLecteur = ok => {
+  lecteur=new YT.Player('yt',{host:HOTES[hote],width:'100%',height:'100%',
+    playerVars:{controls:0,disablekb:1,fs:0,iv_load_policy:3,playsinline:1,rel:0,origin:location.origin},
+    events:{onReady:()=>ok(),onError:e=>{erreurYt=e.data}}});
+};
 const preparerYt = () => pretYt || (pretYt = new Promise((ok,ko)=>{
+  if(window.YT&&YT.Player) return creerLecteur(ok);
   const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
   s.onerror=()=>{pretYt=null;ko(new Error('youtube'))};
-  window.onYouTubeIframeAPIReady=()=>{
-    lecteur=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
-      playerVars:{controls:0,disablekb:1,fs:0,iv_load_policy:3,playsinline:1,rel:0,origin:location.origin},
-      events:{onReady:()=>ok(),onError:e=>{erreurYt=e.data}}});
-  };
+  window.onYouTubeIframeAPIReady=()=>creerLecteur(ok);
   document.head.append(s);
 }));
+const changerHote = () => {                                 // deux vidéos muettes de suite : on recrée le lecteur sur l'autre adresse
+  const zone=$('yt').parentNode;
+  hote=1-hote;vitesse=0;try{lecteur.destroy()}catch{}
+  if($('yt')) $('yt').remove();
+  const d=document.createElement('div');d.id='yt';zone.prepend(d);
+  lecteur=null;pretYt=null;erreurYt=null;
+};
 const etatYt = () => {try{return lecteur.getPlayerState()}catch{return -1}};
 const tempsYt = () => {try{return lecteur.getCurrentTime()||0}catch{return 0}};
 const videoChargee = () => {try{return lecteur.getVideoData().video_id}catch{return null}};
@@ -836,7 +847,7 @@ const attendre = async (test,limite,j) => {const fin=performance.now()+limite;le
 /* Au démarrage, YouTube affiche une icône pause pendant quelques secondes : la vidéo tourne donc cachée 6 secondes : 3 ici, puis les 3 du décompte */
 const ICONE = 6-AMORCE;
 let vitesse=0, ratesSuite=0;                                // temps moyen de démarrage des vidéos sur cet appareil
-const DELAI = () => Math.min(15000,(vitesse?Math.max(3000,vitesse*5):8000)*(1+ratesSuite*.5));   // connexion lente : on patiente un peu plus à chaque raté
+const DELAI = () => Math.min(10000,(vitesse?Math.max(3000,vitesse*5):8000)*(1+ratesSuite*.5));   // connexion lente : on patiente un peu plus à chaque raté
 let marque=0;                                               // instant où la lecture en cours a démarré
 const jouerDepuis = async (t,j) => {
   lecteur.seekTo(t,true);lecteur.playVideo();
@@ -860,13 +871,13 @@ const demarrer = async (item,j) => {
     return false;
   },20000,j);
   if(!pub){const t=performance.now()-t0;vitesse=vitesse?vitesse*.7+t*.3:t}
-  ratesSuite=0;
+  ratesSuite=0;confirmerMortes();
 };
 const preparerVideo = async (item,j) => {
   erreurYt=null;
   await Promise.race([preparerYt(),pause(15000).then(()=>{throw new Error('youtube')})]);
   if(j!==jeton) throw new Annule;
-  lecteur.mute();lecteur.loadVideoById({videoId:item.video,startSeconds:15});   // la plupart durent plus d'une minute : on charge directement plus loin que les logos
+  lecteur.mute();lecteur.loadVideoById(vitesse?{videoId:item.video,startSeconds:15}:item.video);   // la plupart durent plus d'une minute : on charge directement plus loin que les logos
   try{lecteur.unloadModule('captions')}catch{}              // pas de sous-titres : ils aideraient à trouver
   await demarrer(item,j);
   const d=item.duree=lecteur.getDuration();                 // ni logos du début, ni titre de fin
@@ -1103,9 +1114,16 @@ let derniereVue=0;
 /* Une vidéo qui ne part pas est retenue sur cet appareil : on ne perd pas deux fois du temps avec elle */
 const MORTES = new Set(['MUCN-JwUvbY','0c4IoCA5fY0','Ab9ztHX-DVg','DTTCUzmHKvI','mAAKPx-ndAg','9nfs-qYVv0o','vPBU0xBjFFY','IZ8iIHpe4Lg','4rQ1CJQZvzQ','ZM8a3QYtOfA','lpv7Wv-sDAo','gzDKOxrT3-k','o2AsIXSh2xo','fQ9RqgcR24g','MVt32qoyhi0',   // vérifiées le 27/12/2026 en France
   ...lire('mortes',[])]);
+const suspectes = [];                                       // confirmées seulement si la vidéo suivante part : sinon c'est YouTube ou la connexion qui coince
 const ecarter = (item,e) => {
   partie.casses.add(item.id);ratesSuite++;
-  if(item.video&&!item.id.startsWith('moi:')&&(/^yt1\d\d$/.test(e.message)&&e.message!=='yt153'||(e.message==='delai'&&vitesse&&ratesSuite<3&&!dureeYt()))){MORTES.add(item.video);ecrire('mortes',[...MORTES].slice(-300))}
+  if(item.video&&!item.id.startsWith('moi:')&&((/^yt1\d\d$/.test(e.message)&&e.message!=='yt153')||(e.message==='delai'&&!dureeYt()))) suspectes.push([item.video,item.id]);
+  if(e.message==='delai'&&lecteur&&!dureeYt()&&ratesSuite%2===0) changerHote();
+};
+const confirmerMortes = () => {
+  if(suspectes.length===1){MORTES.add(suspectes[0][0]);ecrire('mortes',[...MORTES].slice(-300))}
+  else if(partie) suspectes.forEach(s=>partie.casses.delete(s[1]));   // plusieurs à la suite : ce n'était pas leur faute, on les remet en jeu
+  suspectes.length=0;
 };
 const projeter = async nouveau => {
   const rejoue=!nouveau;presse=performance.now();
@@ -1130,7 +1148,7 @@ const projeter = async nouveau => {
       if(e.message==='pub'){tour.pubs.add(tour.item.id);if(++pubs>=3)presse=0;continue}   // trop de pubs à la suite : on en laisse finir une
       ecarter(tour.item,e);
       if(e.message==='yt153'||e.message==='youtube'){enPanne(e.message==='yt153'?'YouTube bloque la lecture dans ce navigateur. Essaie avec Chrome, sans bloqueur de pub.':'YouTube ne répond pas. Vérifie ta connexion.');return}
-      if(++pannes>=5){enPanne('Plusieurs extraits de suite ne se lancent pas. Vérifie ta connexion, puis réessaie.');return}
+      if(++pannes>=4){enPanne('YouTube ne répond pas pour le moment. Vérifie ta connexion, attends une minute, puis réessaie.');return}
     }
   }
   partie.vus.add(tour.item.theme+tour.item.saga);ecrire('recents',[...lire('recents',[]).filter(x=>x!==tour.item.id),tour.item.id].slice(-120));
