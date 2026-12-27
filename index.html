@@ -109,11 +109,14 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 #compte.mots{white-space:pre-line;font-size:clamp(19px,4.6vw,32px);line-height:1.15;background:var(--gris);padding:12px 18px;max-width:84%}
 
 /* Effets des cartes et des happenings sur l'image */
-.fx .lecteur,.fx #image{filter:var(--flou,blur(0)) var(--neg,invert(0)) var(--nb,grayscale(0))}
-.fx-flou{--flou:blur(clamp(5px,1.1vw,15px))}.fx-negatif{--neg:invert(1)}.fx-gris{--nb:grayscale(1)}
+.fx-flou .lecteur,.fx-flou #image{filter:blur(clamp(5px,1.1vw,15px))}
+.voile{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
+.fx-flou #voileFlou,.fx-moitie #voileMoitie,.fx-serrure #voileSerrure{display:block}
+#voileFlou{background:radial-gradient(circle at 24% 34%,#e9dfccd9 0 9%,#e9dfcc00 24%),radial-gradient(circle at 68% 26%,#d8ccb4cc 0 8%,#d8ccb400 21%),radial-gradient(circle at 47% 70%,#efe6d6d9 0 10%,#efe6d600 26%),radial-gradient(circle at 84% 74%,#d8ccb4cc 0 7%,#d8ccb400 20%),radial-gradient(circle at 10% 82%,#e9dfcccc 0 7%,#e9dfcc00 19%)}
+#voileMoitie{width:58%;background:repeating-linear-gradient(90deg,#7d100d 0,#b81d18 5%,#7d100d 10%);border-right:6px solid var(--jaune)}
+#voileSerrure{background:radial-gradient(ellipse 14% 25% at var(--x,50%) var(--y,50%),#0000 0 96%,#120a09 100%)}
 .fx-envers .lecteur,.fx-envers #image{transform:rotate(180deg)}
-.fx-tremble{animation:tremble .16s linear infinite}
-@keyframes tremble{0%{transform:translate(0,0)}25%{transform:translate(9px,-7px) rotate(.7deg)}50%{transform:translate(-8px,6px) rotate(-.8deg)}75%{transform:translate(7px,8px) rotate(.4deg)}}
+
 .happening{background:var(--encre);color:#fff;border-radius:10px;padding:18px 20px;display:grid;gap:8px;text-align:center;font-size:18px}
 .happening strong{font:400 clamp(24px,5vw,38px)/1.05 var(--titre);color:var(--jaune)}
 .happening .actions{justify-content:center}.happening .fait{font-weight:800}
@@ -126,9 +129,16 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .liste{display:grid;gap:4px;margin:0;padding-left:20px}
 #flash{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;width:max-content;max-width:min(92vw,640px);background:var(--jaune);color:var(--encre);border:3px solid var(--encre);border-radius:10px;padding:12px 18px;font-weight:800;text-align:center;display:grid;gap:4px}
 
+.tableau{background:var(--papier);color:var(--encre);border-radius:10px;padding:14px 18px;width:min(100%,520px);margin:0 auto}
+.tableau table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tableau th{font-size:14px;font-weight:700;text-align:right;padding:4px 0 8px 14px}.tableau th:nth-child(2){text-align:left}
+.tableau td{padding:9px 0 9px 14px;border-top:1px solid #d9d2c6;text-align:right;white-space:nowrap;font-weight:600}
+.tableau td:first-child{padding-left:0;width:1.6em;text-align:left;font-family:var(--titre)}.tableau td:nth-child(2){text-align:left;white-space:normal;overflow-wrap:anywhere}
+.tableau tr.actif td{background:#ffc93366}.tableau tr.parti{opacity:.5}
 .bilan{background:var(--papier);color:var(--encre);border-radius:10px;padding:18px 20px;display:grid;gap:10px}
 .bilan table{width:100%;border-collapse:collapse;font-weight:600;font-variant-numeric:tabular-nums}
-.bilan td{padding:9px 0;border-top:1px solid #d9d2c6;overflow-wrap:anywhere}.bilan td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font:400 20px/1 var(--titre)}
+.bilan td{padding:9px 0;border-top:1px solid #d9d2c6;overflow-wrap:anywhere}.bilan th{font-size:14px;text-align:right;padding:0 0 4px 12px}.bilan th:first-child{text-align:left;padding-left:0}.bilan td:nth-child(2){text-align:right;padding-left:12px}
+.bilan td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font:400 20px/1 var(--titre)}
 .pot{background:var(--jaune);color:var(--encre);font-weight:800}
 .roue{display:grid;justify-items:center;gap:12px;text-align:center}
 .roue h3{font:400 clamp(21px,4.6vw,32px)/1.1 var(--titre);margin:0}
@@ -197,6 +207,51 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
   .actions>.gros{width:100%}
   .reglages{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pas div{grid-template-columns:44px minmax(0,1fr) 44px}
 }
+/* Partie sur ordinateur ou téléphone : tout tient sur un écran, le reste s'ouvre par-dessus */
+.barre{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.barre .moyen{padding:6px 14px;min-height:42px;font-size:15px}
+.couche{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:10;padding:14px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow-y:auto;
+  background:var(--rideau) repeating-linear-gradient(90deg,transparent 0 38px,var(--rideau2) 54px,transparent 70px 76px)}
+.couche>*:not(.montre){display:none!important}
+.couche>*{width:min(100%,640px);flex:none}
+.couche>.gros{width:auto}
+.couche>.roue{flex:1 1 0;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.couche>.roue .cadre{flex:1 1 0;min-height:0;max-height:520px}.couche>.roue svg{width:100%;height:100%}
+.couche .suite{min-height:104px}
+.don{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:var(--rideau2);border-radius:10px;padding:18px 16px}
+.don h2{flex:1 1 100%;text-align:center}.don .moyen{flex:0 1 auto;max-width:100%;overflow-wrap:anywhere}
+.lancement{position:sticky;bottom:0;z-index:5;background:var(--rideau2);border-radius:10px 10px 0 0;padding:10px 14px}
+.plein body{overflow:hidden}
+.plein main{height:100vh;height:100dvh;padding:8px 0;gap:8px;grid-template-rows:auto minmax(0,1fr)}
+.plein .enseigne{border-width:4px;padding:5px 10px 6px}.plein .enseigne h1{font-size:clamp(20px,5.4vw,32px);line-height:1.2}.plein .enseigne p{font-size:15px;line-height:1.3;margin-top:2px}
+.plein #jeu,.plein #tJeu,.plein #fin{height:100%;display:flex;flex-direction:column;gap:8px;overflow-y:auto}.plein #tel{height:100%;min-height:0}
+.plein #jeu>*,.plein #tJeu>*{flex:none}.plein .barre{margin-top:auto}
+.plein .scores{display:none}
+.plein .regle{padding:4px 12px;font-size:15px;line-height:1.35}
+.plein .billets{gap:8px}
+.plein .ecran{border-width:4px;min-width:0;max-width:max(230px,calc((100vh - 392px)*1.78));max-width:max(230px,calc((100dvh - 392px)*1.78))}
+.plein .poincons li{width:28px;height:34px}
+.plein .repondre input{flex:1 1 0;width:0;min-height:50px;padding:8px 12px;font-size:17px}.plein .idees{position:absolute}.plein .repondre .gros,.plein #tForm .gros{flex:none;padding:10px 14px;min-height:50px;font-size:16px;width:auto}
+.plein .repondre{flex-direction:row}
+.plein .message{font-size:16px;min-height:24px;line-height:24px}.plein .essais{line-height:1.3;font-size:15px}.plein .essais:empty,.plein .actions:empty{display:none}
+.plein .actions{gap:4px 10px}.plein #aides>*,.plein #tAides>*{min-height:40px;padding:5px 10px;font-size:15px}
+.plein .verdict{padding:8px 14px;gap:3px}.plein .verdict strong{font-size:clamp(20px,5.4vw,30px)}.plein .etat{padding:1px 12px}
+.plein .boisson{padding:8px 14px;gap:2px;font-size:17px;line-height:1.35}.plein .boisson p+p{font-size:16px}
+.plein #tAction{min-height:54px}
+.plein .couche .tableau{padding:8px 16px}.plein .couche .tableau td{padding:min(9px,calc((100vh - 200px)/var(--nb,4)/5)) 0 min(9px,calc((100vh - 200px)/var(--nb,4)/5)) 12px;line-height:1.25;font-size:clamp(13px,calc((100vh - 200px)/var(--nb,4)/2),17px)}
+.plein .couche .carte{padding:9px 12px;gap:3px}.plein .couche .cartes{gap:8px;grid-template-columns:minmax(0,1fr)}.plein .carte .moyen{padding:5px 12px;min-height:40px}
+.plein #fin .podium,.plein #tPodium{gap:5px}
+.plein .podium li,.plein .podium li:first-child{padding:0 14px;min-height:min(66px,calc((100vh - 230px)/var(--nb,4) - 5px));line-height:1.15;font-size:clamp(12px,calc((100vh - 230px)/var(--nb,4)/3.4),16px)}
+.plein .podium b,.plein .podium .rang{font-size:clamp(14px,calc((100vh - 230px)/var(--nb,4)/2.4),24px)}
+.plein .bilan{padding:10px 16px;gap:6px}.plein .bilan td{padding:min(7px,calc((100vh - 320px)/var(--nb,4)/6)) 0;line-height:1.2;font-size:clamp(13px,calc((100vh - 320px)/var(--nb,4)/2),17px)}
+.plein .podium.avecBilan{display:none}
+.plein #flash{bottom:auto;top:8px;width:calc(100% - 20px)}
+@media(max-width:560px){
+  main{padding:10px 0 20px;gap:14px}.barre{gap:5px}.barre .moyen{padding:6px 9px;font-size:14px}.plein #aides>*,.plein #tAides>*{padding:5px 7px;font-size:14px}
+  .enseigne{padding:8px 10px 10px}.enseigne h1{font-size:22px}.enseigne p{font-size:15px;line-height:1.35;margin-top:2px}
+  .offre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.offre p{display:none}.offre .moyen{padding:8px;line-height:1.25}.offre .lien,.offre form{grid-column:1/-1}.offre .lien{padding:0;min-height:40px}
+  .themes{gap:6px;margin-top:8px}.theme{padding:5px 10px;min-height:40px;font-size:15px}.billet .corps{padding-block:10px 12px}
+}
 /* Télé : tout en vh, pour tenir sur une page quelle que soit la télé */
 .tele{height:100vh;overflow:hidden;font-size:2.4vh}
 .tele button,.tele .credits{display:none!important}
@@ -225,6 +280,8 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .tele #zoneVerdict{gap:1.2vh;width:min(97vh,57vw);margin:0 auto}
 .tele .verdict{display:flex;justify-content:center;align-items:center;gap:.4vh 1.2vw;padding:1vh 1.2vw;font-size:2.3vh}
 .tele .verdict strong{font-size:3.6vh}.tele .verdict strong.long{font-size:2.5vh}.tele .etat{font-size:2.3vh;flex:none;align-self:center;padding:.2vh .8vw}.tele #detail{flex:none;max-width:16vw}
+.tele #droite>#tableau{flex:0 1 auto;min-height:0;overflow:hidden;width:100%;padding:1vh 1.2vw}.tele .tableau th{font-size:1.9vh;padding:.3vh 0 .5vh .8vw}
+.tele .tableau td{font-size:min(2.7vh,calc(30vh/var(--nb,4)));padding:min(.9vh,calc(10vh/var(--nb,4))) 0 min(.9vh,calc(10vh/var(--nb,4))) .8vw;line-height:1.2}.tele .tableau td:nth-child(2){max-width:14vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tele .boisson{font-size:calc(9.2vh/var(--l,3)/1.35);line-height:1.3;padding:.9vh 1vw;gap:0}.tele .boisson p+p{font-size:inherit}
 .tele #attenteSuite{font-size:2.3vh;font-weight:600}
 .tele #compte.mots{font-size:4.4vh}
@@ -255,9 +312,9 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
   <section id="accueil" class="billets">
     <p id="alerteFichier" class="alerte" hidden>YouTube refuse de jouer les vidéos quand la page est ouverte directement. Ferme cet onglet et double-clique sur <code>Lancer le blind test.bat</code>, ou va sur <code>kruikruik.github.io/blind-test</code>.</p>
     <div class="offre" id="offre">
-      <button class="moyen" id="ouvrirSalon" type="button">Jouer sur la télé avec les téléphones</button>
+      <button class="moyen" id="ouvrirSalon" type="button">Avec la télé et les téléphones</button>
       <p>Cet écran montre les extraits, chacun répond sur son téléphone.</p>
-      <button class="moyen" id="ouvrirPartout" type="button">Jouer sans télé, chacun sur son écran</button>
+      <button class="moyen" id="ouvrirPartout" type="button">Sans télé, chacun son écran</button>
       <p>Tu partages un lien, et chacun voit les extraits chez lui.</p>
       <button class="lien" id="jaiCode" type="button">J'ai un code</button>
       <form id="formCode" hidden><input class="champ" id="champCode" aria-label="Code affiché sur la télé" placeholder="Code" maxlength="5" size="8" autocomplete="off" spellcheck="false"><button class="moyen">Rejoindre</button></form>
@@ -270,7 +327,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
     <h2 id="titreJoueurs">Qui joue, et sur quels thèmes ?</h2>
     <div id="joueurs" class="billets"></div>
     <div class="actions"><button class="moyen" id="ajouterJoueur" type="button">Ajouter un joueur</button></div>
-    <h2>Les règles</h2>
+    <details id="reglesJeu"><summary>Les règles et le mode Alcool</summary><div>
     <div class="reglages">
       <div class="pas"><label for="duree">Secondes par extrait</label><div><input id="duree"></div></div>
       <div class="pas"><label for="guessBase">Guess pour 1 thème</label><div><input id="guessBase"></div></div>
@@ -294,8 +351,9 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <p>Entre adultes. L'eau et les softs comptent pareil, chacun s'arrête quand il veut, et on ne conduit pas après. La partie n'a pas de fin : n'importe qui peut l'arrêter, ou passer au sans alcool et continuer à jouer.</p>
     </div>
     <div class="actions"><p id="phraseGuess"></p><button class="lien" id="regleOrigine" type="button">Remettre les règles d'origine</button></div>
+    </div></details>
     <p id="erreurAccueil" class="alerte" role="alert" hidden></p>
-    <div class="actions"><button class="gros" id="lancer" type="button">Lancer la partie</button><button class="moyen" id="reprendre" type="button" hidden>Reprendre la partie en cours</button></div>
+    <div class="actions lancement"><button class="gros" id="lancer" type="button">Lancer la partie</button><button class="moyen" id="reprendre" type="button" hidden>Reprendre la partie en cours</button></div>
     <details><summary>Voir la roue, les cartes et les happenings</summary><div id="aideFete"></div></details>
     <details id="mesExtraits">
       <summary>Ajouter mes propres extraits (<span id="nbMes">0</span>)</summary>
@@ -320,12 +378,11 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
     <ul class="scores" id="scores" aria-label="Scores"></ul>
     <p class="regle pot" id="pot" hidden></p>
     <p class="regle" id="regle" hidden></p>
-    <div class="roue" id="roueHap" hidden></div>
-    <div class="happening" id="happening" role="status" hidden></div>
     <div class="billets" id="gauche">
     <div class="ecran" id="salle">
       <div class="lecteur" id="cadreYt"><div id="yt"></div></div>
       <div id="image" hidden></div>
+      <div class="voile" id="voileFlou"></div><div class="voile" id="voileMoitie"></div><div class="voile" id="voileSerrure"></div>
       <div class="cache" id="cache"><div class="amorce" id="amorce"></div><div id="compte" class="mots"></div></div>
     </div>
 
@@ -343,21 +400,30 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <p class="essais" id="essais"></p>
       <div class="actions milieu" id="aides">
         <button class="moyen" id="revoir" type="button">Revoir l'extrait</button>
-        <button class="lien" id="autre" type="button">Écran noir ou titre visible ? Autre extrait</button>
-        <button class="lien" id="passer" type="button">Je donne ma langue au chat</button>
+        <button class="lien" id="autre" type="button">Changer d'extrait</button>
+        <button class="lien" id="passer" type="button">Je passe</button>
       </div>
     </div>
 
     <div id="zoneVerdict" class="billets" hidden>
       <div class="verdict" role="status"><span class="etat" id="etat"></span><strong id="solution"></strong><span id="detail"></span></div>
-      <div class="roue" id="roueTele" hidden></div>
       <div class="boisson" id="boisson" role="status" hidden></div>
       <p class="suite centre" id="attenteSuite" hidden></p>
-      <div class="actions milieu"><button class="gros" id="suivant" type="button">Joueur suivant</button><button class="lien" id="accepter" type="button">Sa réponse était bonne, compter le point</button></div>
+      <div class="actions milieu"><button class="gros" id="tourner" type="button" hidden>Tourner la roue</button><button class="gros" id="suivant" type="button">Joueur suivant</button><button class="lien" id="accepter" type="button">Sa réponse était bonne, compter le point</button></div>
     </div>
     </div>
-    <div class="cartes" id="mainCartes" hidden></div>
-    <div class="actions milieu"><button class="lien" id="sobre" type="button" hidden>Je passe au sans alcool</button><button class="moyen" id="sauter" type="button" hidden></button><button class="lien" id="quitter" type="button">Arrêter la partie</button></div>
+    <div class="barre" id="barre"><button class="moyen" id="sauter" type="button" hidden></button><button class="moyen" id="voirTableau" type="button">Scores</button><button class="moyen" id="voirCartes" type="button" hidden></button><button class="moyen" id="voirAccuser" type="button" hidden>Craqué !</button><button class="moyen" id="voirMenu" type="button">Options</button></div>
+    <div class="couche" id="couche" hidden>
+      <div class="don" id="don" hidden></div>
+      <div class="tableau" id="tableau" hidden></div>
+      <div class="cartes" id="mainCartes" hidden></div>
+      <div class="don" id="accuser" hidden></div>
+      <div class="don" id="menu"><h2>Options</h2><button class="moyen" id="sobre" type="button" hidden>Je passe au sans alcool</button><button class="moyen" id="quitter" type="button">Arrêter la partie</button></div>
+      <div class="roue" id="roueHap" hidden></div>
+      <div class="happening" id="happening" role="status" hidden></div>
+      <div class="roue" id="roueTele" hidden></div>
+      <button class="gros" id="fermer" type="button"></button>
+    </div>
   </section>
 
   <section id="fin" class="billets" hidden>
@@ -379,9 +445,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <ul class="scores" id="tScores" aria-label="Joueurs"></ul>
       <p class="regle pot" id="tPot" hidden></p>
       <p class="regle" id="tRegle" hidden></p>
-      <div class="roue" id="tRoueHap" hidden></div>
-      <div class="happening" id="tHappening" role="status" hidden></div>
-      <div class="roue" id="tRoue" hidden></div>
+      <div class="verdict" id="tVerdict"><span class="etat" id="tEtat"></span><strong id="tSolution"></strong><span id="tDetail"></span></div>
       <div class="boisson" id="tBoisson" role="status" hidden></div>
       <p class="centre" id="tAttend" role="status" hidden></p>
       <button class="gros" id="tAction" type="button"></button>
@@ -394,16 +458,25 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <p class="essais" id="tEssais"></p>
       <div class="actions milieu" id="tAides">
         <button class="moyen" id="tRevoir" type="button"></button>
-        <button class="lien" id="tAutre" type="button">Écran noir ou titre visible ? Autre extrait</button>
-        <button class="lien" id="tPasser" type="button">Je donne ma langue au chat</button>
+        <button class="lien" id="tAutre" type="button">Changer d'extrait</button>
+        <button class="lien" id="tPasser" type="button">Je passe</button>
       </div>
-      <div class="verdict" id="tVerdict"><span class="etat" id="tEtat"></span><strong id="tSolution"></strong><span id="tDetail"></span></div>
-      <div class="cartes" id="tMain" hidden></div>
       <details id="tRegles" hidden><summary>Régler la partie</summary><div id="tReglages"></div></details>
       <ol class="podium" id="tPodium"></ol>
       <div class="bilan" id="tBilan" hidden></div>
-      <div class="actions milieu"><button class="lien" id="tSobre" type="button">Je passe au sans alcool</button><button class="lien" id="tStop" type="button">Arrêter la partie</button></div>
       <div class="actions milieu"><button class="lien" id="tAccepter" type="button">Sa réponse était bonne, compter le point</button><button class="lien" id="tModifier" type="button">Changer mon prénom ou mes thèmes</button></div>
+      <div class="barre" id="tBarre" hidden><button class="moyen" id="tVoirTableau" type="button">Scores</button><button class="moyen" id="tVoirCartes" type="button" hidden></button><button class="moyen" id="tVoirAccuser" type="button" hidden>Craqué !</button><button class="moyen" id="tVoirMenu" type="button" hidden>Options</button></div>
+      <div class="couche" id="tCouche" hidden>
+        <div class="don" id="tDon" hidden></div>
+        <div class="tableau" id="tTableau" hidden></div>
+        <div class="cartes" id="tMain" hidden></div>
+        <div class="don" id="tAccuser" hidden></div>
+        <div class="don" id="tMenu"><h2>Options</h2><button class="moyen" id="tSobre" type="button">Je passe au sans alcool</button><button class="moyen" id="tStop" type="button">Arrêter la partie</button></div>
+        <div class="roue" id="tRoueHap" hidden></div>
+        <div class="happening" id="tHappening" role="status" hidden></div>
+        <div class="roue" id="tRoue" hidden></div>
+        <button class="gros" id="tFermer" type="button"></button>
+      </div>
     </div>
   </section>
 </main>
@@ -810,7 +883,19 @@ const decompter = reste => {                                // reste : secondes 
 };
 let FOIS=1;                                                 // durée modifiée par une carte pour cet extrait
 const dureeVue = () => Math.max(.3,DUREE*FOIS);
-const effets = l => {$('salle').className=['ecran',...(l.length?['fx']:[]),...l.map(f=>'fx-'+f)].join(' ')};
+let bouge=0;
+const animerEffets = () => {                                // par le code : certains appareils coupent les animations CSS
+  const s=$('salle'), t=performance.now(), tremble=s.className.includes('fx-tremble'), serrure=s.className.includes('fx-serrure');
+  const vu=$('cache').hidden||$('compte').className==='';   // seulement pendant le décompte et l'extrait
+  s.style.transform=tremble&&vu?`translate(${(11*Math.sin(t/19)).toFixed(1)}px,${(9*Math.cos(t/14)).toFixed(1)}px) rotate(${(1.1*Math.sin(t/27)).toFixed(2)}deg)`:'';
+  if(serrure){const v=$('voileSerrure').style;v.setProperty('--x',(50+31*Math.sin(t/560)).toFixed(1)+'%');v.setProperty('--y',(50+24*Math.sin(t/410)).toFixed(1)+'%')}
+  bouge=tremble||serrure?requestAnimationFrame(animerEffets):0;
+};
+const effets = l => {
+  const c=['ecran',...(l.length?['fx']:[]),...l.map(f=>'fx-'+f)].join(' ');
+  if($('salle').className!==c) $('salle').className=c;
+  if(!bouge) animerEffets();
+};
 const image = () => new Promise(r=>{let f=0;const g=()=>{if(!f){f=1;r()}};requestAnimationFrame(g);setTimeout(g,80)});
 let jeton=0;                                                // change dès qu'on quitte l'extrait en cours
 class Annule extends Error{}
@@ -933,7 +1018,7 @@ const cadrer = (img,item) => {                              // zone 16:9 au hasa
       for(let k=0;k<p.length;k+=4){const l=(p[k]+p[k+1]+p[k+2])/3;s+=l;q+=l*l;n++}z.v=q/n-(s/n)**2;if(!mieux||z.v>mieux.v*1.15)mieux=z}
     return mieux}catch{return tirer()}
 };
-const placer = (img,z) => {const e=$('image').clientWidth/z.w;img.style.width=img.naturalWidth*e+'px';img.style.transform=`translate(${-z.x*e}px,${-z.y*e}px)`};
+const placer = (img,z) => {const W=img.naturalWidth;img.style.width=W/z.w*100+'%';img.style.transform=`translate(${-z.x/W*100}%,${-z.y/img.naturalHeight*100}%)`};   // en pourcentages : suit la taille du cadre
 const preparerImage = async item => {
   if(item.tvmaze&&!item.image) await trouverImage(item);
   const img=new Image;img.alt='';img.src=item.fichier?URL.createObjectURL(item.fichier):item.image;
@@ -1018,7 +1103,7 @@ $('alerteFichier').hidden=location.protocol!=='file:';
 
 /* ───────── Partie ───────── */
 let partie=null, tour=null;
-const ecran = id => {for(const s of ['accueil','jeu','fin'])$(s).hidden=s!==id;scrollTo(0,0)};
+const ecran = id => {for(const s of ['accueil','jeu','fin'])$(s).hidden=s!==id;ouvert='';plein(id!=='accueil'&&document.body.className!=='tele');scrollTo(0,0)};
 const enseigne = (t,s) => {texte('titre',t);texte('sous',s)};
 const erreur = m => {$('erreurAccueil').textContent=m;$('erreurAccueil').hidden=!m};
 
@@ -1042,10 +1127,11 @@ const commencer = async () => {
   partie={joueurs:joueurs.map(entrant),manches:lireRegle('manches'),trouves:0,vue:0,flashs:[],regle:null,
     cartes:lireRegle('cartes'),roue:lireRegle('roue'),happenings:lireRegle('happenings')/100,pot:0,place:0,manche:0,
     alcool:$('alcool').value==='1'?{rate:lireRegle('gorgeesRate'),don:lireRegle('gorgeesDon'),dore:$('dore').value==='1',tournee:$('tournee').value==='1'}:null,n:0,vus:new Set(),casses:new Set()};
+  Object.keys(DEMANDES).forEach(t=>chargerAnilist(t).then(recalculer).catch(()=>{}));   // en fond, pour pouvoir imposer ces thèmes
   ecran('jeu');if(absents.length)flash('La liste '+absents.map(t=>THEMES[t]).join(' et ')+' ne se charge pas : on joue sans.');nouveauTour();
 };
 const tirer = (j,theme) => {                                        // un thème au hasard, puis une œuvre pas encore vue
-  const recents=new Set(lire('recents',[])), themes=melange(j.themes).sort((a,b)=>(b===theme)-(a===theme)); // le thème déjà annoncé passe en premier
+  const recents=new Set(lire('recents',[])), impose=tour&&tour.joueur===j&&compter('theme')?horsSujet(j):[], themes=melange(impose.length?impose:j.themes).sort((a,b)=>(b===theme)-(a===theme)); // le thème déjà annoncé passe en premier
   const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!(salon&&salon.partout&&i.fichier)&&!partie.casses.has(i.id)&&!(tour&&tour.pubs.has(i.id))&&!(i.video&&MORTES.has(i.video))&&!partie.vus.has(i.theme+i.saga));
   for(const neuf of [true,false]) for(const t of themes){
     const l=dispo(t).filter(i=>!neuf||!recents.has(i.id));
@@ -1079,7 +1165,7 @@ const relancerPartie = async () => {
   $('lancer').disabled=true;
   for(const t of new Set([].concat(...g.joueurs.map(j=>j.themes)))) if(DEMANDES[t]) await chargerAnilist(t).catch(()=>{});
   $('lancer').disabled=false;
-  partie={...g,vus:new Set(g.vus),casses:new Set(g.casses),flashs:[]};
+  partie={...g,joueurs:g.joueurs.map(j=>({...j,main:j.main.filter(c=>CARTES[c]),effets:j.effets.filter(f=>NOMS_FX[f])})),vus:new Set(g.vus),casses:new Set(g.casses),flashs:[]};
   if(salon) partie.joueurs.forEach(j=>{if(j.tel){salon.presents[j.tel]=salon.presents[j.tel]||montre();if(!joueurs.some(x=>x.tel===j.tel))joueurs.push({tel:j.tel,nom:j.nom,themes:[...j.themes]})}});
   ecran('jeu');flash('La partie reprend là où elle en était.');nouveauTour();
 };
@@ -1099,7 +1185,7 @@ const nouveauTour = () => {
   if(partie.place===0) partie.trouves=0;
   if(partie.regle&&partie.n>=partie.regle.fin) partie.regle=null;
   tour={joueur,dore:!!partie.alcool&&partie.alcool.dore&&Math.random()<1/6,bu:[],don:0,ici:!joueur.tel,total:joueur.guess,reste:joueur.guess,uses:0,valeur:1,fx:joueur.effets,hap:null,indice:'',essais:[],revoirs:+$('revoirs').value,item:null,roueHap:null,fini:false,pubs:new Set()};
-  joueur.effets=[];presse=0;tirerHappening();appliquerEffets();
+  joueur.effets=[];presse=0;ouvert='';tirerHappening();appliquerEffets();
   const item=tour.avance=tirer(joueur);                     // préparé pendant que le joueur s'installe
   annoncer(item);
   dessinerScores();cacher((item?'Thème : '+UN_THEME[item.theme]+'\n':'')+'Prêt ? L\'extrait dure '+secondes(Math.round(dureeVue()*100)/100)+'.'+(tour.dore?'\nTour doré : gorgées doublées':''));
@@ -1166,7 +1252,7 @@ const dessinerEssais = () => {
   $('revoir').textContent=tour.revoirs>0&&tour.revoirs<50?`Revoir l'extrait (${tour.revoirs})`:'Revoir l\'extrait';
 };
 $('formReponse').onsubmit=e=>{e.preventDefault();proposer($('reponse').value)};
-const fermerIdees = proposerTitres($('reponse'),$('idees'),()=>$('suggestions').value==='1'&&tour&&tour.theme?{items:stock[tour.theme].concat(mes.filter(m=>m.theme===tour.theme)),essais:tour.essais}:null);
+const fermerIdees = proposerTitres($('reponse'),$('idees'),()=>$('suggestions').value==='1'&&tour&&tour.theme&&!compter('trou')?{items:stock[tour.theme].concat(mes.filter(m=>m.theme===tour.theme)),essais:tour.essais}:null);
 $('repondreIci').onclick=()=>{tour.ici=true;dessinerEssais();viser()};
 const proposer=texte=>{
   if($('proposer').disabled||!tour||tour.fini)return;
@@ -1184,7 +1270,9 @@ const proposer=texte=>{
 const EAU = 8;                                              // un verre d'eau toutes les 8 gorgées
 const gorgees = n => n+' gorgée'+(n>1?'s':'');
 const MAX_TOUR = 6;                                         // jamais plus de 6 gorgées par personne et par tour, le reste retourne dans la cagnotte
-const verser = (joueur,n,type,auteur) => {
+const verser = (joueur,n,type,auteur,relais) => {
+  const p=joueur.poupee;
+  if(p&&!relais&&partie.n<p.fin&&partie.joueurs[p.i]&&partie.joueurs[p.i]!==joueur){const b=verser(partie.joueurs[p.i],n,type,auteur,true);b.poupee=joueur.nom;return b}
   const b={joueur,n,type,auteur,absorbe:0,note:''};
   if(partie.n<joueur.intouchable){b.n=0;b.note='est intouchable, pas de gorgée'}
   else{
@@ -1192,14 +1280,13 @@ const verser = (joueur,n,type,auteur) => {
     if(b.absorbe) b.note='est immunisé contre '+gorgees(b.absorbe);
     b.n=Math.max(0,Math.min(b.n,MAX_TOUR-tour.bu.reduce((s,x)=>s+(x.joueur===joueur?x.n:0),0)));
   }
-  b.sobre=!!joueur.sobre;if(!b.sobre) joueur.gorgees+=b.n;tour.bu.push(b);
+  b.sobre=!!joueur.sobre;if(!b.sobre) joueur.gorgees+=b.n;tour.bu.push(b);return b;
 };
 const reprendre = b => {if(!b.sobre)b.joueur.gorgees-=b.n;b.joueur.immu+=b.absorbe};
 const DURABLES = ['fete'];                           // celles-là ne dépendent pas de la réponse
 /* La cagnotte : chaque extrait trouvé la fait grossir, le premier qui perd la prend… sauf si la roue s'en mêle */
 const boire = (joueur,n,type,auteur) => {
-  verser(joueur,n,type,auteur);const b=tour.bu.filter(x=>x.joueur===joueur&&x.type===type).pop();
-  if(!b.note) partie.pot+=n-b.n;
+  const b=verser(joueur,n,type,auteur);if(!b.note) partie.pot+=n-b.n;return b;
 };
 const cloturer = trouve => {                                // recalculé si le point est accordé après coup
   const a=partie.alcool, N=partie.joueurs.length, fois=tour.dore?2:1;
@@ -1215,18 +1302,18 @@ const cloturer = trouve => {                                // recalculé si le 
   if(tour.roue&&tour.joueur.tel){const q=tour.roue;setTimeout(()=>{if(tour&&tour.roue===q&&visible('jeu'))tournerRoue()},25000)}   // téléphone éteint ou joueur distrait : la roue part toute seule
   dessinerBoisson();
 };
-const donner = i => {const j=partie.joueurs[i];if(!tour.don||!j||j===tour.joueur)return;boire(j,tour.don,'offert',tour.joueur);tour.don=0;tour.refile=false;dessinerBoisson()};
+const donner = i => {const j=partie.joueurs[i];if(!tour.don||!j||j===tour.joueur)return;boire(j,tour.don,'offert',tour.joueur);tour.don=0;tour.refile=false;dessinerBoisson();dessinerFete()};
 const lignesBoisson = () => {
   const l=[], nom=tour.joueur.nom, tournee=tour.bu.some(b=>b.type==='tournee');
   const suite={offert:b=>', offerte'+(b.n>1?'s':'')+' par '+nom,rate:()=>tour.dore?' (tour doré)':'',miroir:b=>', renvoyée'+(b.n>1?'s':'')+' par '+b.auteur.nom};
   for(const b of tour.bu){
     if(b.type==='fete') continue;
-    if(b.n&&b.type!=='tournee') l.push(b.joueur.nom+' boit '+gorgees(b.n)+(b.sobre?' sans alcool':'')+suite[b.type](b));
+    if(b.n&&b.type!=='tournee') l.push(b.joueur.nom+' boit '+gorgees(b.n)+(b.sobre?' sans alcool':'')+suite[b.type](b)+(b.poupee?' (poupée vaudou '+de(b.poupee)+')':''));
     if(b.note) l.push(b.joueur.nom+' '+b.note);
   }
   if(tournee) l.push('Personne n\'a trouvé de tout le tour : tournée, tout le monde boit 1 gorgée');
   if(tour.roue&&tour.roue.etat!=='fini'&&tour.du) l.push(nom+' risque '+gorgees(tour.du)+' : la roue décide.');
-  if(tour.don) l.push(nom+' donne '+gorgees(tour.don)+' : à qui ?');
+  if(tour.don) l.push(nom+' donne '+gorgees(tour.don)+'.');
   for(const j of partie.joueurs){
     const ajout=tour.bu.reduce((s,b)=>s+(b.joueur===j&&!b.sobre?b.n:0),0);
     if(Math.floor(j.gorgees/EAU)>Math.floor((j.gorgees-ajout)/EAU)) l.push(j.nom+' en est à '+gorgees(j.gorgees)+(j.gorgees>=2*EAU?' : c\'est le moment de passer au sans alcool.':' : un grand verre d\'eau avant de continuer.'));
@@ -1242,7 +1329,7 @@ const choixBoisson = () => tour.don?partie.joueurs.map((j,i)=>({i,nom:j.nom})).f
 const dessinerBoisson = () => {                             // le choix se fait sur le téléphone de celui qui donne, la télé montre le résultat
   const ailleurs=tour.don&&tour.joueur.tel&&!tour.ici, l=lignesBoisson();
   if(ailleurs) l.push(salon.partout?'Il choisit de son côté…':'Le choix se fait sur son téléphone…');
-  remplirBoisson($('boisson'),l,ailleurs?[]:choixBoisson(),donner);
+  remplirBoisson($('boisson'),l,[],donner);
   if(tour.roue&&tour.roue.etat==='fini') amener($('boisson'));
 };
 
@@ -1250,27 +1337,42 @@ const dessinerBoisson = () => {                             // le choix se fait 
    rare : 1 commune … 4 légendaire. quand : moment où la carte peut être jouée. cible : il faut choisir un joueur. alcool : true = seulement dans ce mode, false = seulement sans. */
 const RARETES = ['','Commune','Rare','Épique','Légendaire'], POIDS = [0,8,5,3,1.5];
 const CARTES = {
-  plus2:      {rare:1,nom:'Deuxième souffle',cible:'tous',   texte:'Donne 2 guess de plus à qui tu veux.'},
   envers:     {rare:1,nom:'Tête en bas',     cible:true,     texte:'Retourne le prochain extrait d\'un joueur.'},
-  flou:       {rare:1,nom:'Lunettes sales',  cible:true,     texte:'Rend flou le prochain extrait d\'un joueur.'},
-  indice:     {rare:2,nom:'Indice',          quand:'reponse',texte:'Pendant ta réponse, donne la première lettre et la longueur du titre.'},
-  bouclier:   {rare:2,nom:'Bouclier',        quand:'auto',   texte:'Bloque tout seul la prochaine carte jouée contre toi.'},
+  flou:       {rare:1,nom:'Lunettes sales',  cible:true,     texte:'Salit et floute le prochain extrait d\'un joueur.'},
+  moitie:     {rare:1,nom:'Rideau coincé',   cible:true,     texte:'Cache la moitié du prochain extrait d\'un joueur.'},
+  court:      {rare:2,nom:'Cligne pas',      cible:true,     texte:'Le prochain extrait d\'un joueur dure 2 fois moins.'},
+  trou:       {rare:2,nom:'Trou de mémoire', cible:true,     texte:'Plus aucun titre proposé à un joueur pendant son prochain tour.'},
+  verre:      {rare:2,nom:'À la tienne',     cible:true,alcool:true,texte:'Un joueur boit 2 gorgées, tout de suite.'},
+  croche:     {rare:2,nom:'Croche-patte',    cible:true,alcool:false,texte:'Vole 1 point à un joueur.'},
+  bouclier:   {rare:2,nom:'Bouclier',        quand:'auto',   texte:'Bloque tout seul le prochain coup bas contre toi.'},
   miroir:     {rare:2,nom:'Miroir',          quand:'gorgee',cible:true,alcool:true,texte:'Renvoie tes gorgées à un autre joueur.'},
-  double:     {rare:3,nom:'Quitte ou double',cible:'tous',   texte:'Le prochain extrait de qui tu veux vaut 2 fois plus de points.'},
+  serrure:    {rare:3,nom:'Trou de serrure', cible:true,     texte:'Un joueur verra son prochain extrait par un petit trou qui bouge.'},
+  theme:      {rare:2,nom:'Hors sujet',      cible:true,     texte:'Impose à un joueur un thème qu\'il n\'a pas choisi, à son prochain tour.'},
+  baillon:    {rare:3,nom:'Bâillon',         cible:true,     texte:'Un joueur n\'aura qu\'un seul guess à son prochain tour.'},
   vol:        {rare:3,nom:'Pickpocket',      cible:true,     texte:'Vole une carte au hasard à un joueur.'},
-  immu:       {rare:3,nom:'Immunité',        cible:'tous',   alcool:true,texte:'Protège qui tu veux de ses 3 prochaines gorgées.'},
-  intouchable:{rare:4,nom:'Intouchable',     cible:'tous',   texte:'Pendant 1 tour de table, plus aucune carte ni gorgée pour le joueur choisi.'},
+  immu:       {rare:3,nom:'Immunité',        quand:'libre',  alcool:true,texte:'Tu échappes à tes 3 prochaines gorgées.'},
+  intouchable:{rare:4,nom:'Intouchable',     quand:'libre',  texte:'Pendant 1 tour de table, aucun coup bas ni gorgée ne t\'atteint.'},
+  vaudou:     {rare:4,nom:'Poupée vaudou',   cible:true,alcool:true,texte:'Pendant 1 tour de table, un joueur boit toutes tes gorgées à ta place.'},
   bombe:      {rare:4,nom:'Tournée générale',quand:'libre',  alcool:true,texte:'Tout le monde boit 2 gorgées, sauf toi.'},
   razzia:     {rare:4,nom:'Razzia',          quand:'libre',  alcool:false,texte:'Vole 1 point à chaque joueur.'}};
-const MOMENT = {reponse:'À jouer pendant ta réponse',tour:'À jouer pendant ton tour',pret:'À jouer avant ton extrait',auto:'Se déclenche tout seul',gorgee:'À jouer quand tu dois boire',libre:'À jouer quand tu veux'};
+/* Coups bas : posés sur le prochain extrait de quelqu'un */
+const MALUS = ['envers','flou','moitie','court','serrure','trou','theme'];
+const horsSujet = j => Object.keys(THEMES).filter(t=>!j.themes.includes(t)&&(stock[t]||[]).length);   // thèmes qu'il n'a pas choisis
+const poserMalus = (q,f) => {
+  if(partie.n<q.intouchable) return q.nom+' est intouchable';
+  if(q.main.includes('bouclier')){q.main.splice(q.main.indexOf('bouclier'),1);return q.nom+' bloque avec son Bouclier'}
+  if(f==='theme'&&!horsSujet(q).length) f='serrure';         // il a déjà pris tous les thèmes
+  (q===tour.joueur&&phase()==='pret'?tour.fx:q.effets).push(f);return q.nom+' : '+NOMS_FX[f];
+};
+const malusAuHasard = q => {const l=MALUS.filter(f=>!q.effets.includes(f));return poserMalus(q,hasard(l.length?l:MALUS))};
+const MOMENT = {auto:'Se déclenche tout seul',gorgee:'À jouer quand tu dois boire',libre:'À jouer quand tu veux'};
 const MAIN_MAX = 3;
 const flash = t => {partie.flashs=partie.flashs.filter(f=>montre()-f.t<6000).concat({t:montre()+partie.flashs.length/100,x:t}).slice(-3)};
 const pese = (l,poids) => {let x=Math.random()*l.reduce((s,q)=>s+poids(q),0);for(const q of l)if((x-=poids(q))<0)return q;return l[l.length-1]};
 const permise = x => x.alcool===undefined||x.alcool===!!partie.alcool;
-const SEUL = ['plus2','indice','double'];                   // les seules cartes utiles quand on joue seul
 const recevoirCarte = j => {
-  if(j.main.length>=MAIN_MAX) return null;
-  const c=pese(Object.keys(CARTES).filter(k=>permise(CARTES[k])&&(partie.joueurs.length>1||SEUL.includes(k))),k=>poidsPour(j,CARTES[k]));
+  if(j.main.length>=MAIN_MAX||partie.joueurs.length<2) return null;   // seul, il n'y a personne à embêter
+  const c=pese(Object.keys(CARTES).filter(k=>permise(CARTES[k])),k=>poidsPour(j,CARTES[k]));
   j.main.push(c);return c;
 };
 const donnerCarte = j => {                                  // carte gagnée sur la roue
@@ -1279,39 +1381,36 @@ const donnerCarte = j => {                                  // carte gagnée sur
 };
 /* Effets posés sur l'extrait du joueur en cours */
 const compter = f => tour.fx.filter(x=>x===f).length;
-const NOMS_FX = {envers:'image à l\'envers',flou:'image floue',court:'extrait raccourci',long:'extrait rallongé',tremble:'ça tremble',negatif:'couleurs inversées',gris:'noir et blanc'};
+const NOMS_FX = {envers:'image à l\'envers',flou:'image sale',court:'extrait raccourci',tremble:'ça tremble',moitie:'rideau coincé',serrure:'trou de serrure',trou:'pas de titres proposés',baillon:'1 seul guess',theme:'thème imposé'};
 const nomsEffets = () => [...new Set(tour.fx)].filter(f=>NOMS_FX[f]).map(f=>' · '+NOMS_FX[f]).join('')+(tour.valeur>1?` · ${tour.valeur} points`:'');
-const visuels = () => [...new Set(tour.fx)].filter(f=>['envers','flou','tremble','negatif','gris'].includes(f));
+const visuels = () => [...new Set(tour.fx)].filter(f=>['envers','flou','tremble','moitie','serrure'].includes(f));
 const appliquerEffets = () => {
-  tour.total=Math.max(1,tour.joueur.guess+2*compter('plus2')+compter('plus')-compter('moins'));tour.reste=Math.max(0,tour.total-tour.uses);
-  FOIS=Math.max(.25,Math.min(4,2**(compter('long')-compter('court'))));
-  tour.valeur=2**compter('double')*(compter('jackpot')?3:1);effets(tour.fini?[]:visuels());
+  tour.total=compter('baillon')?Math.max(1,tour.uses):tour.joueur.guess;tour.reste=Math.max(0,tour.total-tour.uses);
+  FOIS=Math.max(.25,Math.min(4,2**-compter('court')));
+  tour.valeur=compter('jackpot')?3:1;effets(tour.fini?[]:visuels());
 };
 const peutJouer = (j,c) => {
-  const p=phase(), x=CARTES[c], actif=tour.joueur===j;
+  const p=phase(), x=CARTES[c];
   if(p==='extrait'||p==='fin') return false;
   if(x.quand==='gorgee') return p==='verdict'&&tour.bu.some(b=>b.joueur===j&&b.n&&!DURABLES.includes(b.type)&&b.type!=='miroir');
-  if(x.quand==='reponse') return actif&&p==='reponse'&&!tour.indice;
-  if(x.quand==='tour') return actif&&p!=='verdict';
-  if(x.quand==='pret') return actif&&p==='pret';
   return x.quand!=='auto';
 };
 const jouerCarte = (j,c,k) => {
   if(!j||!j.main.includes(c)||!peutJouer(j,c)) return;
-  const x=CARTES[c], v=x.cible?partie.joueurs[k]:null;
+  const x=CARTES[c], v=x.cible?partie.joueurs[k]:j;
   const attaque=x.cible===true;
   if(x.cible&&(!v||(v===j&&attaque))) return;
   j.main.splice(j.main.indexOf(c),1);
-  const poser=(q,f)=>{if(q===tour.joueur&&(phase()==='pret'||(f==='plus2'&&phase()==='reponse')))tour.fx.push(f);else q.effets.push(f)};
   if(c==='miroir'){
     const l=tour.bu.filter(b=>b.joueur===j&&b.n&&!DURABLES.includes(b.type)&&b.type!=='miroir'), n=l.reduce((s,b)=>s+b.n,0);
     l.forEach(b=>{if(!b.sobre)b.joueur.gorgees-=b.n;b.n=0});verser(v,n,'miroir',j);flash(j.nom+' sort son Miroir : '+gorgees(n)+' pour '+v.nom+' !');dessinerBoisson();
   }else if(attaque&&partie.n<v.intouchable) flash(v.nom+' est intouchable : '+x.nom+' ne lui fait rien.');
   else if(attaque&&v.main.includes('bouclier')){v.main.splice(v.main.indexOf('bouclier'),1);flash('Bouclier ! '+v.nom+' bloque une attaque.')}
   else{
-    if(['plus2','double'].includes(c)){poser(v,c);flash(v.nom+' reçoit '+x.nom+'.')}
-    if(c==='indice'){const m=tour.item.titre.match(/[\p{L}\p{N}]+/gu)||[''];tour.indice=`Indice : commence par « ${m[0][0].toUpperCase()} », ${pluriel(m.length,'mot')}, ${pluriel(m.join('').length,'lettre')}`;flash(j.nom+' demande un indice.')}
-    if(['envers','flou'].includes(c)){poser(v,c);flash('Quelqu\'un lance '+x.nom+' sur '+v.nom+' !')}
+    if([...MALUS,'baillon'].includes(c)){poserMalus(v,c);flash('Quelqu\'un lance '+x.nom+' sur '+v.nom+' !')}
+    if(c==='verre') flash('Quelqu\'un trinque : '+dire(verser(v,2,'fete')));
+    if(c==='croche'){const n=Math.min(1,v.points);v.points-=n;j.points+=n;flash(n?j.nom+' vole 1 point à '+v.nom+' !':v.nom+' n\'a aucun point à voler.');dessinerScores()}
+    if(c==='vaudou'){j.poupee={i:partie.joueurs.indexOf(v),fin:partie.n+partie.joueurs.length};flash(j.nom+' a une poupée vaudou '+de(v.nom)+' : '+v.nom+' boira à sa place pendant 1 tour de table.')}
     if(c==='vol'){if(!v.main.length)flash('Quelqu\'un fouille '+v.nom+'… qui n\'a aucune carte.');else{const [z]=v.main.splice(Math.floor(Math.random()*v.main.length),1);j.main.push(z);flash('Quelqu\'un vole une carte à '+v.nom+' !')}}
     if(c==='intouchable'){v.intouchable=partie.n+partie.joueurs.length;flash(v.nom+' est intouchable pendant 1 tour de table.')}
     if(c==='immu'){v.immu+=3;flash(v.nom+' est immunisé contre 3 gorgées.')}
@@ -1324,61 +1423,125 @@ const jouerCarte = (j,c,k) => {
 
 /* ───────── Happenings : ils tombent au début d'un tour ───────── */
 const DEFIS = ['pierre-feuille-ciseaux','duel de regards, le premier qui rit a perdu','imitez un animal, les autres votent','tenez sur un pied le plus longtemps possible','citez chacun votre tour un film, le premier qui sèche a perdu'];
-const INTERDITS = ['Interdit de dire « oui »','Interdit de dire « non »','Interdit de prononcer un prénom','Tout le monde se vouvoie','Interdit de montrer du doigt','Il faut chuchoter','Interdit de dire « film », « série » ou « anime »'];
+const INTERDITS = ['Interdit de dire « oui »','Interdit de dire « non »','Interdit de prononcer un prénom','Tout le monde se vouvoie','Interdit de montrer du doigt','Il faut chuchoter','Interdit de dire « film », « série » ou « anime »','Interdit de se toucher le visage','Il faut lever la main avant de parler'];
 const GAGES = ['raconte une blague','fais un compliment à chaque joueur','parle comme un présentateur de journal télé jusqu\'à la fin de ton tour','fredonne un générique, les autres doivent le trouver','fais ta meilleure voix de bande-annonce','imite un joueur jusqu\'à ce qu\'on le reconnaisse'];
 const HAPPENINGS = [
-  {rare:1,nom:'Gage',ton:0,aide:'un petit défi avant l\'extrait',fait:h=>{h.texte=tour.joueur.nom+', '+hasard(GAGES)+'.'}},
-  {rare:1,nom:'Règle interdite',ton:0,aide:'une règle à respecter pendant 2 tours de table',fait:h=>{const t=hasard(INTERDITS)+'. Celui qui oublie '+(partie.alcool?'boit 1 gorgée.':'a un gage choisi par les autres.');h.texte=t;partie.regle={texte:t,fin:partie.n+2*partie.joueurs.length}}},
-  {rare:1,nom:'Séisme',ton:-1,aide:'l\'écran tremble',fait:h=>{h.texte='Accroche-toi, l\'écran va trembler.';tour.fx.push('tremble')}},
-  {rare:1,nom:'Monde inversé',ton:-1,aide:'les couleurs sont inversées',fait:h=>{h.texte='Toutes les couleurs sont inversées.';tour.fx.push('negatif')}},
+  {rare:1,nom:'Gage',ton:0,aide:'un joueur au hasard a un gage, sinon il est puni',fait:h=>{
+    const l=presents(), v=hasard(l), prix=partie.alcool?'2 gorgées':'1 point en moins';
+    h.texte=v.nom+', '+hasard(GAGES)+'. Refus : '+prix+'.';h.choix=['C\'est fait','Il refuse'];h.qui=hasard(l.filter(j=>j!==v))||null;
+    h.suite=c=>{if(c===h.choix[0])h.fait=v.nom+' s\'en sort bien.';else if(partie.alcool)h.fait=dire(verser(v,2,'fete'));else{v.points=Math.max(0,v.points-1);h.fait=v.nom+' perd 1 point.'}}}},
+  {rare:1,nom:'Règle interdite',ton:0,aide:'une règle pendant 2 tours de table ; dénonce ceux qui craquent',multi:true,fait:h=>{const t=hasard(INTERDITS)+'.';h.texte=t+' Celui qui craque '+(partie.alcool?'boit 1 gorgée':'perd 1 point')+' : dénonce-le avec le bouton « Craqué ! ».';partie.regle={texte:t,fin:partie.n+2*partie.joueurs.length}}},
+  {rare:1,nom:'Séisme',ton:-1,aide:'l\'écran tremble',fait:h=>{h.texte='Accroche-toi '+tour.joueur.nom+', l\'écran va trembler.';tour.fx.push('tremble')}},
+  {rare:1,nom:'Rideau coincé',ton:-1,aide:'la moitié de l\'image est cachée',fait:h=>{h.texte='Le rideau ne s\'ouvre qu\'à moitié pour '+tour.joueur.nom+'.';tour.fx.push('moitie')}},
   {rare:1,nom:'Santé !',ton:0,aide:'tout le monde boit 1 gorgée',alcool:true,fait:h=>{h.texte='Tout le monde boit 1 gorgée.';partie.joueurs.forEach(j=>verser(j,1,'fete'))}},
   {rare:2,nom:'Duel',ton:0,aide:'deux joueurs s\'affrontent',multi:true,fait:h=>{
     const l0=presents(), [a,b]=melange(l0.length>1?l0:partie.joueurs);
-    h.choix=[a,b];h.qui=hasard(l0.filter(j=>j!==a&&j!==b))||tour.joueur;   // un arbitre neutre quand on est au moins 3
-    h.texte=a.nom+' contre '+b.nom+' : '+hasard(DEFIS)+'. '+h.qui.nom+' désigne le gagnant.';
-    h.suite=g=>{const p=g===a?b:a,l=[];if(partie.cartes>0&&recevoirCarte(g))l.push('gagne une carte secrète');else if(!partie.alcool){g.points++;l.push('gagne 1 point')}
-      h.fait=g.nom+(l.length?' '+l[0]:' gagne')+'.';if(partie.alcool){verser(p,1,'fete');h.fait+=' '+p.nom+' '+suiteFete()}}}},
-  {rare:2,nom:'Jackpot',ton:1,aide:'l\'extrait vaut 3 points',fait:h=>{h.texte='Cet extrait vaut 3 points.';tour.fx.push('jackpot')}},
-  {rare:2,nom:'Bonne étoile',ton:1,aide:'2 guess offerts',fait:h=>{h.texte=tour.joueur.nom+' reçoit 2 guess de plus.';tour.fx.push('plus2')}},
+    h.choix=[a,b];h.qui=hasard(l0.filter(j=>j!==a&&j!==b))||null;   // un arbitre neutre quand on est au moins 3
+    h.texte=a.nom+' contre '+b.nom+' : '+hasard(DEFIS)+'. '+(h.qui?h.qui.nom+' désigne le gagnant.':'Qui a gagné ?');
+    h.suite=g=>{const p=g===a?b:a;if(partie.alcool)h.fait=g.nom+' gagne. '+dire(verser(p,2,'fete'));else{const n=Math.min(1,p.points);p.points-=n;g.points++;h.fait=g.nom+' gagne 1 point'+(n?', pris à '+p.nom:'')+'.'}}}},
+  {rare:2,nom:'Tribunal',ton:-1,aide:'tout le monde désigne un coupable',multi:true,fait:h=>{
+    h.texte='À trois, tout le monde pointe quelqu\'un du doigt. Le plus visé '+(partie.alcool?'boit 2 gorgées':'perd 1 point')+'. '+tour.joueur.nom+' donne son nom.';
+    h.choix=[...partie.joueurs];h.qui=tour.joueur;
+    h.suite=v=>{if(partie.alcool)h.fait=dire(verser(v,2,'fete'));else{v.points=Math.max(0,v.points-1);h.fait=v.nom+' perd 1 point.'}}}},
+  {rare:2,nom:'Trou de serrure',ton:-1,aide:'l\'extrait se voit par un petit trou',fait:h=>{h.texte=tour.joueur.nom+' regarde par le trou de la serrure.';tour.fx.push('serrure')}},
+  {rare:2,nom:'Hors sujet',ton:-1,aide:'un thème que le joueur n\'a pas choisi',si:()=>horsSujet(tour.joueur).length>0,fait:h=>{h.texte=tour.joueur.nom+' joue sur un thème qu\'il n\'a pas choisi !';tour.fx.push('theme')}},
+  {rare:2,nom:'Tireur fou',ton:-1,aide:'un joueur au hasard boit 3 gorgées',alcool:true,multi:true,fait:h=>{h.texte='Le tireur fou a choisi. '+dire(verser(hasard(presents()),3,'fete'))}},
+  {rare:2,nom:'Rattrapage',ton:-1,aide:'celui qui a le moins bu boit 3 gorgées',alcool:true,multi:true,fait:h=>{const l=presents().filter(j=>!j.sobre), m=Math.min(...l.map(j=>j.gorgees)), v=hasard(l.filter(j=>j.gorgees===m))||hasard(presents());h.texte='Celui qui a le moins bu se rattrape. '+dire(verser(v,3,'fete'))}},
   {rare:2,nom:'Pause eau',ton:1,aide:'un verre d\'eau pour tout le monde',alcool:true,fait:h=>{h.texte='Un verre d\'eau pour tout le monde, sans tricher.'}},
   {rare:2,nom:'Cagnotte +3',ton:-1,aide:'3 gorgées de plus dans la cagnotte',alcool:true,fait:h=>{partie.pot+=3;h.texte='3 gorgées de plus dans la cagnotte. Pas intérêt à perdre.'}},
-  {rare:3,nom:'Pluie de cartes',ton:1,aide:'une carte pour tout le monde',si:()=>partie.cartes>0&&partie.joueurs.some(j=>j.main.length<MAIN_MAX),fait:h=>{h.texte='Tout le monde reçoit une carte secrète.';partie.joueurs.forEach(recevoirCarte)}},
+  {rare:2,nom:'Jackpot',ton:1,aide:'l\'extrait vaut 3 points',alcool:false,fait:h=>{h.texte='Cet extrait vaut 3 points.';tour.fx.push('jackpot')}},
+  {rare:3,nom:'Tous contre un',ton:-1,aide:'un joueur au hasard prend 3 coups bas d\'un coup',multi:true,fait:h=>{const v=hasard(presents());h.texte='Tout s\'acharne sur '+v.nom+' ! '+[...new Set(['envers','flou','court'].map(f=>poserMalus(v,f)))].join(', ')+'.'}},
+  {rare:3,nom:'Malédiction',ton:-1,aide:'un coup bas au hasard pour chaque joueur',multi:true,fait:h=>{h.texte='Personne n\'y échappe. '+presents().map(malusAuHasard).join(', ')+'.'}},
+  {rare:3,nom:'Pluie de cartes',ton:1,aide:'une carte pour tout le monde',multi:true,si:()=>partie.cartes>0&&partie.joueurs.some(j=>j.main.length<MAIN_MAX),fait:h=>{h.texte='Tout le monde reçoit une carte secrète. Méfiez-vous des autres.';partie.joueurs.forEach(recevoirCarte)}},
   {rare:3,nom:'Grand échange',ton:0,aide:'chacun donne ses cartes au suivant',multi:true,si:()=>partie.joueurs.some(j=>j.main.length),fait:h=>{h.texte='Chacun donne toutes ses cartes au joueur suivant.';const m=partie.joueurs.map(j=>j.main);partie.joueurs.forEach((j,i)=>j.main=m[(i+m.length-1)%m.length])}},
-  {rare:4,nom:'Le destin',ton:-1,aide:'un joueur au hasard boit toute la cagnotte',alcool:true,si:()=>partie.pot>0,fait:h=>{const v=hasard(partie.joueurs),n=partie.pot;partie.pot=0;boire(v,n,'fete');h.texte='Le destin a choisi : '+v.nom+' prend la cagnotte. '+v.nom+' '+suiteFete()}},
+  {rare:4,nom:'Le destin',ton:-1,aide:'un joueur au hasard boit toute la cagnotte',alcool:true,si:()=>partie.pot>0,fait:h=>{const n=partie.pot;partie.pot=0;h.texte='Le destin a choisi qui prend la cagnotte. '+dire(boire(hasard(presents()),n,'fete'))}},
   {rare:4,nom:'Pluie d\'or',ton:1,aide:'3 points pour tout le monde sauf un, au hasard',alcool:false,multi:true,fait:h=>{const v=hasard(partie.joueurs);partie.joueurs.forEach(j=>{if(j!==v)j.points+=3});h.texte='3 points pour tout le monde… sauf '+v.nom+'.'}}];
-const suiteFete = () => {const b=tour.bu.filter(x=>x.type==='fete').pop();return b.n?'boit '+gorgees(b.n)+(b.sobre?' sans alcool':'')+'.':b.note+'.'};
+const dire = b => b.joueur.nom+' '+(b.n?'boit '+gorgees(b.n)+(b.sobre?' sans alcool':'')+(b.poupee?' à la place de '+b.poupee:''):b.note||'a déjà assez bu ce tour-ci')+'.';
 const tirerHappening = () => {                              // la roue des happenings tourne toute seule, devant tout le monde
   if(!partie.n||Math.random()>=partie.happenings) return;
   const t=tour, cases=auHasard(HAPPENINGS.filter(q=>q.nom!==partie.dernierHap),null), x=pese(cases,q=>q.poids);
   t.roueHap={cle:'h'+partie.n,cases,etat:'tourne',index:cases.indexOf(x)};
   setTimeout(()=>{
     if(tour!==t||!visible('jeu')) return;
-    t.roueHap=null;partie.dernierHap=x.nom;t.hap={nom:x.nom,texte:'',choix:[],qui:null,fait:'',suite:null};x.fait(t.hap);
+    t.roueHap=null;partie.dernierHap=x.nom;t.hap={nom:x.nom,texte:'',choix:[],qui:null,fait:'',suite:null,t:montre()};x.fait(t.hap);
+    if(compter('theme')&&!horsSujet(t.joueur).includes(t.theme)){couper();t.avance=tirer(t.joueur);cacher('Thème : '+(t.avance?UN_THEME[t.avance.theme]:'')+'\nPrêt ?');preparerAvance(t,0)}
     appliquerEffets();annoncer(t.item||t.avance);dessinerScores();dessinerFete();
   },DUREE_ROUE+900);
 };
 const vueRoueHap = () => {const q=tour.roueHap;return q&&phase()==='pret'?{cle:q.cle,cases:q.cases.map(x=>[x.nom,x.ton,x.poids,x.rare]),etat:q.etat,index:q.index,texte:'',titre:'La roue des happenings'}:null};
-const choisirHap = i => {const q=tour.hap,g=partie.joueurs[i];if(!q||!q.choix.includes(g)||q.fait)return;q.suite(g);q.choix=[];dessinerScores();dessinerFete()};
+const choisirHap = i => {const q=tour.hap,c=q&&q.choix[i];if(!c||q.fait)return;q.suite(c);q.choix=[];appliquerEffets();dessinerScores();dessinerFete()};
+const hapAttend = () => !!tour.hap&&tour.hap.choix.length>0&&montre()-tour.hap.t<60000;   // l'extrait attend la réponse, une minute au plus
+/* Règle interdite : n'importe qui peut dénoncer celui qui craque */
+let dernierCraque=-1e9;
+const craquer = i => {
+  const v=partie.joueurs[i];if(!partie.regle||!v||montre()-dernierCraque<3000) return;
+  dernierCraque=montre();
+  if(partie.alcool) flash(v.nom+' a craqué ! '+dire(verser(v,1,'fete')));else{v.points=Math.max(0,v.points-1);flash(v.nom+' a craqué et perd 1 point !');dessinerScores()}
+  dessinerFete();
+};
+/* Tableau des scores : classement en direct. l : [{nom,points,gorgees,parti,actif}] ou null */
+const montrerTableau = (zone,l) => siChange(zone,l,()=>{
+  zone.hidden=!l;if(!l) return;
+  const t=document.createElement('table'), alcool=l.some(j=>j.gorgees!==undefined), tete=t.createTHead().insertRow();
+  ['','Joueur','Points',...(alcool?['Gorgées']:[])].forEach(x=>tete.append(texteDe('th',x)));
+  const corps=t.createTBody();zone.style.setProperty('--nb',Math.max(4,l.length));
+  [...l].sort((a,b)=>b.points-a.points).forEach(j=>{
+    const r=corps.insertRow();r.className=[j.actif?'actif':'',j.parti?'parti':''].join(' ').trim();
+    [l.filter(x=>x.points>j.points).length+1,j.nom+(j.parti?' (parti)':''),j.points,...(alcool?[j.gorgees]:[])].forEach(x=>{r.insertCell().textContent=x});
+  });
+  remplir(zone,t);
+});
+const scoresDe = () => partie.joueurs.map(j=>({nom:j.nom,points:j.points,gorgees:partie.alcool?j.gorgees:undefined,parti:!!j.parti,actif:j===tour.joueur}));
+let ouvert='';                                              // panneau ouvert par la personne : tableau, cartes, accuser ou menu
+/* Une seule chose à la fois par-dessus la page. l : panneaux possibles, du plus urgent au moins urgent ; f : texte du bouton pour fermer, vide si on ne peut pas encore */
+const gererCouche = (zone,fermer,l,redessiner) => {
+  const q=l.find(x=>x&&(zone._vus||{})[x.id]!==x.cle);
+  if(zone.hidden!==!q) zone.hidden=!q;
+  for(const e of zone.children){const m=!!q&&(e.id===q.id||(e===fermer&&!!q.f));if(e.classList.contains('montre')!==m)e.classList.toggle('montre',m)}
+  if(!q||!q.f) return;
+  if(fermer.textContent!==q.f) fermer.textContent=q.f;
+  fermer.onclick=()=>{if(q.libre)ouvert='';else zone._vus={...zone._vus,[q.id]:q.cle};redessiner()};
+};
+const PANNEAUX = {tableau:['tableau','tTableau'],cartes:['mainCartes','tMain'],accuser:['accuser','tAccuser'],menu:['menu','tMenu']};
+const panneau = tel => ouvert?{id:PANNEAUX[ouvert][tel],libre:true,cle:'ouvert',f:'Fermer'}:null;
+const plein = oui => {const c=document.documentElement.classList;if(c.contains('plein')!==oui)c.toggle('plein',oui)};
+/* Tout doit tenir sans défiler : l'image se réduit juste ce qu'il faut, et reprend sa taille au tour suivant */
+let cleAjuste='';
+const ajuster = n => {
+  const s=$('salle'), z=s.parentNode.id==='gauche'?$('jeu'):$('tJeu');
+  if(!document.documentElement.classList.contains('plein')||!s.offsetWidth) return;
+  const cle=[n===undefined?cleAjuste.split('/')[0]:n,innerWidth,innerHeight].join('/');
+  if(cle!==cleAjuste){cleAjuste=cle;s.style.maxWidth=''}
+  for(let k=0;k<4;k++){const trop=z.scrollHeight-z.clientHeight;if(trop<2||s.offsetWidth<=170) return;s.style.maxWidth=Math.max(170,s.offsetWidth-Math.ceil((trop+1)*1.78))+'px'}
+};
+setInterval(()=>ajuster(),250);
+const montrerDon = (zone,titre,l,agir) => siChange(zone,[titre,l],()=>{   // choisir quelqu'un : à qui donner, ou qui a craqué
+  zone.hidden=!l;remplir(zone,...(l?[texteDe('h2',titre),...l.map(c=>bouton(c.nom,()=>agir(c.i)))]:[]));
+});
 
 /* ───────── Roue de la chance : on ne choisit rien, elle décide ─────────
    rare : 1 commune … 4 légendaire ; plus c'est rare, plus la part est fine et l'effet fort. ton : 1 bonne case, 0 neutre, -1 mauvaise. */
 const autres = () => {const l=presents().filter(j=>j!==tour.joueur);return l.length?l:partie.joueurs.filter(j=>j!==tour.joueur)};
 const suivantJ = () => partie.joueurs[(partie.joueurs.indexOf(tour.joueur)+1)%partie.joueurs.length];
 const J = () => tour.joueur;
-const paye = () => {if(!tour.du)return'';boire(J(),tour.du,'rate');return' Et '+J().nom+' boit quand même.'};
+const paye = () => tour.du?' Et '+dire(boire(J(),tour.du,'rate')):'';
 const ROUE_GAGNE = [
-  {rare:1,nom:'+1 point',ton:1,aide:'1 point de plus',fait:()=>{J().points++;return J().nom+' gagne 1 point de plus.'}},
-  {rare:1,nom:'Gage',ton:0,aide:'le gagnant a un gage',fait:()=>J().nom+', '+hasard(GAGES)+'.'},
-  {rare:1,nom:'Tu bois aussi',ton:-1,aide:'le gagnant boit 1 gorgée',alcool:true,fait:()=>{verser(J(),1,'fete');return'Gagné, mais '+J().nom+' '+suiteFete()}},
+  {rare:1,nom:'Coup bas',ton:1,aide:'un coup bas au hasard pour le joueur suivant',multi:true,fait:()=>'Coup bas ! '+malusAuHasard(suivantJ())+'.'},
+  {rare:1,nom:'Sabotage',ton:1,aide:'un coup bas au hasard pour un joueur au hasard',multi:true,fait:()=>'Sabotage ! '+malusAuHasard(hasard(autres()))+'.'},
+  {rare:1,nom:'Gage',ton:1,aide:'un gage pour un autre joueur',multi:true,fait:()=>hasard(autres()).nom+', '+hasard(GAGES)+'.'},
+  {rare:1,nom:'Tu bois aussi',ton:-1,aide:'le gagnant boit 1 gorgée',alcool:true,fait:()=>'Gagné, mais '+dire(verser(J(),1,'fete'))},
   {rare:1,nom:'Cagnotte +2',ton:1,aide:'2 gorgées de plus pour le prochain perdant',alcool:true,fait:()=>{partie.pot+=2;return'La cagnotte prend 2 gorgées de plus.'}},
-  {rare:1,nom:'Bonne étoile',ton:1,aide:'2 guess de plus au prochain tour',fait:()=>{J().effets.push('plus2');return J().nom+' aura 2 guess de plus à son prochain tour.'}},
-  {rare:2,nom:'Cagnotte vidée',ton:-1,aide:'plus rien à boire dans la cagnotte',alcool:true,si:()=>partie.pot>0,fait:()=>{partie.pot=0;return'La cagnotte est vidée, personne ne la boira.'}},
+  {rare:1,nom:'Tu offres 2',ton:1,aide:'donne 2 gorgées à un joueur',alcool:true,multi:true,fait:()=>{tour.don=2;return J().nom+' offre 2 gorgées à qui il veut.'}},
+  {rare:1,nom:'+1 point',ton:1,aide:'1 point de plus',alcool:false,fait:()=>{J().points++;return J().nom+' gagne 1 point de plus.'}},
+  {rare:1,nom:'Croche-patte',ton:1,aide:'un joueur au hasard perd 1 point',alcool:false,multi:true,fait:()=>{const v=hasard(autres());v.points=Math.max(0,v.points-1);return v.nom+' trébuche et perd 1 point.'}},
+  {rare:2,nom:'Bâillon',ton:1,aide:'le joueur suivant n\'aura qu\'un guess',multi:true,fait:()=>'Chut ! '+poserMalus(suivantJ(),'baillon')+'.'},
+  {rare:2,nom:'Copains de verre',ton:0,aide:'le gagnant et un joueur au hasard boivent 2 gorgées',alcool:true,multi:true,fait:()=>'Santé les copains. '+dire(verser(J(),2,'fete'))+' '+dire(verser(hasard(autres()),2,'fete'))},
+  {rare:2,nom:'Point annulé',ton:-1,aide:'le point gagné disparaît',alcool:false,fait:()=>{J().points=Math.max(0,J().points-tour.valeur);return'Trop facile : le point est annulé.'}},
+  {rare:3,nom:'Tu offres 4',ton:1,aide:'donne 4 gorgées à un joueur',alcool:true,multi:true,fait:()=>{tour.don=4;return J().nom+' offre 4 gorgées à qui il veut.'}},
+  {rare:3,nom:'Sabotage total',ton:1,aide:'un coup bas au hasard pour tous les autres',multi:true,fait:()=>'Tout le monde y passe ! '+autres().map(malusAuHasard).join(', ')+'.'},
   {rare:3,nom:'Immunité',ton:1,aide:'échappe à ses 3 prochaines gorgées',alcool:true,fait:()=>{J().immu+=3;return J().nom+' échappera à ses 3 prochaines gorgées.'}},
-  {rare:2,nom:'Coup bas',ton:1,aide:'le joueur suivant aura l\'image à l\'envers',multi:true,fait:()=>{suivantJ().effets.push('envers');return'Le prochain extrait de '+suivantJ().nom+' sera à l\'envers.'}},
-  {rare:2,nom:'Tu offres 2',ton:1,aide:'donne 2 gorgées à un joueur',alcool:true,multi:true,fait:()=>{tour.don=2;return J().nom+' offre 2 gorgées à qui il veut.'}},
-  {rare:2,nom:'Point annulé',ton:-1,aide:'le point gagné disparaît',fait:()=>{J().points=Math.max(0,J().points-tour.valeur);return'Trop facile : le point est annulé.'}},
-  {rare:3,nom:'+3 points',ton:1,aide:'3 points de plus',fait:()=>{J().points+=3;return J().nom+' gagne 3 points de plus !'}},
-  {rare:3,nom:'Échange',ton:0,aide:'échange son score avec un joueur au hasard',multi:true,fait:()=>{const v=hasard(autres());[J().points,v.points]=[v.points,J().points];return J().nom+' échange son score avec '+v.nom+'.'}},
+  {rare:3,nom:'+3 points',ton:1,aide:'3 points de plus',alcool:false,fait:()=>{J().points+=3;return J().nom+' gagne 3 points de plus !'}},
+  {rare:3,nom:'Échange',ton:0,aide:'échange son score avec un joueur au hasard',alcool:false,multi:true,fait:()=>{const v=hasard(autres());[J().points,v.points]=[v.points,J().points];return J().nom+' échange son score avec '+v.nom+'.'}},
   {rare:4,nom:'Tous sauf toi',ton:1,aide:'tout le monde boit 3 gorgées, sauf le gagnant',alcool:true,multi:true,fait:()=>{autres().forEach(j=>verser(j,3,'fete'));return'Tout le monde boit 3 gorgées, sauf '+J().nom+' !'}},
   {rare:4,nom:'Braquage',ton:1,aide:'vole 1 point à chaque joueur',alcool:false,multi:true,fait:()=>{let n=0;autres().forEach(j=>{if(j.points>0){j.points--;n++}});J().points+=n;return J().nom+' braque tout le monde : '+pluriel(n,'point')+' de plus !'}}];
 const ROUE_PERD = [
@@ -1388,23 +1551,23 @@ const ROUE_PERD = [
   {rare:2,nom:'Mauvais voisin',ton:1,aide:'un joueur au hasard boit à sa place',alcool:true,multi:true,fait:()=>{const v=hasard(autres());boire(v,tour.du,'offert',J());return'La roue désigne '+v.nom+', qui boit à sa place.'}},
   {rare:2,nom:'Verre d\'eau',ton:1,aide:'de l\'eau à la place des gorgées',alcool:true,fait:()=>'Un verre d\'eau à la place, et la cagnotte disparaît.'},
   {rare:3,nom:'Loterie',ton:0,aide:'un joueur au hasard prend tout, peut-être le perdant',alcool:true,multi:true,fait:()=>{const v=hasard(partie.joueurs);boire(v,tour.du,v===J()?'rate':'offert',J());return'La loterie désigne '+v.nom+', qui prend tout.'}},
-  {rare:1,nom:'Malédiction',ton:-1,aide:'le prochain extrait sera flou',fait:()=>{J().effets.push('flou');return'Le prochain extrait de '+J().nom+' sera flou.'+paye()}},
-  {rare:1,nom:'2e chance',ton:1,aide:'2 guess de plus au prochain tour',alcool:false,fait:()=>{J().effets.push('plus2');return J().nom+' aura 2 guess de plus à son prochain tour.'}},
+  {rare:1,nom:'Malédiction',ton:-1,aide:'un coup bas au hasard sur son prochain extrait',fait:()=>'Maudit ! '+malusAuHasard(J())+'.'+paye()},
+  {rare:1,nom:'Entraîné',ton:1,aide:'un joueur au hasard prend un coup bas',multi:true,fait:()=>J().nom+' entraîne quelqu\'un dans sa chute. '+malusAuHasard(hasard(autres()))+'.'+paye()},
+  {rare:2,nom:'Vengeance',ton:1,aide:'boit, puis donne 2 gorgées à qui il veut',alcool:true,multi:true,fait:()=>{const t=paye();tour.don=2;return'Vengeance !'+t+' Mais il donne 2 gorgées à qui il veut.'}},
   {rare:2,nom:'Sauvé !',ton:1,aide:'ne boit pas, tout passe au joueur suivant',alcool:true,fait:()=>{partie.pot+=tour.du;return J().nom+' ne boit rien : tout reste dans la cagnotte.'}},
   {rare:2,nom:'Refile tout',ton:1,aide:'choisit qui boit à sa place',alcool:true,multi:true,fait:()=>{tour.don=tour.du;tour.refile=true;return J().nom+' choisit qui boit à sa place.'}},
-  {rare:2,nom:'-1 point',ton:-1,aide:'perd 1 point',si:()=>J().points>0,fait:()=>{J().points--;return J().nom+' perd 1 point.'+paye()}},
-  {rare:2,nom:'Cligne pas',ton:-1,aide:'le prochain extrait dure 2 fois moins',fait:()=>{J().effets.push('court');return'Le prochain extrait de '+J().nom+' durera 2 fois moins.'+paye()}},
+  {rare:2,nom:'-1 point',ton:-1,aide:'perd 1 point',alcool:false,si:()=>J().points>0,fait:()=>{J().points--;return J().nom+' perd 1 point.'}},
   {rare:3,nom:'Double peine',ton:-1,aide:'boit deux fois plus',alcool:true,fait:()=>{boire(J(),tour.du*2,'rate');return'Tout est doublé !'}},
-  {rare:3,nom:'Voleur',ton:1,aide:'vole 1 point à un joueur au hasard',multi:true,si:()=>autres().some(j=>j.points>0),fait:()=>{const a=hasard(autres().filter(j=>j.points>0));a.points--;J().points++;return J().nom+' vole 1 point à '+a.nom+'.'+paye()}},
+  {rare:3,nom:'Voleur',ton:1,aide:'vole 1 point à un joueur au hasard',alcool:false,multi:true,si:()=>autres().some(j=>j.points>0),fait:()=>{const a=hasard(autres().filter(j=>j.points>0));a.points--;J().points++;return J().nom+' vole 1 point à '+a.nom+'.'+paye()}},
   {rare:4,nom:'Tous sauf toi',ton:1,aide:'tout le monde boit 2 gorgées, sauf le perdant',alcool:true,multi:true,fait:()=>{autres().forEach(j=>verser(j,2,'fete'));return'Retournement : tout le monde boit 2 gorgées, sauf '+J().nom+' !'}},
-  {rare:4,nom:'Miracle',ton:1,aide:'le point est donné quand même',fait:()=>{J().points+=tour.valeur;if(partie.alcool)partie.pot+=tour.du;return'Miracle : '+J().nom+' prend le point quand même'+(tour.du?', et ne boit rien !':' !')}}];
+  {rare:4,nom:'Miracle',ton:1,aide:'le point est donné quand même',alcool:false,fait:()=>{J().points+=tour.valeur;return'Miracle : '+J().nom+' prend le point quand même !'}}];
 const casePossible = x => permise(x)&&(!x.multi||partie.joueurs.length>1)&&(!x.si||x.si());
 /* Plus on a bu, plus les bonnes choses rares ont de chances de sortir. Le score, lui, ne compte jamais. */
 const poidsPour = (j,x) => POIDS[x.rare]*(partie.alcool&&j&&x.rare>1&&(x.ton===undefined||x.ton>=0)?1+Math.min(j.gorgees,24)/12*(x.rare-1)*.7:1);
 const auHasard = (liste,j) => melange(liste.filter(casePossible)).slice(0,5+Math.floor(Math.random()*3)).map(x=>({...x,poids:poidsPour(j,x)}));
 const composerRoue = gagne => {                             // 5 à 7 cases tirées au hasard, jamais la même roue
   const cases=auHasard(gagne?ROUE_GAGNE:ROUE_PERD,J());
-  if(partie.cartes>0&&Math.random()<.8){const s=cases.reduce((a,x)=>a+x.poids,0),p=Math.min(.9,partie.cartes/80);cases.push({rare:0,nom:'Carte bonus',ton:1,poids:s*p/(1-p),fait:()=>donnerCarte(J())+(gagne?'':paye())})}
+  if(partie.cartes>0&&partie.joueurs.length>1&&Math.random()<.8){const s=cases.reduce((a,x)=>a+x.poids,0),p=Math.min(.9,partie.cartes/80);cases.push({rare:0,nom:'Carte bonus',ton:1,poids:s*p/(1-p),fait:()=>donnerCarte(J())+(gagne?'':paye())})}
   return melange(cases);
 };
 const DUREE_ROUE = 4600;
@@ -1426,7 +1589,7 @@ const montrerHappening = (zone,q,choisir) => siChange(zone,q,()=>{   // q : {nom
   if(q.choix.length){const d=texteDe('div','','actions');d.append(...q.choix.map(c=>bouton(c.nom,()=>choisir(c.i))));zone.append(d)}
 });
 const amener = el => {                                      // fait défiler jusqu'à ce qu'il faut regarder, seulement si c'est hors de l'écran
-  const z=el.getBoundingClientRect();if(document.body.className==='tele'||!z.height||(z.top>=0&&z.bottom<=innerHeight)) return;
+  const z=el.getBoundingClientRect();if(document.body.className==='tele'||document.documentElement.className.includes('plein')||!z.height||(z.top>=0&&z.bottom<=innerHeight)) return;
   el.scrollIntoView({block:z.height>innerHeight?'start':'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 };
 /* Tournée image par image : certaines télés coupent les animations CSS, la roue restait alors figée */
@@ -1462,10 +1625,13 @@ const montrerRoue = (zone,q,tourner,attente) => {           // tourner : null si
     amener(zone);
   });
 };
-const montrerMain = (zone,cartes,cibles,jouer,qui) => {         // cartes : [{c,ok}]
+const montrerMain = (zone,cartes,cibles,jouer0,qui) => {         // cartes : [{c,ok}]
+  const jouer=(c,k)=>{ouvert='';jouer0(c,k)};
   const dessin=()=>{
     zone.hidden=!cartes.length;if(!cartes.length) return remplir(zone);
-    remplir(zone,texteDe('h3',qui||'Tes cartes secrètes'),...cartes.map(({c,ok},n)=>{
+    remplir(zone,texteDe('h3',qui||'Tes cartes secrètes'),...cartes.filter((x,n)=>zone._choix===null||zone._choix===undefined||zone._choix===n).map(({c,ok})=>{
+      const n=cartes.findIndex(x=>x.c===c);
+     
       const x=CARTES[c],d=texteDe('div','','carte');d.classList.add('r'+x.rare);d.append(texteDe('small',RARETES[x.rare]),texteDe('b',x.nom),texteDe('p',x.texte));
       if(!ok) d.append(texteDe('small',x.cible&&!x.quand?'À jouer après l\'extrait en cours':MOMENT[x.quand]));
       else if(zone._choix===n&&x.cible){const a=texteDe('div','','actions');a.append(...cibles.filter(q=>x.cible==='tous'||!q.moi).map(q=>bouton(q.moi?'Moi':q.nom,()=>{zone._choix=null;jouer(c,q.i)})),bouton('Annuler',()=>{zone._choix=null;dessin()},'lien'));d.append(texteDe('small','Sur qui ?'),a)}
@@ -1481,36 +1647,60 @@ const confirmer = (b,faire) => {                           // deux appuis, pour 
 };
 const montrerBilan = (zone,l) => siChange(zone,l,()=>{      // mode Alcool : qui a bu combien
   zone.hidden=!l||l[0].gorgees===undefined;if(zone.hidden) return;
-  const t=document.createElement('table');[...l].sort((a,b)=>b.gorgees-a.gorgees).forEach(j=>{const r=t.insertRow();r.insertCell().textContent=j.nom+(j.sobre?' (sans alcool à la fin)':'');r.insertCell().textContent=gorgees(j.gorgees)});
+  const t=document.createElement('table'), tete=t.createTHead().insertRow(), corps=t.createTBody();
+  ['Joueur','Points','Gorgées'].forEach(x=>tete.append(texteDe('th',x)));zone.style.setProperty('--nb',Math.max(4,l.length));
+  [...l].sort((a,b)=>b.gorgees-a.gorgees).forEach(j=>{const r=corps.insertRow();[j.nom+(j.sobre?' (sans alcool à la fin)':''),j.points,j.gorgees].forEach(x=>{r.insertCell().textContent=x})});
   remplir(zone,texteDe('h2','Qui a bu combien'),t,texteDe('p','Un grand verre d\'eau pour tout le monde, et personne ne conduit.'));
 });
+const de = n => /^[aeiouyàâéèêëîïôûœ]/i.test(n)?'d\''+n:'de '+n;
 const montrerFlash = l => siChange($('flash'),l,()=>{$('flash').hidden=!l.length;remplir($('flash'),...l.map(f=>texteDe('span',f.x)))});
 const ciblesDe = j => partie.joueurs.map((q,i)=>({i,nom:q.nom,moi:q===j}));
 const mainDe = j => j.main.map(c=>({c,ok:peutJouer(j,c)}));
-const vueHap = () => {const q=tour.hap;return q&&phase()==='pret'?{nom:q.nom,texte:q.texte,fait:q.fait,choix:q.choix.map(j=>({i:partie.joueurs.indexOf(j),nom:j.nom}))}:null};
+const vueHap = () => {const q=tour.hap;return q&&phase()==='pret'?{nom:q.nom,texte:q.texte,fait:q.fait,choix:q.choix.map((c,i)=>({i,nom:c.nom||c}))}:null};
 const joueurLocal = () => {const l=partie.joueurs.filter(j=>!j.tel);return l.length===1?l[0]:tour.joueur.tel?null:tour.joueur};
 const dessinerFete = () => {
   if(!partie||!tour||!visible('jeu')){montrerFlash([]);return}
   const q=vueHap();
   if(q&&tour.hap.qui&&tour.hap.qui.tel) q.choix=[];         // il choisit sur son téléphone
   montrerHappening($('happening'),q,choisirHap);
-  montrerRoue($('roueHap'),vueRoueHap(),null,'');if(visible('zonePret'))$('voir').disabled=!!tour.roueHap;
-  montrerRoue($('roueTele'),vueRoue(),tour.joueur.tel&&!tour.ici?null:tournerRoue,tour.joueur.nom+' tourne la roue sur son téléphone…');$('suivant').disabled=(!!tour.roue&&tour.roue.etat!=='fini')||!!tour.don;
+  const tele=document.body.className==='tele', vr=vueRoue();
+  montrerRoue($('roueHap'),vueRoueHap(),null,'');if(visible('zonePret'))$('voir').disabled=!!tour.roueHap||hapAttend();
+  const large=tele&&!vueRoueHap()&&!vr&&!q;                 // sur la télé, il s'affiche tout seul dès qu'il y a la place
+  montrerTableau($('tableau'),ouvert==='tableau'||large?scoresDe():null);if(tele&&$('scores').hidden!==large)$('scores').hidden=large;
+  montrerRoue($('roueTele'),!tele&&vr&&vr.etat==='attente'?null:vr,null,tour.joueur.nom+' tourne la roue sur son téléphone…');$('suivant').disabled=(!!tour.roue&&tour.roue.etat!=='fini')||!!tour.don;
   const ailleurs=!!tour.joueur.tel&&!tour.ici, nom=tour.joueur.nom, parti=absent(tour.joueur);
-  $('voir').hidden=$('suivant').hidden=ailleurs;            // c'est à lui d'appuyer, sur son téléphone
+  const aTourner=!!tour.roue&&tour.roue.etat==='attente';
+  $('voir').hidden=ailleurs;$('suivant').hidden=ailleurs||aTourner;$('tourner').hidden=ailleurs||!aTourner;   // c'est à lui d'appuyer, sur son téléphone
   $('accepter').style.display=salon&&!ailleurs&&partie.joueurs.length>1?'none':'';   // ce sont les autres qui accordent le point
   $('repondreIci').hidden=!parti;$('sauter').hidden=!ailleurs||!parti;texte('sauter','Passer le tour de '+nom);
   const attend=parti?nom+' ne répond plus : un autre joueur peut passer son tour.':'';
-  $('attentePret').hidden=!ailleurs||(!parti&&!!tour.roueHap);texte('attentePret',attend||nom+' lance l\'extrait sur son téléphone');
-  $('attenteSuite').hidden=!ailleurs;texte('attenteSuite',attend||(tour.roue&&tour.roue.etat!=='fini'?'':tour.don?'':nom+' passe au joueur suivant sur son téléphone'));
-  $('pot').hidden=!partie.alcool||!partie.pot;texte('pot','Cagnotte : '+gorgees(partie.pot)+' pour le prochain qui perd');
+  $('attentePret').hidden=!ailleurs||(!parti&&!!tour.roueHap);texte('attentePret',attend||(hapAttend()?(tour.hap.qui&&tour.hap.qui.tel?tour.hap.qui.nom+' répond':'On répond')+' sur son téléphone':nom+' lance l\'extrait sur son téléphone'));
+  $('attenteSuite').hidden=!ailleurs;texte('attenteSuite',attend||(aTourner?nom+' va tourner la roue…':tour.roue&&tour.roue.etat!=='fini'?'':tour.don?nom+' choisit qui va boire…':nom+' passe au joueur suivant sur son téléphone'));
+  $('pot').hidden=!partie.alcool||!partie.pot;texte('pot','Cagnotte : '+gorgees(partie.pot)+' pour le perdant');
   $('regle').hidden=!partie.regle;texte('regle',partie.regle?'Règle du moment : '+partie.regle.texte:'');
-  const j=joueurLocal();montrerMain($('mainCartes'),j?mainDe(j):[],j?ciblesDe(j):[],(c,k)=>jouerCarte(j,c,k),j&&!salon?'Les cartes de '+j.nom:'');
-  if(tour.indice&&visible('zoneReponse')&&!$('message').textContent) texte('message',tour.indice);
+  const j=joueurLocal();montrerMain($('mainCartes'),j?mainDe(j):[],j?ciblesDe(j):[],(c,k)=>jouerCarte(j,c,k),j&&!salon?'Les cartes '+de(j.nom):'');
+  if(!tele){
+    plein(true);
+    const main=j?j.main.length:0, regle=!!partie.regle&&!(salon&&!j), choix=ailleurs?[]:choixBoisson();
+    if((ouvert==='cartes'&&!main)||(ouvert==='accuser'&&!regle)) ouvert='';
+    $('voirCartes').hidden=!main;texte('voirCartes','Cartes ('+main+')');$('voirAccuser').hidden=!regle;
+    montrerDon($('accuser'),'Qui a craqué ?',regle?partie.joueurs.map((x,i)=>({i,nom:x.nom})):null,i=>{ouvert='';craquer(i)});
+    montrerDon($('don'),tour.joueur.nom+' donne '+gorgees(tour.don)+' : à qui ?',choix.length?choix:null,donner);
+    gererCouche($('couche'),$('fermer'),[
+      vueRoueHap()&&{id:'roueHap',cle:tour.roueHap.cle,f:''},
+      vr&&vr.etat==='tourne'&&{id:'roueTele',cle:vr.cle,f:''},
+      panneau(0),
+      vr&&vr.etat==='fini'&&{id:'roueTele',cle:vr.cle,f:'Continuer'},
+      choix.length&&{id:'don',cle:'don'+partie.n,f:''},
+      q&&{id:'happening',cle:'h'+partie.n,f:q.choix.length?'':'Continuer'}],dessinerFete);
+    ajuster(partie.n);
+  }
   $('sobre').hidden=!partie.alcool||!j;if(j)texte('sobre',(salon?'Je':j.nom)+(j.sobre?' repren'+(salon?'ds':'d')+' l\'alcool':' passe au sans alcool'));
   $('sobre').onclick=()=>{j.sobre=!j.sobre;dessinerFete()};
   montrerFlash(partie.flashs.filter(f=>montre()-f.t<6000));
 };
+for(const [b,x] of [['voirTableau','tableau'],['voirCartes','cartes'],['voirAccuser','accuser'],['voirMenu','menu']]) $(b).onclick=()=>{ouvert=x;dessinerFete()};
+$('tourner').onclick=()=>tournerRoue();
 setInterval(dessinerFete,250);
 const montrerReprise = () => {const g=partieGardee();$('reprendre').hidden=!g||g.mode!==(salon?salon.partout?'partout':'tele':'seul')};
 const aideFete = () => {
@@ -1542,7 +1732,7 @@ const finir = () => {
   remplir($('podium'),...l.map(j=>{const li=document.createElement('li'),rang=l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1;
     li.innerHTML=`<b class="rang">${rang}</b><b class="n"></b><span>${partie.alcool?pluriel(j.points,'point'):j.points+' sur '+partie.manches}<br>${j.utilises} guess</span>`;li.querySelector('.n').textContent=j.nom;return li}));
   partie.classement=l.map(j=>({nom:j.nom,gorgees:partie.alcool?j.gorgees:undefined,sobre:j.sobre,points:j.points,utilises:j.utilises,rang:l.findIndex(x=>x.points===j.points&&x.utilises===j.utilises)+1}));
-  montrerBilan($('bilan'),partie.classement);$('fin').style.setProperty('--nb',Math.max(4,l.length));
+  montrerBilan($('bilan'),partie.classement);$('podium').classList.toggle('avecBilan',!!partie.alcool);$('fin').style.setProperty('--nb',Math.max(4,l.length));
   ecran('fin');$('rejouer').focus({preventScroll:true});
 };
 const accueil = () => {couper();tour=null;enseigne(nomJeu(),sousJeu());dessinerJoueurs();montrerReprise();ecran('accueil')};
@@ -1626,22 +1816,22 @@ const etatTele=()=>{
   e.alcool=$('alcool').value==='1';if(!salon.partout&&(p==='salon'||p==='fin')) e.reglages=lireReglages();
   if(p==='salon'||p==='charge') e.joueurs=joueurs.map(j=>({id:j.tel||'',nom:j.nom.trim()||'Joueur',guess:nbGuess(j)}));
   else{
-    e.joueurs=partie.joueurs.map(j=>({id:j.tel||'',nom:j.nom,points:j.points}));
+    e.joueurs=partie.joueurs.map(j=>({id:j.tel||'',nom:j.nom,points:j.points,gorgees:partie.alcool?j.gorgees:undefined,parti:j.parti||undefined}));
     if(p==='fin') e.classement=partie.classement;
-    else{e.n=partie.n;e.actif=partie.joueurs.indexOf(tour.joueur);e.sous=visible('zoneVerdict')?'':$('sous').textContent;if($('suggestions').value==='1'&&tour.theme){e.theme=tour.theme;e.perso=mes.filter(m=>m.theme===tour.theme).map(m=>m.titre).slice(0,60)}e.total=tour.total;e.reste=tour.reste;e.essais=tour.essais;e.message=$('message').textContent;
+    else{e.n=partie.n;e.actif=partie.joueurs.indexOf(tour.joueur);e.sous=visible('zoneVerdict')?'':$('sous').textContent;if($('suggestions').value==='1'&&tour.theme&&!compter('trou')){e.theme=tour.theme;e.perso=mes.filter(m=>m.theme===tour.theme).map(m=>m.titre).slice(0,60)}e.total=tour.total;e.reste=tour.reste;e.essais=tour.essais;e.message=$('message').textContent;
       e.revoir=+$('revoirs').value?tour.revoirs:-1;e.autre=!tour.essais.length;if(p==='pret')e.alerte=tour.panne||''}
     if(p!=='fin'){
       const it=tour.item||tour.avance;
       e.pot=partie.alcool?partie.pot:0;e.sobres=partie.joueurs.filter(j=>j.sobre).map(j=>j.tel);e.roue=vueRoue();e.roueHap=vueRoueHap();
       e.mains={};partie.joueurs.forEach(j=>{if(j.tel&&j.main.length)e.mains[j.tel]=mainDe(j)});
-      e.hap=vueHap();if(e.hap&&tour.hap.qui) e.hapQui=tour.hap.qui.tel||'-';
+      e.hap=vueHap();if(e.hap&&tour.hap.qui) e.hapQui=tour.hap.qui.tel||'-';e.hapAttend=p==='pret'&&hapAttend();
       e.regle=partie.regle?partie.regle.texte:'';e.flash=partie.flashs.filter(f=>montre()-f.t<6000);
       if(salon.partout){                                    // chacun lit l'extrait chez lui, au même passage
         e.fois=FOIS;e.fx=visuels();e.son=$('son').value;e.vue=partie.vue;e.annonce=$('compte').className==='mots'&&p==='pret'?$('compte').textContent:'';
         if(it&&it.pret) e.ext=it.video?{id:it.id,video:it.video,debut:it.debut}:{id:it.id,image:it.image,zone:it.zone};
       }
     }
-    if(p==='verdict') Object.assign(e,{etat:$('etat').textContent,ok:$('etat').classList.contains('ok'),solution:$('solution').textContent,detail:$('detail').textContent,boire:partie.alcool?lignesBoisson():[],choix:choixBoisson(),accepter:visible('accepter'),suivant:$('suivant').textContent});
+    if(p==='verdict') Object.assign(e,{etat:$('etat').textContent,ok:$('etat').classList.contains('ok'),solution:$('solution').textContent,detail:$('detail').textContent,boire:partie.alcool?lignesBoisson():[],don:tour.don,choix:choixBoisson(),accepter:visible('accepter'),suivant:$('suivant').textContent});
   }
   return e;
 };
@@ -1684,9 +1874,10 @@ const recevoirTele=m=>{
   if(m.a==='regles'){if(id===meneur()&&!visible('jeu'))recevoirRegles(m.v);return}
   if(m.a==='reprendre'){if(id===meneur()&&visible('accueil'))relancerPartie();return}
   if(m.a==='lancer'){if(id!==meneur())return;if(visible('accueil'))$('lancer').click();else if(visible('fin'))$('rejouer').click();return}
-  if(!partie||!tour||!visible('jeu')||(m.n!==partie.n&&!['stop','sobre','carte'].includes(m.a))) return;   // ces trois-là restent valables si le tour vient de changer
+  if(!partie||!tour||!visible('jeu')||(m.n!==partie.n&&!['stop','sobre','carte','craque'].includes(m.a))) return;   // ceux-là restent valables si le tour vient de changer
   const p=phase(), auteur=partie.joueurs.find(j=>j.tel===id);
   if(m.a==='carte'){if(auteur&&m.v)jouerCarte(auteur,String(m.v.c),m.v.k);return}
+  if(m.a==='craque'){if(auteur)craquer(m.v);return}
   if(m.a==='hap'){if(auteur&&p==='pret'&&tour.hap&&(!tour.hap.qui||tour.hap.qui===auteur))choisirHap(m.v);return}
   if(m.a==='sobre'){if(auteur){auteur.sobre=!auteur.sobre;if(auteur.sobre)flash(auteur.nom+' passe au sans alcool et continue de jouer.')}return}
   if(m.a==='stop'){if(auteur&&(partie.alcool||id===meneur()))finir();return}
@@ -1694,7 +1885,7 @@ const recevoirTele=m=>{
   if(m.a==='sauter'){if(auteur&&auteur!==tour.joueur)sauter();return}
   if(p==='verdict'){if(m.a==='suivant'&&auteur===tour.joueur)$('suivant').click();if(m.a==='accepter'&&visible('accepter')&&auteur&&(auteur!==tour.joueur||partie.joueurs.length===1))$('accepter').click();if(m.a==='donner'&&tour.joueur.tel===id)donner(m.v);return}
   if(tour.joueur.tel!==id) return;                          // pour le reste, c'est à lui de jouer
-  if(m.a==='voir'&&p==='pret'&&!tour.roueHap) $('voir').click();
+  if(m.a==='voir'&&p==='pret'&&!tour.roueHap&&!hapAttend()) $('voir').click();
   else if(p==='reponse'){
     if(m.a==='guess') proposer(String(m.v||'').slice(0,120));
     else if(m.a==='revoir'&&tour.revoirs>0) $('revoir').click();
@@ -1706,7 +1897,7 @@ const recevoirTele=m=>{
 const installerTele=()=>{
   document.body.className='tele';
   const d=document.createElement('div');d.id='droite';
-  d.append(...['scores','pot','regle','happening','roueHap','zoneReponse','roueTele'].map($));$('jeu').append(d);
+  d.append(...['scores','pot','regle','happening','roueHap','zoneReponse','tableau','roueTele'].map($));$('jeu').append(d);
   $('resume').hidden=false;
 };
 const ouvrir = async partout => {
@@ -1749,7 +1940,7 @@ $('formCode').onsubmit=e=>{e.preventDefault();const c=$('champCode').value.trim(
 /* Côté téléphone */
 const demarrerTel=async code=>{
   for(const s of ['accueil','jeu','fin'])$(s).hidden=true;$('tel').hidden=false;
-  $('tJeu').insertBefore($('salle'),$('tAction'));          // sans télé, l'extrait passe ici : à déplacer avant de créer le lecteur
+  $('tJeu').insertBefore($('salle'),$('tVerdict'));          // sans télé, l'extrait passe ici : à déplacer avant de créer le lecteur
   const moi=lire('tel',null)||{id:[...alea(9)].map(x=>x.toString(36)).join(''),nom:'',themes:['film','serie']};
   let ensuite='',modifie=false,regle=false,dernierVerre='',inscrit=false,retour=false,etat=null,recu=0,attente=null,debut=Date.now(),monTour=null,lien=null;
   moi.themes=moi.themes.filter(t=>THEMES[t]);
@@ -1793,7 +1984,7 @@ const demarrerTel=async code=>{
     if(!inscrit||!etat) return;
     const e=etat,p=e.partout&&e.p==='reponse'&&vueFinie<e.vue?'extrait':e.p,enJeu=e.n!==undefined,actif=enJeu?e.joueurs[e.actif]:null,cestMoi=!!actif&&actif.id===moi.id,dedans=e.joueurs.some(j=>j.id===moi.id),exclu=e.exclus.includes(moi.id),oqp=!!attente;
     siChange($('tScores'),[e.joueurs,e.actif,enJeu],()=>remplir($('tScores'),...e.joueurs.map((j,i)=>{const li=document.createElement('li');li.textContent=j.points===undefined?`${j.nom} · ${j.guess} guess`:`${j.nom} : ${j.points}`;li.className=enJeu&&i===e.actif?'actif':'';return li})));
-    montrerSi('tScores',p!=='fin');
+    montrerSi('tScores',p!=='fin');plein(enJeu||p==='fin');
     const chef=!!e.meneur&&e.meneur===moi.id, lui=e.joueurs.find(j=>j.id&&j.id===e.meneur), nomChef=lui?lui.nom:'', seul=e.joueurs.length===1;
     if(exclu) enseigne('Tu as été retiré','Reviens quand tu veux.');
     else if(p==='salon'||p==='charge') enseigne(dedans?'Tu es dans la partie !':'Connexion…',p==='charge'?'Les titres se chargent…':(chef?'Lance la partie quand tout le monde est là.':(nomChef||'Celui qui a créé la partie')+' lance la partie quand tout le monde est là.')+(e.alcool?' Mode Alcool activé.':''));
@@ -1801,10 +1992,10 @@ const demarrerTel=async code=>{
     else if(p==='verdict') enseigne('C\'était…','');
     else if(cestMoi) enseigne('À toi de jouer !',p==='extrait'?(e.partout?'Regarde bien !':'Regarde la télé !'):e.sous);
     else enseigne('Au tour de '+actif.nom,dedans?(e.partout?e.sous:'Regarde la télé.'):e.alcool?'Tu entres dans la partie, encore un instant…':'La partie a déjà commencé : tu joueras à la prochaine.');
-    const action=exclu?['Revenir dans la partie','revenir']:e.absent&&dedans&&!cestMoi?['Passer le tour de '+actif.nom,'sauter']:p==='salon'&&dedans&&chef?['Lancer la partie','lancer']:p==='fin'&&chef?['Rejouer','lancer']:p==='verdict'&&cestMoi?((e.roue&&e.roue.etat!=='fini')||e.choix.length?null:[e.suivant,'suivant']):p==='pret'&&cestMoi&&!e.roueHap?['Voir l\'extrait','voir']:null;
+    const action=exclu?['Revenir dans la partie','revenir']:e.absent&&dedans&&!cestMoi?['Passer le tour de '+actif.nom,'sauter']:p==='salon'&&dedans&&chef?['Lancer la partie','lancer']:p==='fin'&&chef?['Rejouer','lancer']:p==='verdict'&&cestMoi?(e.roue&&e.roue.etat==='attente'?['Tourner la roue','roue']:(e.roue&&e.roue.etat!=='fini')||e.choix.length?null:[e.suivant,'suivant']):p==='pret'&&cestMoi&&!e.roueHap&&!e.hapAttend?['Voir l\'extrait','voir']:null;
     montrerSi('salle',!!e.partout&&enJeu);
     montrerSi('tReprendre',p==='salon'&&chef&&e.reprise);texte('tReprendre','Reprendre la partie en cours ('+e.reprise+')');$('tReprendre').disabled=oqp;
-    const attend=exclu||!dedans?'':e.absent&&!cestMoi?actif.nom+' ne répond plus.':p==='verdict'&&!cestMoi&&!(e.roue&&e.roue.etat!=='fini')&&!e.choix.length?actif.nom+' passe au joueur suivant.':p==='fin'&&!chef?(nomChef||'Celui qui a créé la partie')+' peut relancer une partie.':'';
+    const attend=exclu||!dedans?'':e.absent&&!cestMoi?actif.nom+' ne répond plus.':p==='verdict'&&!cestMoi?(e.roue&&e.roue.etat==='attente'?actif.nom+' va tourner la roue…':e.don?actif.nom+' choisit qui va boire…':e.roue&&e.roue.etat!=='fini'?'':actif.nom+' passe au joueur suivant.'):p==='fin'&&!chef?(nomChef||'Celui qui a créé la partie')+' peut relancer une partie.':'';
     montrerSi('tAttend',attend);texte('tAttend',attend);
     montrerSi('tRegles',chef&&!!e.reglages);
     if(chef&&e.reglages){                                   // le meneur règle la partie : ses changements partent vers la télé, sinon on affiche ceux de la télé
@@ -1813,13 +2004,28 @@ const demarrerTel=async code=>{
     }
     const hap=e.hap?{...e.hap,choix:!oqp&&dedans&&(!e.hapQui||e.hapQui===moi.id)?e.hap.choix:[]}:null;
     montrerHappening($('tHappening'),hap,i=>agir('hap',i));
-    montrerSi('tPot',e.pot);texte('tPot','Cagnotte : '+gorgees(e.pot||0)+' pour le prochain qui perd');
+    montrerTableau($('tTableau'),enJeu&&ouvert==='tableau'?e.joueurs.map((j,i)=>({nom:j.nom,points:j.points,gorgees:j.gorgees,parti:!!j.parti,actif:i===e.actif})):null);
+    montrerSi('tPot',e.pot);texte('tPot','Cagnotte : '+gorgees(e.pot||0)+' pour le perdant');
     montrerRoue($('tRoueHap'),e.roueHap||null,null,'');
-    montrerRoue($('tRoue'),e.roue||null,cestMoi&&!oqp?()=>agir('roue'):null,actif?actif.nom+' va tourner la roue…':'');
+    montrerRoue($('tRoue'),e.roue&&e.roue.etat!=='attente'?e.roue:null,null,'');
     montrerSi('tRegle',e.regle);texte('tRegle','Règle du moment : '+e.regle);
     const main=(e.mains&&e.mains[moi.id])||[];
     montrerMain($('tMain'),main.map(x=>({c:x.c,ok:x.ok&&!oqp&&p!=='extrait'})),enJeu?e.joueurs.map((j,i)=>({i,nom:j.nom,moi:j.id===moi.id})):[],(c,k)=>agir('carte',{c,k}));
     montrerFlash(e.flash||[]);
+    const accuse=!!e.regle&&enJeu&&dedans, choix=cestMoi&&!oqp&&e.choix?e.choix:[];
+    if(!enJeu||(ouvert==='cartes'&&!main.length)||(ouvert==='accuser'&&!accuse)) ouvert='';
+    montrerSi('tBarre',enJeu);montrerSi('tVoirCartes',main.length);texte('tVoirCartes','Cartes ('+main.length+')');montrerSi('tVoirAccuser',accuse);
+    montrerDon($('tAccuser'),'Qui a craqué ?',accuse?e.joueurs.map((j,i)=>({i,nom:j.nom})):null,i=>{ouvert='';agir('craque',i)});
+    montrerDon($('tDon'),'Tu donnes '+gorgees(e.don||0)+' : à qui ?',choix.length?choix:null,i=>agir('donner',i));
+    gererCouche($('tCouche'),$('tFermer'),enJeu?[
+      e.roueHap&&{id:'tRoueHap',cle:e.roueHap.cle,f:''},
+      e.roue&&e.roue.etat==='tourne'&&{id:'tRoue',cle:e.roue.cle,f:''},
+      hap&&hap.choix.length&&{id:'tHappening',cle:'choix',f:''},
+      panneau(1),
+      e.roue&&e.roue.etat==='fini'&&{id:'tRoue',cle:e.roue.cle,f:'Continuer'},
+      choix.length&&{id:'tDon',cle:'don'+e.n,f:''},
+      hap&&{id:'tHappening',cle:'h'+e.n,f:'Continuer'}]:[],dessiner);
+    setTimeout(()=>ajuster(e.n),0);
     montrerSi('tAction',action);if(action){texte('tAction',action[0]);$('tAction').dataset.a=action[1];$('tAction').disabled=oqp}
     const joue=cestMoi&&(p==='reponse'||p==='extrait');
     if(cestMoi&&e.theme&&DEMANDES[e.theme]) chargerAnilist(e.theme).catch(()=>{});   // titres à proposer, gardés 7 jours
@@ -1834,11 +2040,11 @@ const demarrerTel=async code=>{
     montrerSi('tVerdict',p==='verdict');
     if(p==='verdict'){texte('tEtat',e.etat);$('tEtat').className='etat'+(e.ok?' ok':'');texte('tSolution',e.solution);texte('tDetail',e.detail)}
     const verre=p==='verdict'?JSON.stringify([e.boire,cestMoi&&e.choix,oqp]):'';
-    if(verre!==dernierVerre){dernierVerre=verre;if(verre)remplirBoisson($('tBoisson'),e.boire,cestMoi&&!oqp?e.choix:[],i=>agir('donner',i));else $('tBoisson').hidden=true}
-    montrerSi('tPodium',p==='fin');montrerBilan($('tBilan'),p==='fin'?e.classement:null);
+    if(verre!==dernierVerre){dernierVerre=verre;if(verre)remplirBoisson($('tBoisson'),e.boire,[],null);else $('tBoisson').hidden=true}
+    montrerSi('tPodium',p==='fin'&&!(e.classement&&e.classement[0].gorgees!==undefined));$('tPodium').style.setProperty('--nb',Math.max(4,e.classement?e.classement.length:4));montrerBilan($('tBilan'),p==='fin'?e.classement:null);
     if(p==='fin') siChange($('tPodium'),e.classement,()=>remplir($('tPodium'),...e.classement.map(j=>{const li=document.createElement('li');li.innerHTML='<b class="rang"></b><b></b><span></span>';li.children[0].textContent=j.rang;li.children[1].textContent=j.nom;li.children[2].textContent=j.points+(j.points>1?' points':' point');return li})));
     montrerSi('tAccepter',p==='verdict'&&e.accepter&&dedans&&(!cestMoi||seul));$('tAccepter').disabled=oqp;
-    const bar=e.alcool&&enJeu&&dedans;montrerSi('tSobre',bar);montrerSi('tStop',bar||(enJeu&&chef));
+    const bar=e.alcool&&enJeu&&dedans;montrerSi('tSobre',bar);montrerSi('tStop',bar||(enJeu&&chef));montrerSi('tVoirMenu',bar||(enJeu&&chef));
     if(bar) texte('tSobre',(e.sobres||[]).includes(moi.id)?'Je reprends l\'alcool':'Je passe au sans alcool');
     montrerSi('tModifier',p==='salon'||p==='fin');
     const cle2=cestMoi&&p==='pret'?e.n:null;                // une petite vibration quand c'est son tour
@@ -1858,7 +2064,8 @@ const demarrerTel=async code=>{
     return{items:stock[etat.theme].concat(perso),essais:etat.essais};
   });
   $('tReprendre').onclick=()=>agir('reprendre');
-  $('tSobre').onclick=()=>agir('sobre');
+  for(const [b,x] of [['tVoirTableau','tableau'],['tVoirCartes','cartes'],['tVoirAccuser','accuser'],['tVoirMenu','menu']]) $(b).onclick=()=>{ouvert=x;dessiner()};
+  $('tSobre').onclick=()=>{ouvert='';agir('sobre')};
   $('tStop').onclick=()=>confirmer($('tStop'),()=>agir('stop'));
   $('tRevoir').onclick=()=>agir('revoir');$('tPasser').onclick=()=>agir('passer');$('tAutre').onclick=()=>agir('autre');$('tAccepter').onclick=()=>agir('accepter');
   const veiller=async()=>{try{await navigator.wakeLock.request('screen')}catch{}}; // garde l'écran allumé si possible
