@@ -208,6 +208,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .tele #jeu>#droite{display:flex;flex-direction:column;min-height:0;height:100%}
 .tele #droite>*{flex:none;margin-bottom:1.4vh}
 .tele .ecran{width:min(97vh,57vw);max-width:none;min-width:0;border-width:.7vh}
+.scores li.parti{opacity:.55}
 .tele .scores{gap:.8vh .8vw;justify-content:flex-start}.tele .scores li{font-size:2.6vh;padding:.6vh 1.1vw}
 .tele .scores.foule li{font-size:2vh;padding:.3vh .7vw;display:flex;white-space:pre}.tele .scores.foule span{max-width:8vw;overflow:hidden;text-overflow:ellipsis}.tele .scores.foule{gap:.6vh .5vw}.tele .scores.tres li{font-size:1.75vh}.tele .scores.tres span{max-width:6.5vw}
 .tele .regle{font-size:2.4vh;padding:.9vh 1vw}
@@ -294,7 +295,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
     </div>
     <div class="actions"><p id="phraseGuess"></p><button class="lien" id="regleOrigine" type="button">Remettre les règles d'origine</button></div>
     <p id="erreurAccueil" class="alerte" role="alert" hidden></p>
-    <div class="actions"><button class="gros" id="lancer" type="button">Lancer la partie</button></div>
+    <div class="actions"><button class="gros" id="lancer" type="button">Lancer la partie</button><button class="moyen" id="reprendre" type="button" hidden>Reprendre la partie en cours</button></div>
     <details><summary>Voir la roue, les cartes et les happenings</summary><div id="aideFete"></div></details>
     <details id="mesExtraits">
       <summary>Ajouter mes propres extraits (<span id="nbMes">0</span>)</summary>
@@ -384,6 +385,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <div class="boisson" id="tBoisson" role="status" hidden></div>
       <p class="centre" id="tAttend" role="status" hidden></p>
       <button class="gros" id="tAction" type="button"></button>
+      <button class="moyen" id="tReprendre" type="button" hidden></button>
       <div id="tReponse" class="billets">
         <ul class="poincons" id="tPoincons"></ul>
         <form id="tForm" class="repondre"><input id="tChamp" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><ul class="idees" id="tIdees" role="listbox" aria-label="Titres proches" hidden></ul><button class="gros" id="tProposer">Proposer</button></form>
@@ -631,6 +633,12 @@ const hasard = a => a[Math.floor(Math.random()*a.length)];
 const melange = l => {const t=[...l];for(let i=t.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[t[i],t[j]]=[t[j],t[i]]}return t};   // vrai mélange, chaque ordre a la même chance
 const lire = (k,d) => {try{const v=JSON.parse(localStorage.getItem('bt2s.'+k));return v===null?d:v}catch{return d}};
 const ecrire = (k,v) => {try{localStorage.setItem('bt2s.'+k,JSON.stringify(v))}catch{}};
+const texte = (id,t) => {const e=$(id);if(e.textContent!==t)e.textContent=t};   // n'écrit que si ça change : réécrire 4 fois par seconde fait ramer une télé
+const montre = () => performance.now();                      // l'heure d'une télé peut sauter, pas ce compteur
+const demander = async (url,options,ms=12000) => {           // une demande sans réponse ne doit jamais bloquer la partie
+  const a=new AbortController(), t=setTimeout(()=>a.abort(),ms);
+  try{const r=await fetch(url,{...options,signal:a.signal});if(!r.ok)throw new Error(new URL(url).hostname+' '+r.status);return await r.json()}finally{clearTimeout(t)}
+};
 const pause = ms => new Promise(r => setTimeout(r,ms));
 const virgule = n => String(n).replace('.',',');
 const secondes = n => virgule(n)+(n>=2?' secondes':' seconde');
@@ -679,7 +687,7 @@ for(const t in CATALOGUE) stock[t] = CATALOGUE[t].map(([v,titre,a]) => fabriquer
 for(const t in SERIES_IMAGES) stock[t].push(...SERIES_IMAGES[t].map(([n,titre,a]) => fabriquer(t,'tv:'+n,titre,a?a.split('|'):[],{tvmaze:n})));
 /* Image d'un épisode au hasard ; pour les vieilles séries qui n'en ont pas, une illustration de la série */
 const trouverImage = async item => {
-  const lireTv=async quoi=>{const r=await fetch('https://api.tvmaze.com/shows/'+item.tvmaze+quoi);if(!r.ok)throw new Error('TVmaze '+r.status);return r.json()};
+  const lireTv=quoi=>demander('https://api.tvmaze.com/shows/'+item.tvmaze+quoi,{},9000);
   let l=(await lireTv('/episodes')).filter(e=>e.image).map(e=>e.image.original);
   if(l.length<5) l=l.concat((await lireTv('/images')).filter(i=>i.type==='background').map(i=>i.resolutions.original.url));
   if(!l.length) throw new Error('sans image');
@@ -690,23 +698,24 @@ const trouverImage = async item => {
 const DEMANDES = {
   anime:  {pages:4, filtre:'type:ANIME,format_in:[TV,MOVIE]'},
   manga:  {pages:2, max:80, filtre:'type:MANGA,format:MANGA,countryOfOrigin:"JP"'}};      // au-delà, c'est trop peu connu
-const enCours = {};
+const enCours = {}, ratees = {};
 const chargerAnilist = theme => enCours[theme] || (enCours[theme] = (async () => {
   let c = lire('anilist2.'+theme,null);
   if(!c || Date.now()-c.quand>7*864e5 || !c.liste.length){
-    const liste=[];
+    const liste=[];let entiere=true;
     try{
       for(let p=1;p<=DEMANDES[theme].pages;p++){
-        const r = await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+        const r = await demander('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
           body:JSON.stringify({query:`query($p:Int){Page(page:$p,perPage:50){media(${DEMANDES[theme].filtre},isAdult:false,sort:POPULARITY_DESC){id title{romaji english native} synonyms trailer{id site} bannerImage coverImage{large}}}}`,variables:{p}})});
-        if(!r.ok) throw new Error('AniList '+r.status);
-        for(const m of (await r.json()).data.Page.media){
+        for(const m of r.data.Page.media){
           const v = m.trailer&&m.trailer.site==='youtube' ? m.trailer.id : null;
           if(theme==='anime' ? v : m.bannerImage) liste.push({id:m.id,t:m.title,s:m.synonyms||[],v,b:m.bannerImage,c:m.coverImage&&m.coverImage.large});
         }
       }
-    }catch(e){ console.warn(e); if(!liste.length && !(c&&c.liste.length)){delete enCours[theme];throw e} }
-    if(liste.length){c={quand:Date.now(),liste};ecrire('anilist2.'+theme,c)}
+    }catch(e){ console.warn(e);entiere=false;if(!liste.length && !(c&&c.liste.length)){ratees[theme]=true;setTimeout(()=>{delete enCours[theme]},20000+Math.random()*30000);throw e}   // tous les téléphones d'un même wifi partagent la limite d'AniList : on ne redemande pas tout de suite
+    }
+    if(liste.length&&(entiere||!c||!c.liste.length||c.liste.length<liste.length)){c={quand:Date.now()-(entiere?0:7*864e5-36e5),liste};   // liste incomplète : on réessaie dans une heure
+      ecrire('anilist2.'+theme,c)}
   }
   stock[theme] = c.liste.slice(0,DEMANDES[theme].max).map(m => {
     const titre = m.t.english||m.t.romaji||m.t.native, autre = m.t.romaji&&m.t.romaji!==titre ? m.t.romaji : '';
@@ -825,10 +834,11 @@ const attendre = async (test,limite,j) => {const fin=performance.now()+limite;
 
 /* Au démarrage, YouTube affiche une icône pause pendant quelques secondes : la vidéo tourne donc cachée avant l'extrait */
 const ICONE = 6;
+let videoDeja=false;const DELAI = () => videoDeja?12000:20000;  // la première vidéo est plus longue à venir
 let marque=0;                                               // instant où la lecture en cours a démarré
 const jouerDepuis = async (t,j) => {
   lecteur.seekTo(t,true);lecteur.playVideo();
-  await attendre(()=>etatYt()===1&&Math.abs(tempsYt()-t)<1.5,20000,j);marque=performance.now();
+  await attendre(()=>etatYt()===1&&tempsYt()>t-1.5&&tempsYt()<t+5,DELAI(),j);marque=performance.now();
 };
 const preparerVideo = async (item,j) => {
   erreurYt=null;
@@ -836,7 +846,7 @@ const preparerVideo = async (item,j) => {
   if(j!==jeton) throw new Annule;
   lecteur.mute();lecteur.loadVideoById(item.video);
   try{lecteur.unloadModule('captions')}catch{}              // pas de sous-titres : ils aideraient à trouver
-  await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&videoChargee()===item.video,20000,j);
+  await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&videoChargee()===item.video,DELAI(),j);videoDeja=true;
   const d=item.duree=lecteur.getDuration();                 // ni logos du début, ni titre de fin
   item.attente=Math.max(0,Math.min(ICONE,d-AMORCE-dureeVue()-1));
   if(item.fixe){                                            // sans télé : tout le monde doit voir le même passage, il est donc choisi d'avance
@@ -876,6 +886,7 @@ const montrerVideo = async (item,j) => {
     else if(etatYt()===2){arret+=m-avant;if(arret>250){arret=0;lecteur.mute();lecteur.playVideo()}}   // certains navigateurs refusent le son : on continue en muet
     avant=m;
   }
+  if(vu<total*.4) throw new Error('delai');                // vidéo bloquée : personne n'a rien vu
   cacher('Alors, c\'était quoi ?');lecteur.mute();lecteur.pauseVideo();
 };
 
@@ -894,6 +905,7 @@ const preparerImage = async item => {
   if(item.tvmaze&&!item.image) await trouverImage(item);
   const img=new Image;img.alt='';img.src=item.fichier?URL.createObjectURL(item.fichier):item.image;
   await Promise.race([img.decode(),pause(15000).then(()=>{throw new Error('delai')})]);
+  if(item.fichier) URL.revokeObjectURL(img.src);
   item.img=img;item.zone=item.zone||cadrer(img,item);
 };
 const montrerImage = async (item,j) => {
@@ -974,30 +986,33 @@ $('alerteFichier').hidden=location.protocol!=='file:';
 /* ───────── Partie ───────── */
 let partie=null, tour=null;
 const ecran = id => {for(const s of ['accueil','jeu','fin'])$(s).hidden=s!==id;scrollTo(0,0)};
-const enseigne = (t,s) => {$('titre').textContent=t;$('sous').textContent=s};
+const enseigne = (t,s) => {texte('titre',t);texte('sous',s)};
 const erreur = m => {$('erreurAccueil').textContent=m;$('erreurAccueil').hidden=!m};
 
 const entrant = (j,i) => ({nom:j.nom.trim()||'Joueur '+(i+1),tel:j.tel,themes:[...j.themes],guess:nbGuess(j),points:0,utilises:0,gorgees:0,main:[],effets:[],immu:0,intouchable:0});
 const commencer = async () => {
-  erreur('');appliquerRegles();
+  if($('lancer').disabled) return;                          // deux appuis ne lancent qu'une partie
+  erreur('');appliquerRegles();if(salon) joueurs=joueurs.filter(j=>!j.tel||!absent(j,25000));
   if(!joueurs.length) return erreur(salon?'Personne n\'a encore rejoint : scanne le QR code avec un téléphone.':'Ajoute au moins un joueur.');
   const vide=joueurs.findIndex(j=>!j.themes.length);
   if(vide>=0) return erreur(`${joueurs[vide].nom.trim()||'Joueur '+(vide+1)} n'a pas de thème : choisis-en au moins un.`);
   const voulus=[...new Set(joueurs.flatMap(j=>j.themes))], enLigne=voulus.filter(t=>DEMANDES[t]);
   $('lancer').disabled=true;$('lancer').textContent=enLigne.length?'Chargement des titres…':'C\'est parti…';
   if(voulus.some(t=>t!=='manga')) preparerYt().catch(()=>{});
-  const rates=[];
-  for(const t of enLigne) try{await chargerAnilist(t)}catch{if(!mes.some(m=>m.theme===t))rates.push(THEMES[t])}
+  const absents=[];
+  for(const t of enLigne) if(ratees[t]){delete ratees[t];delete enCours[t]}   // au lancement, on réessaie tout de suite
+  for(const t of enLigne) try{await chargerAnilist(t)}catch{if(!mes.some(m=>m.theme===t))absents.push(t)}
+  const rates=joueurs.some(j=>j.themes.every(t=>absents.includes(t)))?absents.map(t=>THEMES[t]):[];   // on ne bloque que si quelqu'un n'a plus rien à jouer
   $('lancer').disabled=false;$('lancer').textContent='Lancer la partie';
   if(rates.length){ecran('accueil');enseigne(nomJeu(),sousJeu());
     return erreur(`La liste ${rates.join(' et ')} n'a pas pu se charger (AniList ne répond pas). Vérifie ta connexion et réessaie dans une minute, ou retire ${rates.length>1?'ces thèmes':'ce thème'}.`)}
   partie={joueurs:joueurs.map(entrant),manches:lireRegle('manches'),trouves:0,vue:0,flashs:[],regle:null,
     cartes:lireRegle('cartes'),roue:lireRegle('roue'),happenings:lireRegle('happenings')/100,pot:0,place:0,manche:0,
     alcool:$('alcool').value==='1'?{rate:lireRegle('gorgeesRate'),don:lireRegle('gorgeesDon'),dore:$('dore').value==='1',tournee:$('tournee').value==='1'}:null,n:0,vus:new Set(),casses:new Set()};
-  ecran('jeu');nouveauTour();
+  ecran('jeu');if(absents.length)flash('La liste '+absents.map(t=>THEMES[t]).join(' et ')+' ne se charge pas : on joue sans.');nouveauTour();
 };
 const tirer = (j,theme) => {                                        // un thème au hasard, puis une œuvre pas encore vue
-  const recents=new Set(lire('recents',[])), themes=[...j.themes].sort(()=>Math.random()-.5).sort((a,b)=>(b===theme)-(a===theme)); // le thème déjà annoncé passe en premier
+  const recents=new Set(lire('recents',[])), themes=melange(j.themes).sort((a,b)=>(b===theme)-(a===theme)); // le thème déjà annoncé passe en premier
   const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!(salon&&salon.partout&&i.fichier)&&!partie.casses.has(i.id)&&!partie.vus.has(i.theme+i.saga));
   for(const neuf of [true,false]) for(const t of themes){
     const l=dispo(t).filter(i=>!neuf||!recents.has(i.id));
@@ -1005,19 +1020,48 @@ const tirer = (j,theme) => {                                        // un thème
     const perso=l.filter(i=>i.id.startsWith('moi:'));       // tes extraits sortent plus souvent que le catalogue
     return {...hasard(perso.length&&Math.random()<.4?perso:l)};
   }
-  if(partie.alcool&&partie.vus.size){partie.vus.clear();return tirer(j,theme)}   // partie sans fin : on reprend le catalogue du début
+  if(partie.vus.size){partie.vus.clear();return tirer(j,theme)}   // tout a été vu : on reprend le catalogue du début
   return null;
 };
-const dessinerScores = () => {const n=partie.joueurs.length;$('scores').className='scores'+(n>12?' foule tres':n>6?' foule':'');remplir($('scores'),...partie.joueurs.map(j=>{const li=document.createElement('li');li.append(texteDe('span',j.nom),' : '+j.points);li.className=tour&&j===tour.joueur?'actif':'';return li}));};
+const dessinerScores = () => {const n=partie.joueurs.length;$('scores').className='scores'+(n>12?' foule tres':n>6?' foule':'');remplir($('scores'),...partie.joueurs.map(j=>{const li=document.createElement('li');li.append(texteDe('span',j.nom),' : '+j.points);li.className=tour&&j===tour.joueur?'actif':j.parti?'parti':'';return li}));};
 const annoncer = item => {                                 // le thème est dit avant l'extrait, et reste affiché
   tour.theme=item?item.theme:null;
   enseigne('À '+tour.joueur.nom+' de jouer',`${item?'Thème : '+UN_THEME[item.theme]+' · ':''}extrait ${partie.manche+1}${partie.alcool?'':' sur '+partie.manches} · ${tour.total} guess${tour.dore?' · tour doré':''}${nomsEffets()}`.replace(/^e/,'E'));
 };
+/* Un extrait qui ne se charge pas est remplacé pendant que le joueur s'installe, sans qu'il s'en aperçoive */
+const preparerAvance = (t,essais) => {
+  const it=t.avance;if(!it) return;
+  it.fixe=!!(salon&&salon.partout);
+  preparer(it,jeton).catch(e=>{
+    if(tour!==t||t.avance!==it||phase()!=='pret'||e instanceof Annule||['youtube','yt153'].includes(e.message)||essais>=4) return;
+    console.warn('Extrait remplacé',it.id,e.message);partie.casses.add(it.id);
+    t.avance=tirer(t.joueur,t.theme);annoncer(t.avance);preparerAvance(t,essais+1);
+  });
+};
+/* La partie est gardée au début de chaque tour : si la télé redémarre, on repart de là */
+const garderPartie = () => ecrire('reprise',{...partie,quand:Date.now(),mode:salon?salon.partout?'partout':'tele':'seul',flashs:[],vus:[...partie.vus].slice(-800),casses:[...partie.casses].slice(-200),classement:null});
+const partieGardee = () => {const g=lire('reprise',null);return g&&Date.now()-g.quand<6*36e5&&g.quand<=Date.now()+6e4&&Array.isArray(g.joueurs)&&g.joueurs.length&&g.n>0?g:null};
+const relancerPartie = async () => {
+  const g=partieGardee();if(!g||$('lancer').disabled) return;
+  $('lancer').disabled=true;
+  for(const t of new Set([].concat(...g.joueurs.map(j=>j.themes)))) if(DEMANDES[t]) await chargerAnilist(t).catch(()=>{});
+  $('lancer').disabled=false;
+  partie={...g,vus:new Set(g.vus),casses:new Set(g.casses),flashs:[]};
+  if(salon) partie.joueurs.forEach(j=>{if(j.tel){salon.presents[j.tel]=salon.presents[j.tel]||montre();if(!joueurs.some(x=>x.tel===j.tel))joueurs.push({tel:j.tel,nom:j.nom,themes:[...j.themes]})}});
+  ecran('jeu');flash('La partie reprend là où elle en était.');nouveauTour();
+};
+$('reprendre').onclick=relancerPartie;
 const nouveauTour = () => {
   couper();
   const N=partie.joueurs.length;
+  for(let k=0;k<N;k++){                                     // on saute tout seul ceux qui sont partis
+    if(partie.place>=N){partie.place=0;partie.manche++;partie.trouves=0}
+    const j=partie.joueurs[partie.place];if(!j.parti||!absent(j)) break;
+    partie.place++;
+  }
   if(partie.place>=N){partie.place=0;partie.manche++}
   if(!partie.alcool&&partie.manche>=partie.manches) return finir();
+  if(partie.n) garderPartie();try{sessionStorage.setItem('bt2s.mode',salon?salon.partout?'partout':'tele':'')}catch{}
   const joueur=partie.joueurs[partie.place];
   if(partie.place===0) partie.trouves=0;
   if(partie.regle&&partie.n>=partie.regle.fin) partie.regle=null;
@@ -1027,13 +1071,15 @@ const nouveauTour = () => {
   annoncer(item);
   dessinerScores();cacher((item?'Thème : '+UN_THEME[item.theme]+'\n':'')+'Prêt ? L\'extrait dure '+secondes(Math.round(dureeVue()*100)/100)+'.'+(tour.dore?'\nTour doré : gorgées doublées':''));
   $('zonePret').hidden=false;$('zoneReponse').hidden=true;$('zoneVerdict').hidden=true;$('voir').disabled=false;$('voir').focus({preventScroll:true});scrollTo(0,0);
-  if(item){item.fixe=!!(salon&&salon.partout);preparer(item,jeton)}
+  preparerAvance(tour,0);
   dessinerFete();
 };
 const TACTILE = matchMedia('(pointer:coarse)').matches;      // sur téléphone, le clavier cacherait l'extrait et les boutons
 const viser = () => {if(tour.ici&&!TACTILE)$('reponse').focus({preventScroll:true})};
 const occuper = o => {for(const id of ['proposer','passer','autre'])$(id).disabled=o;$('revoir').disabled=o||tour.revoirs<=0;$('revoir').hidden=+$('revoirs').value===0};
+let derniereVue=0;
 const projeter = async nouveau => {
+  const rejoue=!nouveau;
   amener($('salle'));
   const j=nouveau&&tour.avance?jeton:++jeton;
   $('zonePret').hidden=true;$('zoneReponse').hidden=false;occuper(true);dessinerEssais();
@@ -1041,18 +1087,19 @@ const projeter = async nouveau => {
   let pannes=0;tour.panne='';
   while(true){
     if(nouveau||!tour.item){tour.item=tour.avance||tirer(tour.joueur,tour.theme);tour.avance=null;if(tour.item)annoncer(tour.item);if(!tour.item){enPanne('Il n\'y a plus d\'extrait disponible pour ces thèmes. Ajoutes-en, ou choisis plus de thèmes.');return}}
-    cacher('L\'extrait se prépare…');
+    cacher(pannes?'Celui-ci ne se lance pas, en voilà un autre…':'L\'extrait se prépare…');
     try{
       if(salon&&salon.partout){                             // on attend que le passage soit choisi pour l'envoyer à tous
-        tour.item.fixe=true;await (tour.item.prep||preparer(tour.item,j));if(j!==jeton)return;partie.vue=Date.now();
+        tour.item.fixe=true;await (tour.item.prep||preparer(tour.item,j));if(j!==jeton)return;partie.vue=derniereVue=Math.max(Date.now(),derniereVue+1);
       }
       await montrer(tour.item,j);break}
     catch(e){
       if(e instanceof Annule||j!==jeton) return;
       console.warn('Extrait écarté',tour.item.id,e.message);
+      if(rejoue){cacher('La vidéo ne se relance pas, réponds de mémoire.');occuper(false);return}   // on ne change jamais d'extrait en pleine réponse
       partie.casses.add(tour.item.id);nouveau=true;
       if(e.message==='yt153'||e.message==='youtube'){enPanne(e.message==='yt153'?'YouTube bloque la lecture dans ce navigateur. Essaie avec Chrome, sans bloqueur de pub.':'YouTube ne répond pas. Vérifie ta connexion.');return}
-      if(++pannes>=6){enPanne('Plusieurs extraits de suite ne se lancent pas. Vérifie ta connexion, puis réessaie.');return}
+      if(++pannes>=5){enPanne('Plusieurs extraits de suite ne se lancent pas. Vérifie ta connexion, puis réessaie.');return}
     }
   }
   partie.vus.add(tour.item.theme+tour.item.saga);ecrire('recents',[...lire('recents',[]).filter(x=>x!==tour.item.id),tour.item.id].slice(-120));
@@ -1142,7 +1189,7 @@ const remplirBoisson = (zone,lignes,choix,agir) => {        // même affichage s
   remplir(zone,...lignes.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
   if(choix.length){const d=document.createElement('div');d.className='actions';d.append(...choix.map(c=>{const b=document.createElement('button');b.type='button';b.className='moyen';b.textContent=c.nom;b.onclick=()=>agir(c.i);return b}));zone.append(d)}
 };
-const choixBoisson = () => tour.don?partie.joueurs.map((j,i)=>({i,nom:j.nom})).filter(c=>partie.joueurs[c.i]!==tour.joueur):[];
+const choixBoisson = () => tour.don?partie.joueurs.map((j,i)=>({i,nom:j.nom})).filter(c=>autres().includes(partie.joueurs[c.i])):[];
 const dessinerBoisson = () => {                             // le choix se fait sur le téléphone de celui qui donne, la télé montre le résultat
   const ailleurs=tour.don&&tour.joueur.tel&&!tour.ici, l=lignesBoisson();
   if(ailleurs) l.push(salon.partout?'Il choisit de son côté…':'Le choix se fait sur son téléphone…');
@@ -1168,7 +1215,7 @@ const CARTES = {
   razzia:     {rare:4,nom:'Razzia',          quand:'libre',  alcool:false,texte:'Vole 1 point à chaque joueur.'}};
 const MOMENT = {reponse:'À jouer pendant ta réponse',tour:'À jouer pendant ton tour',pret:'À jouer avant ton extrait',auto:'Se déclenche tout seul',gorgee:'À jouer quand tu dois boire',libre:'À jouer quand tu veux'};
 const MAIN_MAX = 3;
-const flash = t => {partie.flashs=partie.flashs.filter(f=>Date.now()-f.t<6000).concat({t:Date.now()+partie.flashs.length,x:t}).slice(-3)};
+const flash = t => {partie.flashs=partie.flashs.filter(f=>montre()-f.t<6000).concat({t:montre()+partie.flashs.length/100,x:t}).slice(-3)};
 const pese = (l,poids) => {let x=Math.random()*l.reduce((s,q)=>s+poids(q),0);for(const q of l)if((x-=poids(q))<0)return q;return l[l.length-1]};
 const permise = x => x.alcool===undefined||x.alcool===!!partie.alcool;
 const SEUL = ['plus2','indice','double'];                   // les seules cartes utiles quand on joue seul
@@ -1237,8 +1284,8 @@ const HAPPENINGS = [
   {rare:1,nom:'Monde inversé',ton:-1,aide:'les couleurs sont inversées',fait:h=>{h.texte='Toutes les couleurs sont inversées.';tour.fx.push('negatif')}},
   {rare:1,nom:'Santé !',ton:0,aide:'tout le monde boit 1 gorgée',alcool:true,fait:h=>{h.texte='Tout le monde boit 1 gorgée.';partie.joueurs.forEach(j=>verser(j,1,'fete'))}},
   {rare:2,nom:'Duel',ton:0,aide:'deux joueurs s\'affrontent',multi:true,fait:h=>{
-    const [a,b]=melange(partie.joueurs);
-    h.choix=[a,b];h.qui=hasard(partie.joueurs.filter(j=>j!==a&&j!==b))||tour.joueur;   // un arbitre neutre quand on est au moins 3
+    const l0=presents(), [a,b]=melange(l0.length>1?l0:partie.joueurs);
+    h.choix=[a,b];h.qui=hasard(l0.filter(j=>j!==a&&j!==b))||tour.joueur;   // un arbitre neutre quand on est au moins 3
     h.texte=a.nom+' contre '+b.nom+' : '+hasard(DEFIS)+'. '+h.qui.nom+' désigne le gagnant.';
     h.suite=g=>{const p=g===a?b:a,l=[];if(partie.cartes>0&&recevoirCarte(g))l.push('gagne une carte secrète');else if(!partie.alcool){g.points++;l.push('gagne 1 point')}
       h.fait=g.nom+(l.length?' '+l[0]:' gagne')+'.';if(partie.alcool){verser(p,1,'fete');h.fait+=' '+p.nom+' '+suiteFete()}}}},
@@ -1266,7 +1313,7 @@ const choisirHap = i => {const q=tour.hap,g=partie.joueurs[i];if(!q||!q.choix.in
 
 /* ───────── Roue de la chance : on ne choisit rien, elle décide ─────────
    rare : 1 commune … 4 légendaire ; plus c'est rare, plus la part est fine et l'effet fort. ton : 1 bonne case, 0 neutre, -1 mauvaise. */
-const autres = () => partie.joueurs.filter(j=>j!==tour.joueur);
+const autres = () => {const l=presents().filter(j=>j!==tour.joueur);return l.length?l:partie.joueurs.filter(j=>j!==tour.joueur)};
 const suivantJ = () => partie.joueurs[(partie.joueurs.indexOf(tour.joueur)+1)%partie.joueurs.length];
 const J = () => tour.joueur;
 const paye = () => {if(!tour.du)return'';boire(J(),tour.du,'rate');return' Et '+J().nom+' boit quand même.'};
@@ -1280,7 +1327,7 @@ const ROUE_GAGNE = [
   {rare:3,nom:'Immunité',ton:1,aide:'échappe à ses 3 prochaines gorgées',alcool:true,fait:()=>{J().immu+=3;return J().nom+' échappera à ses 3 prochaines gorgées.'}},
   {rare:2,nom:'Coup bas',ton:1,aide:'le joueur suivant aura l\'image à l\'envers',multi:true,fait:()=>{suivantJ().effets.push('envers');return'Le prochain extrait de '+suivantJ().nom+' sera à l\'envers.'}},
   {rare:2,nom:'Tu offres 2',ton:1,aide:'donne 2 gorgées à un joueur',alcool:true,multi:true,fait:()=>{tour.don=2;return J().nom+' offre 2 gorgées à qui il veut.'}},
-  {rare:2,nom:'Point annulé',ton:-1,aide:'le point gagné disparaît',fait:()=>{J().points-=tour.valeur;return'Trop facile : le point est annulé.'}},
+  {rare:2,nom:'Point annulé',ton:-1,aide:'le point gagné disparaît',fait:()=>{J().points=Math.max(0,J().points-tour.valeur);return'Trop facile : le point est annulé.'}},
   {rare:3,nom:'+3 points',ton:1,aide:'3 points de plus',fait:()=>{J().points+=3;return J().nom+' gagne 3 points de plus !'}},
   {rare:3,nom:'Échange',ton:0,aide:'échange son score avec un joueur au hasard',multi:true,fait:()=>{const v=hasard(autres());[J().points,v.points]=[v.points,J().points];return J().nom+' échange son score avec '+v.nom+'.'}},
   {rare:4,nom:'Tous sauf toi',ton:1,aide:'tout le monde boit 3 gorgées, sauf le gagnant',alcool:true,multi:true,fait:()=>{autres().forEach(j=>verser(j,3,'fete'));return'Tout le monde boit 3 gorgées, sauf '+J().nom+' !'}},
@@ -1315,7 +1362,7 @@ const DUREE_ROUE = 4600;
 const tournerRoue = () => {
   const q=tour.roue, t=tour; if(!q||q.etat!=='attente') return;
   q.index=q.cases.indexOf(pese(q.cases,x=>x.poids));q.etat='tourne';$('accepter').hidden=true;dessinerFete();
-  setTimeout(()=>{if(tour!==t||!visible('jeu'))return;q.texte=q.cases[q.index].fait();q.etat='fini';dessinerScores();dessinerBoisson();dessinerFete()},DUREE_ROUE);
+  setTimeout(()=>{if(tour!==t||!visible('jeu'))return;try{q.texte=q.cases[q.index].fait()}catch(e){console.warn(e);q.texte='La roue a la flemme : il ne se passe rien.'}q.etat='fini';dessinerScores();dessinerBoisson();dessinerFete()},DUREE_ROUE);
 };
 const vueRoue = () => {const q=tour.roue;return q&&phase()==='verdict'?{cle:q.cle,cases:q.cases.map(x=>[x.nom,x.ton,x.poids,x.rare]),etat:q.etat,index:q.index,texte:q.texte,titre:tour.gagne?'La roue des gagnants':'La roue des perdants'}:null};
 
@@ -1403,19 +1450,20 @@ const dessinerFete = () => {
   const ailleurs=!!tour.joueur.tel&&!tour.ici, nom=tour.joueur.nom, parti=absent(tour.joueur);
   $('voir').hidden=$('suivant').hidden=ailleurs;            // c'est à lui d'appuyer, sur son téléphone
   $('accepter').style.display=salon&&!ailleurs&&partie.joueurs.length>1?'none':'';   // ce sont les autres qui accordent le point
-  $('repondreIci').hidden=!parti;$('sauter').hidden=!ailleurs||!parti;$('sauter').textContent='Passer le tour de '+nom;
+  $('repondreIci').hidden=!parti;$('sauter').hidden=!ailleurs||!parti;texte('sauter','Passer le tour de '+nom);
   const attend=parti?nom+' ne répond plus : un autre joueur peut passer son tour.':'';
-  $('attentePret').hidden=!ailleurs||(!parti&&!!tour.roueHap);$('attentePret').textContent=attend||nom+' lance l\'extrait sur son téléphone';
-  $('attenteSuite').hidden=!ailleurs;$('attenteSuite').textContent=attend||(tour.roue&&tour.roue.etat!=='fini'?'':tour.don?'':nom+' passe au joueur suivant sur son téléphone');
-  $('pot').hidden=!partie.alcool||!partie.pot;$('pot').textContent='Cagnotte : '+gorgees(partie.pot)+' pour le prochain qui perd';
-  $('regle').hidden=!partie.regle;$('regle').textContent=partie.regle?'Règle du moment : '+partie.regle.texte:'';
+  $('attentePret').hidden=!ailleurs||(!parti&&!!tour.roueHap);texte('attentePret',attend||nom+' lance l\'extrait sur son téléphone');
+  $('attenteSuite').hidden=!ailleurs;texte('attenteSuite',attend||(tour.roue&&tour.roue.etat!=='fini'?'':tour.don?'':nom+' passe au joueur suivant sur son téléphone'));
+  $('pot').hidden=!partie.alcool||!partie.pot;texte('pot','Cagnotte : '+gorgees(partie.pot)+' pour le prochain qui perd');
+  $('regle').hidden=!partie.regle;texte('regle',partie.regle?'Règle du moment : '+partie.regle.texte:'');
   const j=joueurLocal();montrerMain($('mainCartes'),j?mainDe(j):[],j?ciblesDe(j):[],(c,k)=>jouerCarte(j,c,k),j&&!salon?'Les cartes de '+j.nom:'');
-  if(tour.indice&&visible('zoneReponse')&&!$('message').textContent) $('message').textContent=tour.indice;
-  $('sobre').hidden=!partie.alcool||!j;if(j)$('sobre').textContent=(salon?'Je':j.nom)+(j.sobre?' repren'+(salon?'ds':'d')+' l\'alcool':' passe au sans alcool');
+  if(tour.indice&&visible('zoneReponse')&&!$('message').textContent) texte('message',tour.indice);
+  $('sobre').hidden=!partie.alcool||!j;if(j)texte('sobre',(salon?'Je':j.nom)+(j.sobre?' repren'+(salon?'ds':'d')+' l\'alcool':' passe au sans alcool'));
   $('sobre').onclick=()=>{j.sobre=!j.sobre;dessinerFete()};
-  montrerFlash(partie.flashs.filter(f=>Date.now()-f.t<6000));
+  montrerFlash(partie.flashs.filter(f=>montre()-f.t<6000));
 };
 setInterval(dessinerFete,250);
+const montrerReprise = () => {const g=partieGardee();$('reprendre').hidden=!g||g.mode!==(salon?salon.partout?'partout':'tele':'seul')};
 const aideFete = () => {
   const l=(t,x)=>{const u=texteDe('ul','','liste');u.append(...[...x].sort((a,b)=>(a.rare||0)-(b.rare||0)).map(q=>{const li=document.createElement('li');
     li.append(texteDe('strong',q.nom),(q.rare?', '+RARETES[q.rare].toLowerCase():'')+(q.alcool?', mode Alcool':q.alcool===false?', sans alcool':'')+' : '+(q.texte||q.aide));return li}));return[texteDe('h2',t),u]};
@@ -1438,7 +1486,7 @@ const conclure = trouve => {
   dessinerScores();devoiler(item);dessinerFete();$('suivant').focus({preventScroll:true});
 };
 const finir = () => {
-  couper();
+  couper();ecrire('reprise',null);try{sessionStorage.removeItem('bt2s.mode')}catch{}
   const l=[...partie.joueurs].sort((a,b)=>b.points-a.points||a.utilises-b.utilises), max=l[0];
   const egal=l.filter(j=>j.points===max.points&&j.utilises===max.utilises);
   enseigne(l.length===1?'Partie terminée':egal.length>1?'Égalité !':max.nom+' gagne !',l.length>1?'À égalité de points, celui qui a utilisé le moins de guess passe devant.':'');
@@ -1448,7 +1496,7 @@ const finir = () => {
   montrerBilan($('bilan'),partie.classement);$('fin').style.setProperty('--nb',Math.max(4,l.length));
   ecran('fin');$('rejouer').focus({preventScroll:true});
 };
-const accueil = () => {couper();tour=null;enseigne(nomJeu(),sousJeu());dessinerJoueurs();ecran('accueil')};
+const accueil = () => {couper();tour=null;enseigne(nomJeu(),sousJeu());dessinerJoueurs();montrerReprise();ecran('accueil')};
 
 $('lancer').onclick=commencer;$('rejouer').onclick=commencer;$('retour').onclick=accueil;$('quitter').onclick=()=>partie.alcool&&partie.n?confirmer($('quitter'),finir):partie.n?finir():accueil();
 $('voir').onclick=()=>projeter(true);
@@ -1456,13 +1504,15 @@ $('revoir').onclick=()=>{if(tour.revoirs<=0)return;tour.revoirs--;projeter(false
 $('autre').onclick=()=>projeter(true);
 $('passer').onclick=()=>conclure(false);
 $('accepter').onclick=()=>{tour.joueur.points+=tour.valeur;partie.trouves++;cloturer(true);dessinerFete();$('etat').textContent='Point accordé';$('etat').className='etat ok';$('accepter').hidden=true;dessinerScores()};
-$('suivant').onclick=()=>{if(tour.don)return;partie.n++;partie.place++;nouveauTour()};
+$('suivant').onclick=()=>{if(tour.don||(tour.roue&&tour.roue.etat!=='fini'))return;partie.n++;partie.place++;nouveauTour()};
 /* Un joueur dont le téléphone ne répond plus ne bloque pas la partie : les autres peuvent passer son tour */
-const absent = j => !!salon&&!!j.tel&&Date.now()-(salon.presents[j.tel]||0)>12000;
+const absent = (j,delai=12000) => !!salon&&!!j.tel&&montre()-(salon.presents[j.tel]===undefined?-1e9:salon.presents[j.tel])>delai;
+const presents = () => {const l=partie.joueurs.filter(j=>!j.parti&&!absent(j));return l.length?l:partie.joueurs};
 const sauter = () => {
   if(!absent(tour.joueur)) return;
   if(tour.roue&&tour.roue.etat!=='fini') return tournerRoue();
   if(tour.don) return donner(partie.joueurs.indexOf(hasard(autres())));
+  tour.joueur.parti=true;                                   // les tours suivants le sauteront tout seuls, jusqu'à son retour
   partie.n++;partie.place++;nouveauTour();
 };
 $('sauter').onclick=sauter;
@@ -1471,6 +1521,7 @@ $('sauter').onclick=sauter;
    La télé mène la partie et publie son état ; les téléphones envoient leurs actions.
    Les messages passent par deux relais publics gratuits, chiffrés avec une clé tirée du code affiché. */
 const RELAIS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const MUET=45000;                                           // un relais répond au moins toutes les 20 s : au-delà, la liaison est morte
 const PAGE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://kruikruik.github.io/blind-test/';
 const LETTRES='ABCDEFGHJKLMNPQRSTUVWXYZ', FORME_CODE=/^[A-HJ-NP-Z]{5}$/;
 const texteEnOctets=s=>new TextEncoder().encode(s), alea=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -1487,11 +1538,13 @@ const relier=async(code,moi,autre,recevoir)=>{             // renvoie {envoyer, 
     const ouvrir=()=>{
       clearTimeout(minuterie);let ws;
       const retenter=()=>{if(L.ws!==ws)return;L.pret=false;L.ws=null;clearTimeout(minuterie);minuterie=setTimeout(ouvrir,Math.min(8000,700*2**essai++))};
+      L.pret=false;L.vu=montre();
       try{ws=L.ws=new WebSocket(url,'mqtt')}catch{L.ws=ws=null;return}
       ws.binaryType='arraybuffer';reste=new Uint8Array(0);
       ws.onopen=()=>ws.send(paquet(0x10,chaine('MQTT'),[4,2,0,40],chaine('bt2s'+[...alea(8)].map(x=>x.toString(16)).join(''))));
       ws.onclose=ws.onerror=retenter;
       ws.onmessage=e=>{
+        if(L.ws!==ws) return;L.vu=montre();
         reste=coller(reste,new Uint8Array(e.data));
         while(reste.length>1){
           let n=0,m=1,i=1,b;do{if(i>=reste.length)return;b=reste[i++];n+=(b&127)*m;m*=128}while(b&128);
@@ -1503,15 +1556,16 @@ const relier=async(code,moi,autre,recevoir)=>{             // renvoie {envoyer, 
         }
       };
     };
-    L.ouvrir=ouvrir;ouvrir();return L;
+    L.ouvrir=ouvrir;L.verifier=()=>{const w=L.ws;if(w&&montre()-L.vu>MUET){L.ws=null;try{w.close()}catch{}ouvrir()}};   // wifi changé, téléphone endormi : rien ne prévient le navigateur
+    ouvrir();return L;
   });
   const ouvrirMessage=async o=>{try{recevoir(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},cleAes,o.slice(12)))))}catch{}};
-  setInterval(()=>lignes.forEach(L=>{if(L.pret)try{L.ws.send(new Uint8Array([0xC0,0]))}catch{}}),20000);
+  setInterval(()=>lignes.forEach(L=>{L.verifier();if(L.pret)try{L.ws.send(new Uint8Array([0xC0,0]))}catch{}}),20000);
   return{
     envoyer:async objet=>{const iv=alea(12),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},cleAes,texteEnOctets(JSON.stringify(objet))));
       const p=paquet(0x30,chaine(sujet+moi),iv,c);lignes.forEach(L=>{if(L.pret&&L.ws.readyState===1)try{L.ws.send(p)}catch{}})},
     enLigne:()=>lignes.some(L=>L.pret),
-    reveiller:()=>lignes.forEach(L=>{if(!L.ws||L.ws.readyState>1)L.ouvrir()})};
+    reveiller:()=>lignes.forEach(L=>{L.verifier();if(!L.ws||L.ws.readyState>1)L.ouvrir()})};
 };
 
 /* Côté télé */
@@ -1519,6 +1573,7 @@ let salon=null;
 const phase=()=>visible('accueil')?($('lancer').disabled?'charge':'salon'):visible('fin')?'fin':visible('zoneVerdict')?'verdict':visible('zonePret')?'pret':$('proposer').disabled?'extrait':'reponse';
 const etatTele=()=>{
   const p=phase(), e={p,partout:salon.partout,meneur:meneur(),absent:p!=='salon'&&p!=='charge'&&p!=='fin'&&absent(tour.joueur),regles:[DUREE,GUESS_BASE,GUESS_PAR_THEME],vus:salon.vus,exclus:[...salon.exclus],alerte:p==='salon'?$('erreurAccueil').textContent:''};
+  if(p==='salon'){const g=partieGardee();if(g&&g.mode==='tele'&&!salon.partout)e.reprise=g.joueurs.map(j=>j.nom+' '+j.points).join(', ')}
   e.alcool=$('alcool').value==='1';if(!salon.partout&&(p==='salon'||p==='fin')) e.reglages=lireReglages();
   if(p==='salon'||p==='charge') e.joueurs=joueurs.map(j=>({id:j.tel||'',nom:j.nom.trim()||'Joueur',guess:nbGuess(j)}));
   else{
@@ -1531,7 +1586,7 @@ const etatTele=()=>{
       e.pot=partie.alcool?partie.pot:0;e.sobres=partie.joueurs.filter(j=>j.sobre).map(j=>j.tel);e.roue=vueRoue();e.roueHap=vueRoueHap();
       e.mains={};partie.joueurs.forEach(j=>{if(j.tel&&j.main.length)e.mains[j.tel]=mainDe(j)});
       e.hap=vueHap();if(e.hap&&tour.hap.qui) e.hapQui=tour.hap.qui.tel||'-';
-      e.regle=partie.regle?partie.regle.texte:'';e.flash=partie.flashs.filter(f=>Date.now()-f.t<6000);
+      e.regle=partie.regle?partie.regle.texte:'';e.flash=partie.flashs.filter(f=>montre()-f.t<6000);
       if(salon.partout){                                    // chacun lit l'extrait chez lui, au même passage
         e.fois=FOIS;e.fx=visuels();e.son=$('son').value;e.vue=partie.vue;e.annonce=$('compte').className==='mots'&&p==='pret'?$('compte').textContent:'';
         if(it&&it.pret) e.ext=it.video?{id:it.id,video:it.video,debut:it.debut}:{id:it.id,image:it.image,zone:it.zone};
@@ -1563,7 +1618,8 @@ const accueillir=async j=>{
 };
 const recevoirTele=m=>{
   if(typeof m.id!=='string'||!m.id) return;
-  const id=m.id.slice(0,24);salon.presents[id]=Date.now();
+  const id=m.id.slice(0,24);salon.presents[id]=montre();
+  const revenu=partie&&partie.joueurs.find(j=>j.tel===id&&j.parti);if(revenu){revenu.parti=false;if(visible('jeu')){flash(revenu.nom+' est de retour.');dessinerScores()}}
   if(m.a==='ici'){                                          // présence, envoyée toutes les 3 s : inscrit ou met à jour le joueur
     if(m.retour) salon.exclus.delete(id);
     if(salon.exclus.has(id)) return;
@@ -1577,8 +1633,9 @@ const recevoirTele=m=>{
   if(!(m.q>(salon.vus[id]||0))) return;                     // déjà reçu par l'autre relais
   salon.vus[id]=m.q;
   if(m.a==='regles'){if(id===meneur()&&!visible('jeu'))recevoirRegles(m.v);return}
+  if(m.a==='reprendre'){if(id===meneur()&&visible('accueil'))relancerPartie();return}
   if(m.a==='lancer'){if(id!==meneur())return;if(visible('accueil'))$('lancer').click();else if(visible('fin'))$('rejouer').click();return}
-  if(!partie||!tour||m.n!==partie.n||!visible('jeu')) return;
+  if(!partie||!tour||!visible('jeu')||(m.n!==partie.n&&!['stop','sobre','carte'].includes(m.a))) return;   // ces trois-là restent valables si le tour vient de changer
   const p=phase(), auteur=partie.joueurs.find(j=>j.tel===id);
   if(m.a==='carte'){if(auteur&&m.v)jouerCarte(auteur,String(m.v.c),m.v.k);return}
   if(m.a==='hap'){if(auteur&&p==='pret'&&tour.hap&&(!tour.hap.qui||tour.hap.qui===auteur))choisirHap(m.v);return}
@@ -1611,7 +1668,7 @@ const ouvrir = async partout => {
   let lien;try{lien=await relier(code,'tele','tel',recevoirTele)}catch{salon=null;$('ouvrirSalon').disabled=$('ouvrirPartout').disabled=false;return erreur('Ce navigateur ne permet pas de relier les téléphones. Ouvre le jeu depuis kruikruik.github.io/blind-test avec un navigateur à jour.')}
   const nommes=joueurs.filter(j=>j.nom.trim());
   joueurs=!partout?[]:nommes.length?nommes:joueurs.slice(0,1);
-  if(!partout) installerTele();dessinerJoueurs();erreur('');
+  if(!partout) installerTele();dessinerJoueurs();montrerReprise();erreur('');
   if(partout){
     const adresse=PAGE+'#'+code, dire=(b,t)=>{const a=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=a,2000)};
     $('salonTitre').textContent='Invite les autres joueurs';$('partage').hidden=false;
@@ -1627,11 +1684,11 @@ const ouvrir = async partout => {
   let avant='',quand=0;
   setInterval(()=>{                                         // publie dès que quelque chose change, et au moins toutes les 2 s
     if(!partout&&visible('accueil')&&!$('lancer').disabled){   // ceux qui ont fermé la page sortent de la liste
-      const la=joueurs.filter(j=>!j.tel||Date.now()-(salon.presents[j.tel]||0)<25000);if(la.length!==joueurs.length){joueurs=la;dessinerJoueurs()}
-      $('resume').textContent=resumeRegles();
+      const la=joueurs.filter(j=>!j.tel||!absent(j,25000));if(la.length!==joueurs.length){joueurs=la;dessinerJoueurs()}
+      texte('resume',resumeRegles());
     }
     const chef=joueurs.find(j=>j.tel&&j.tel===meneur());
-    $('etatSalon').textContent=!lien.enLigne()?'Connexion en cours…':!joueurs.some(j=>j.tel)?'En attente des joueurs…':chef?chef.nom+' règle et lance la partie depuis son téléphone.':'Quand tout le monde est là, lance la partie.';
+    texte('etatSalon',!lien.enLigne()?'Connexion en cours…':!joueurs.some(j=>j.tel)?'En attente des joueurs…':chef?chef.nom+' règle et lance la partie depuis son téléphone.':'Quand tout le monde est là, lance la partie.');
     const e=etatTele(),t=JSON.stringify(e);
     if(t!==avant||Date.now()-quand>2000){avant=t;quand=Date.now();lien.envoyer({...e,k:quand})}
   },150);
@@ -1645,7 +1702,7 @@ const demarrerTel=async code=>{
   for(const s of ['accueil','jeu','fin'])$(s).hidden=true;$('tel').hidden=false;
   $('tJeu').insertBefore($('salle'),$('tAction'));          // sans télé, l'extrait passe ici : à déplacer avant de créer le lecteur
   const moi=lire('tel',null)||{id:[...alea(9)].map(x=>x.toString(36)).join(''),nom:'',themes:['film','serie']};
-  let regle=false,dernierVerre='',inscrit=false,retour=false,etat=null,recu=0,attente=null,debut=Date.now(),monTour=null,lien=null;
+  let ensuite='',modifie=false,regle=false,dernierVerre='',inscrit=false,retour=false,etat=null,recu=0,attente=null,debut=Date.now(),monTour=null,lien=null;
   moi.themes=moi.themes.filter(t=>THEMES[t]);
   /* Les réglages de l'accueil servent aussi ici, sans toucher à ceux gardés sur ce téléphone */
   sansGarder=true;installerRegles();
@@ -1656,14 +1713,14 @@ const demarrerTel=async code=>{
   $('tThemes').innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" class="theme" data-t="${k}">${v}</button>`).join('');
   $('tThemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;moi.themes=moi.themes.includes(t)?moi.themes.filter(x=>x!==t):[...moi.themes,t];maj()});
   $('tNom').value=moi.nom;maj();$('tPhrase').textContent=phraseGuess();enseigne(nomJeu(),'Choisis ton prénom et tes thèmes.');
-  const presence=()=>{if(inscrit&&lien)lien.envoyer({id:moi.id,a:'ici',nom:moi.nom,themes:moi.themes,retour})};
+  const presence=()=>{if((inscrit||modifie)&&lien)lien.envoyer({id:moi.id,a:'ici',nom:moi.nom,themes:moi.themes,retour})};
   const agir=(a,v)=>{                                       // renvoyé jusqu'à ce que la télé confirme
-    if(attente) return;
-    attente={id:moi.id,q:Date.now(),a,v,n:etat?etat.n:undefined};let fois=0;const moiMeme=attente;
+    if(attente){if(a==='stop'||a==='sobre')ensuite=a;return}   // ces deux-là ne se perdent jamais : ils partent juste après
+    attente={id:moi.id,q:Math.max(Date.now(),((etat&&etat.vus[moi.id])||0)+1),a,v,n:etat?etat.n:undefined};let fois=0;const moiMeme=attente;
     const pousser=()=>{if(attente!==moiMeme)return;if(++fois>8){attente=null;$('tMessage').textContent='Pas de réponse de la partie, réessaie.';return dessiner()}lien.envoyer(moiMeme);setTimeout(pousser,900)};
     pousser();dessiner();
   };
-  const montrerSi=(id,ok)=>{$(id).hidden=!ok};
+  const montrerSi=(id,ok)=>{if($(id).hidden!==!ok)$(id).hidden=!ok};
   /* Sans télé : ce téléphone lit lui-même l'extrait choisi par l'hôte */
   let local=null,tourVu=-1,vueLancee=0,vueFinie=0,devoile=-1;
   const suivreExtrait=e=>{
@@ -1682,11 +1739,11 @@ const demarrerTel=async code=>{
   const dessiner=()=>{
     const perdu=!recu||Date.now()-recu>9000;
     montrerSi('tPerdu',perdu&&Date.now()-debut>5000);
-    $('tPerdu').textContent=recu?(etat.partout?'Celui qui a créé la partie ne répond plus. Il doit garder la page du jeu ouverte.':'La télé ne répond plus. Vérifie que le jeu y est toujours ouvert.'):'Je ne trouve pas la partie. Vérifie que le jeu est ouvert et que le code est bien '+code+'.';
+    texte('tPerdu',recu?(etat.partout?'Celui qui a créé la partie ne répond plus. Il doit garder la page du jeu ouverte.':'La télé ne répond plus. Vérifie que le jeu y est toujours ouvert.'):'Je ne trouve pas la partie. Vérifie que le jeu est ouvert et que le code est bien '+code+'.');
     montrerSi('tInscription',!inscrit);montrerSi('tJeu',inscrit&&etat);
     if(!inscrit||!etat) return;
     const e=etat,p=e.partout&&e.p==='reponse'&&vueFinie<e.vue?'extrait':e.p,enJeu=e.n!==undefined,actif=enJeu?e.joueurs[e.actif]:null,cestMoi=!!actif&&actif.id===moi.id,dedans=e.joueurs.some(j=>j.id===moi.id),exclu=e.exclus.includes(moi.id),oqp=!!attente;
-    remplir($('tScores'),...e.joueurs.map((j,i)=>{const li=document.createElement('li');li.textContent=j.points===undefined?`${j.nom} · ${j.guess} guess`:`${j.nom} : ${j.points}`;li.className=enJeu&&i===e.actif?'actif':'';return li}));
+    siChange($('tScores'),[e.joueurs,e.actif,enJeu],()=>remplir($('tScores'),...e.joueurs.map((j,i)=>{const li=document.createElement('li');li.textContent=j.points===undefined?`${j.nom} · ${j.guess} guess`:`${j.nom} : ${j.points}`;li.className=enJeu&&i===e.actif?'actif':'';return li})));
     montrerSi('tScores',p!=='fin');
     const chef=!!e.meneur&&e.meneur===moi.id, lui=e.joueurs.find(j=>j.id&&j.id===e.meneur), nomChef=lui?lui.nom:'', seul=e.joueurs.length===1;
     if(exclu) enseigne('Tu as été retiré','Reviens quand tu veux.');
@@ -1697,8 +1754,9 @@ const demarrerTel=async code=>{
     else enseigne('Au tour de '+actif.nom,dedans?(e.partout?e.sous:'Regarde la télé.'):e.alcool?'Tu entres dans la partie, encore un instant…':'La partie a déjà commencé : tu joueras à la prochaine.');
     const action=exclu?['Revenir dans la partie','revenir']:e.absent&&dedans&&!cestMoi?['Passer le tour de '+actif.nom,'sauter']:p==='salon'&&dedans&&chef?['Lancer la partie','lancer']:p==='fin'&&chef?['Rejouer','lancer']:p==='verdict'&&cestMoi?((e.roue&&e.roue.etat!=='fini')||e.choix.length?null:[e.suivant,'suivant']):p==='pret'&&cestMoi&&!e.roueHap?['Voir l\'extrait','voir']:null;
     montrerSi('salle',!!e.partout&&enJeu);
+    montrerSi('tReprendre',p==='salon'&&chef&&e.reprise);texte('tReprendre','Reprendre la partie en cours ('+e.reprise+')');$('tReprendre').disabled=oqp;
     const attend=exclu||!dedans?'':e.absent&&!cestMoi?actif.nom+' ne répond plus.':p==='verdict'&&!cestMoi&&!(e.roue&&e.roue.etat!=='fini')&&!e.choix.length?actif.nom+' passe au joueur suivant.':p==='fin'&&!chef?(nomChef||'Celui qui a créé la partie')+' peut relancer une partie.':'';
-    montrerSi('tAttend',attend);$('tAttend').textContent=attend;
+    montrerSi('tAttend',attend);texte('tAttend',attend);
     montrerSi('tRegles',chef&&!!e.reglages);
     if(chef&&e.reglages){                                   // le meneur règle la partie : ses changements partent vers la télé, sinon on affiche ceux de la télé
       if(regle&&!oqp){regle=false;agir('regles',lireReglages());return}
@@ -1706,41 +1764,41 @@ const demarrerTel=async code=>{
     }
     const hap=e.hap?{...e.hap,choix:!oqp&&dedans&&(!e.hapQui||e.hapQui===moi.id)?e.hap.choix:[]}:null;
     montrerHappening($('tHappening'),hap,i=>agir('hap',i));
-    montrerSi('tPot',e.pot);$('tPot').textContent='Cagnotte : '+gorgees(e.pot||0)+' pour le prochain qui perd';
+    montrerSi('tPot',e.pot);texte('tPot','Cagnotte : '+gorgees(e.pot||0)+' pour le prochain qui perd');
     montrerRoue($('tRoueHap'),e.roueHap||null,null,'');
     montrerRoue($('tRoue'),e.roue||null,cestMoi&&!oqp?()=>agir('roue'):null,actif?actif.nom+' va tourner la roue…':'');
-    montrerSi('tRegle',e.regle);$('tRegle').textContent='Règle du moment : '+e.regle;
+    montrerSi('tRegle',e.regle);texte('tRegle','Règle du moment : '+e.regle);
     const main=(e.mains&&e.mains[moi.id])||[];
     montrerMain($('tMain'),main.map(x=>({c:x.c,ok:x.ok&&!oqp&&p!=='extrait'})),enJeu?e.joueurs.map((j,i)=>({i,nom:j.nom,moi:j.id===moi.id})):[],(c,k)=>agir('carte',{c,k}));
     montrerFlash(e.flash||[]);
-    montrerSi('tAction',action);if(action){$('tAction').textContent=action[0];$('tAction').dataset.a=action[1];$('tAction').disabled=oqp}
+    montrerSi('tAction',action);if(action){texte('tAction',action[0]);$('tAction').dataset.a=action[1];$('tAction').disabled=oqp}
     const joue=cestMoi&&(p==='reponse'||p==='extrait');
     if(cestMoi&&e.theme&&DEMANDES[e.theme]) chargerAnilist(e.theme).catch(()=>{});   // titres à proposer, gardés 7 jours
     if(!joue) fermerIdees();
     montrerSi('tReponse',joue);montrerSi('tAides',joue&&p==='reponse');
     $('tProposer').disabled=oqp||p!=='reponse';
-    if(joue) $('tPoincons').innerHTML=Array.from({length:e.total},(_,i)=>i<e.total-e.reste?'<li class="use">✕</li>':`<li>${i+1}</li>`).join('');
-    montrerSi('tRevoir',e.revoir>=0);$('tRevoir').disabled=oqp||!(e.revoir>0);$('tRevoir').textContent='Revoir l\'extrait'+(e.revoir>0&&e.revoir<50?` (${e.revoir})`:'');
+    if(joue) siChange($('tPoincons'),[e.total,e.reste],()=>{$('tPoincons').innerHTML=Array.from({length:e.total},(_,i)=>i<e.total-e.reste?'<li class="use">✕</li>':`<li>${i+1}</li>`).join('')});
+    montrerSi('tRevoir',e.revoir>=0);$('tRevoir').disabled=oqp||!(e.revoir>0);texte('tRevoir','Revoir l\'extrait'+(e.revoir>0&&e.revoir<50?` (${e.revoir})`:''));
     montrerSi('tAutre',e.autre);$('tAutre').disabled=$('tPasser').disabled=oqp;
-    if(!oqp) $('tMessage').textContent=e.alerte||(p==='reponse'?e.message:'');
-    remplir($('tEssais'),...(enJeu&&p!=='verdict'?e.essais:[]).map(t=>{const s=document.createElement('s');s.textContent=t;return s}));
+    if(!oqp) texte('tMessage',e.alerte||(p==='reponse'?e.message:''));
+    siChange($('tEssais'),enJeu&&p!=='verdict'?e.essais:[],()=>remplir($('tEssais'),...(enJeu&&p!=='verdict'?e.essais:[]).map(t=>{const s=document.createElement('s');s.textContent=t;return s})));
     montrerSi('tVerdict',p==='verdict');
-    if(p==='verdict'){$('tEtat').textContent=e.etat;$('tEtat').className='etat'+(e.ok?' ok':'');$('tSolution').textContent=e.solution;$('tDetail').textContent=e.detail}
+    if(p==='verdict'){texte('tEtat',e.etat);$('tEtat').className='etat'+(e.ok?' ok':'');texte('tSolution',e.solution);texte('tDetail',e.detail)}
     const verre=p==='verdict'?JSON.stringify([e.boire,cestMoi&&e.choix,oqp]):'';
     if(verre!==dernierVerre){dernierVerre=verre;if(verre)remplirBoisson($('tBoisson'),e.boire,cestMoi&&!oqp?e.choix:[],i=>agir('donner',i));else $('tBoisson').hidden=true}
     montrerSi('tPodium',p==='fin');montrerBilan($('tBilan'),p==='fin'?e.classement:null);
-    if(p==='fin') remplir($('tPodium'),...e.classement.map(j=>{const li=document.createElement('li');li.innerHTML='<b class="rang"></b><b></b><span></span>';li.children[0].textContent=j.rang;li.children[1].textContent=j.nom;li.children[2].textContent=j.points+(j.points>1?' points':' point');return li}));
+    if(p==='fin') siChange($('tPodium'),e.classement,()=>remplir($('tPodium'),...e.classement.map(j=>{const li=document.createElement('li');li.innerHTML='<b class="rang"></b><b></b><span></span>';li.children[0].textContent=j.rang;li.children[1].textContent=j.nom;li.children[2].textContent=j.points+(j.points>1?' points':' point');return li})));
     montrerSi('tAccepter',p==='verdict'&&e.accepter&&dedans&&(!cestMoi||seul));$('tAccepter').disabled=oqp;
     const bar=e.alcool&&enJeu&&dedans;montrerSi('tSobre',bar);montrerSi('tStop',bar||(enJeu&&chef));
-    if(bar) $('tSobre').textContent=(e.sobres||[]).includes(moi.id)?'Je reprends l\'alcool':'Je passe au sans alcool';
+    if(bar) texte('tSobre',(e.sobres||[]).includes(moi.id)?'Je reprends l\'alcool':'Je passe au sans alcool');
     montrerSi('tModifier',p==='salon'||p==='fin');
     const cle2=cestMoi&&p==='pret'?e.n:null;                // une petite vibration quand c'est son tour
     if(cle2!==null&&cle2!==monTour){monTour=cle2;try{navigator.vibrate(180)}catch{}}
   };
   $('tInscription').onsubmit=e=>{e.preventDefault();moi.nom=$('tNom').value.trim();
     const pb=!moi.nom?'Écris ton prénom.':!moi.themes.length?'Choisis au moins un thème.':'';$('tErreur').textContent=pb;$('tErreur').hidden=!pb;if(pb)return;
-    ecrire('tel',moi);inscrit=true;presence();if(etat&&etat.partout)preparerYt().catch(()=>{});if(etat)suivreExtrait(etat);dessiner();veiller();scrollTo(0,0)};
-  $('tModifier').onclick=()=>{inscrit=false;enseigne(nomJeu(),'Change ce que tu veux, puis rejoins la partie.');dessiner()};
+    moi.code=code;moi.quand=Date.now();ecrire('tel',moi);inscrit=true;modifie=false;presence();if(etat&&etat.partout)preparerYt().catch(()=>{});if(etat)suivreExtrait(etat);dessiner();veiller();scrollTo(0,0)};
+  $('tModifier').onclick=()=>{inscrit=false;modifie=true;enseigne(nomJeu(),'Change ce que tu veux, puis rejoins la partie.');dessiner()};
   $('tAction').onclick=()=>{const a=$('tAction').dataset.a;if(a==='revenir'){retour=true;presence();setTimeout(()=>retour=false,2500)}else agir(a)};
   $('tForm').onsubmit=e=>{e.preventDefault();const v=$('tChamp').value.trim();if($('tProposer').disabled)return;if(!v)return $('tMessage').textContent='Écris un titre avant de proposer.';$('tChamp').value='';agir('guess',v)};
   let persoCle='',perso=[];
@@ -1750,16 +1808,18 @@ const demarrerTel=async code=>{
     if(k!==persoCle){persoCle=k;perso=etat.perso.map(t=>fabriquer(etat.theme,'moi:',t,[]))}
     return{items:stock[etat.theme].concat(perso),essais:etat.essais};
   });
+  $('tReprendre').onclick=()=>agir('reprendre');
   $('tSobre').onclick=()=>agir('sobre');
   $('tStop').onclick=()=>confirmer($('tStop'),()=>agir('stop'));
   $('tRevoir').onclick=()=>agir('revoir');$('tPasser').onclick=()=>agir('passer');$('tAutre').onclick=()=>agir('autre');$('tAccepter').onclick=()=>agir('accepter');
   const veiller=async()=>{try{await navigator.wakeLock.request('screen')}catch{}}; // garde l'écran allumé si possible
   try{lien=await relier(code,'tel','tele',m=>{
-    if(!m||!m.p||(etat&&m.k<=etat.k)) return;
+    if(!m||!m.p||(etat&&m.k<=etat.k&&Date.now()-recu<4000)) return;   // l'heure d'une télé peut reculer : après un silence, on accepte
     if(etat&&etat.n!==m.n) scrollTo(0,0);
-    etat=m;recu=Date.now();
+    const premier=!etat;etat=m;recu=Date.now();
+    if(premier&&!inscrit&&!m.partout&&moi.nom&&moi.code===code&&Date.now()-moi.quand<6*36e5&&!m.exclus.includes(moi.id)){inscrit=true;presence();veiller()}   // page rechargée : on revient tout seul dans la partie
     if(m.regles&&m.regles.join()!==[DUREE,GUESS_BASE,GUESS_PAR_THEME].join()){[DUREE,GUESS_BASE,GUESS_PAR_THEME]=m.regles;maj();$('tPhrase').textContent=phraseGuess();if(!inscrit)$('titre').textContent=nomJeu()}
-    if(attente&&m.vus[moi.id]>=attente.q)attente=null;suivreExtrait(m);dessiner()})}
+    if(attente&&m.vus[moi.id]>=attente.q){attente=null;if(ensuite){const a=ensuite;ensuite='';agir(a)}}suivreExtrait(m);dessiner()})}
   catch{$('tPerdu').hidden=false;$('tPerdu').textContent='Ce navigateur ne peut pas se relier à la partie. Essaie avec Chrome ou Safari à jour.';return}
   setInterval(()=>{presence();dessiner()},3000);
   addEventListener('visibilitychange',()=>{if(!document.hidden){lien.reveiller();if(inscrit){presence();veiller()}}});
@@ -1768,7 +1828,12 @@ const demarrerTel=async code=>{
 addEventListener('hashchange',()=>location.reload());
 const codeRecu=location.hash.slice(1).toUpperCase();
 if(FORME_CODE.test(codeRecu)) demarrerTel(codeRecu);
-else{installerRegles();recalculer();chargerMes()}
+else{
+  installerRegles();recalculer();chargerMes();montrerReprise();
+  let mode='';try{mode=sessionStorage.getItem('bt2s.mode')||''}catch{}
+  const g=partieGardee();                                   // page rechargée en pleine partie : elle reprend toute seule, avec le même code
+  if(mode&&g&&g.mode===mode) ouvrir(mode==='partout').then(()=>{if(salon)relancerPartie()});
+}
 }
 </script>
 </body>
