@@ -708,7 +708,7 @@ const chargerAnilist = theme => enCours[theme] || (enCours[theme] = (async () =>
         const r = await demander('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
           body:JSON.stringify({query:`query($p:Int){Page(page:$p,perPage:50){media(${DEMANDES[theme].filtre},isAdult:false,sort:POPULARITY_DESC){id title{romaji english native} synonyms trailer{id site} bannerImage coverImage{large}}}}`,variables:{p}})});
         for(const m of r.data.Page.media){
-          const v = m.trailer&&m.trailer.site==='youtube' ? m.trailer.id : null;
+          const v = m.trailer&&m.trailer.site==='youtube' ? (String(m.trailer.id).match(/[\w-]{11}/)||[null])[0] : null;
           if(theme==='anime' ? v : m.bannerImage) liste.push({id:m.id,t:m.title,s:m.synonyms||[],v,b:m.bannerImage,c:m.coverImage&&m.coverImage.large});
         }
       }
@@ -719,7 +719,7 @@ const chargerAnilist = theme => enCours[theme] || (enCours[theme] = (async () =>
   }
   stock[theme] = c.liste.slice(0,DEMANDES[theme].max).map(m => {
     const titre = m.t.english||m.t.romaji||m.t.native, autre = m.t.romaji&&m.t.romaji!==titre ? m.t.romaji : '';
-    return fabriquer(theme,'al:'+m.id,titre,[m.t.romaji,m.t.native,...m.s],theme==='anime'?{video:m.v,autre}:{image:m.b,couverture:m.c,autre});
+    return fabriquer(theme,'al:'+m.id,titre,[m.t.romaji,m.t.native,...m.s],theme==='anime'?{video:m.v.trim(),autre}:{image:m.b,couverture:m.c,autre});
   });
   recalculer();
 })());
@@ -829,24 +829,46 @@ const preparerYt = () => pretYt || (pretYt = new Promise((ok,ko)=>{
 const etatYt = () => {try{return lecteur.getPlayerState()}catch{return -1}};
 const tempsYt = () => {try{return lecteur.getCurrentTime()||0}catch{return 0}};
 const videoChargee = () => {try{return lecteur.getVideoData().video_id}catch{return null}};
-const attendre = async (test,limite,j) => {const fin=performance.now()+limite;
-  for(;;){if(j!==jeton)throw new Annule;if(test())return;if(erreurYt!==null)throw new Error('yt'+erreurYt);if(performance.now()>fin)throw new Error('delai');await image()}};
+const attendre = async (test,limite,j) => {const fin=performance.now()+limite;let relance=performance.now()+1500;
+  for(;;){if(performance.now()>relance&&erreurYt===null&&[-1,0,2,5].includes(etatYt())&&!pubEnCours()){relance+=1500;try{lecteur.playVideo()}catch{}}   // parfois la vidéo attend qu'on insiste
+    if(j!==jeton)throw new Annule;if(test())return;if(erreurYt!==null)throw new Error('yt'+erreurYt);if(performance.now()>fin)throw new Error('delai');await image()}};
 
-/* Au démarrage, YouTube affiche une icône pause pendant quelques secondes : la vidéo tourne donc cachée avant l'extrait */
-const ICONE = 6;
-let videoDeja=false;const DELAI = () => videoDeja?12000:20000;  // la première vidéo est plus longue à venir
+/* Au démarrage, YouTube affiche une icône pause pendant quelques secondes : la vidéo tourne donc cachée 6 secondes : 3 ici, puis les 3 du décompte */
+const ICONE = 6-AMORCE;
+let vitesse=0, ratesSuite=0;                                // temps moyen de démarrage des vidéos sur cet appareil
+const DELAI = () => Math.min(15000,(vitesse?Math.max(3000,vitesse*5):8000)*(1+ratesSuite*.5));   // connexion lente : on patiente un peu plus à chaque raté
 let marque=0;                                               // instant où la lecture en cours a démarré
 const jouerDepuis = async (t,j) => {
   lecteur.seekTo(t,true);lecteur.playVideo();
   await attendre(()=>etatYt()===1&&tempsYt()>t-1.5&&tempsYt()<t+5,DELAI(),j);marque=performance.now();
 };
+/* Certaines bandes-annonces commencent par une pub YouTube de 6 à 15 secondes. Tant que personne n'attend, on la laisse passer ;
+   si le joueur a déjà appuyé sur « Voir », on prend un autre extrait, sauf si les pubs s'enchaînent. */
+let presse=0;                                               // instant où le joueur a demandé l'extrait, 0 si on n'est pas pressé
+const dureeYt = () => {try{return lecteur.getDuration()||0}catch{return 0}};   // 0 tant que YouTube ne connaît pas la vidéo : c'est le signe des vidéos mortes
+const pubEnCours = () => {try{return etatYt()===-1&&lecteur.getDuration()>0&&tempsYt()>.3}catch{return false}};
+const demarrer = async (item,j) => {
+  const t0=performance.now(), max=DELAI();let pub=false,vivante=t0;
+  await attendre(()=>{
+    const m=performance.now(), la=videoChargee()===item.video;
+    if(la&&etatYt()===1&&lecteur.getDuration()>0) return true;
+    if(la&&m-t0>900&&etatYt()===-1&&lecteur.getDuration()>0){
+      pub=true;if(pubEnCours()) vivante=m;
+      if(presse&&(presse-t0<4000||m-t0>7500)) throw new Error('pub');   // pub à peine commencée : changer va plus vite ; presque finie : on l'attend
+    }
+    if(m-vivante>max) throw new Error('delai');
+    return false;
+  },20000,j);
+  if(!pub){const t=performance.now()-t0;vitesse=vitesse?vitesse*.7+t*.3:t}
+  ratesSuite=0;
+};
 const preparerVideo = async (item,j) => {
   erreurYt=null;
   await Promise.race([preparerYt(),pause(15000).then(()=>{throw new Error('youtube')})]);
   if(j!==jeton) throw new Annule;
-  lecteur.mute();lecteur.loadVideoById(item.video);
+  lecteur.mute();lecteur.loadVideoById({videoId:item.video,startSeconds:15});   // la plupart durent plus d'une minute : on charge directement plus loin que les logos
   try{lecteur.unloadModule('captions')}catch{}              // pas de sous-titres : ils aideraient à trouver
-  await attendre(()=>etatYt()===1&&lecteur.getDuration()>0&&videoChargee()===item.video,DELAI(),j);videoDeja=true;
+  await demarrer(item,j);
   const d=item.duree=lecteur.getDuration();                 // ni logos du début, ni titre de fin
   item.attente=Math.max(0,Math.min(ICONE,d-AMORCE-dureeVue()-1));
   if(item.fixe){                                            // sans télé : tout le monde doit voir le même passage, il est donc choisi d'avance
@@ -862,20 +884,20 @@ const montrerVideo = async (item,j) => {
   if(item.fixe&&!item.deja){
     await (item.prep=item.prep||preparerVideo(item,j));item.deja=true;
     if(etatYt()!==1||tempsYt()>item.debut-AMORCE-.1) await jouerDepuis(Math.max(0,item.debut-AMORCE-item.attente),j);
-    await attendre(()=>tempsYt()>=item.debut-AMORCE,20000,j);
+    await attendre(()=>tempsYt()>=item.debut-AMORCE,12000,j);
   }else if(item.debut===undefined){
     await (item.prep=item.prep||preparerVideo(item,j));
-    await attendre(iconePartie,20000,j);
+    await attendre(iconePartie,12000,j);
     const d=item.duree, t=tempsYt();
     if(etatYt()!==1||(d>30&&t>d*.8)||t+AMORCE+dureeVue()+.3>d){  // le joueur a trop attendu : on repart plus tôt dans la vidéo
-      await jouerDepuis(departPour(item,d*(.3+Math.random()*.3)),j);await attendre(iconePartie,20000,j);
+      await jouerDepuis(departPour(item,d*(.3+Math.random()*.3)),j);await attendre(iconePartie,12000,j);
     }
     item.debut=Math.max(.1,Math.min(tempsYt()+AMORCE,d-dureeVue()-.3));
   }else{
     lecteur.mute();await jouerDepuis(Math.max(0,item.debut-AMORCE-item.attente),j);
-    await attendre(()=>tempsYt()>=item.debut-AMORCE,20000,j);
+    await attendre(()=>tempsYt()>=item.debut-AMORCE,12000,j);
   }
-  await attendre(()=>{decompter(Math.max(0,item.debut-tempsYt()));return etatYt()===1&&tempsYt()>=item.debut},20000,j);
+  await attendre(()=>{decompter(Math.max(0,item.debut-tempsYt()));return etatYt()===1&&tempsYt()>=item.debut},12000,j);
   if($('son').value==='1'){lecteur.unMute();lecteur.setVolume(100)}
   $('cache').hidden=true;
   let vu=0,avant=performance.now();                         // on ne compte que le temps réellement joué
@@ -1013,7 +1035,7 @@ const commencer = async () => {
 };
 const tirer = (j,theme) => {                                        // un thème au hasard, puis une œuvre pas encore vue
   const recents=new Set(lire('recents',[])), themes=melange(j.themes).sort((a,b)=>(b===theme)-(a===theme)); // le thème déjà annoncé passe en premier
-  const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!(salon&&salon.partout&&i.fichier)&&!partie.casses.has(i.id)&&!partie.vus.has(i.theme+i.saga));
+  const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!(salon&&salon.partout&&i.fichier)&&!partie.casses.has(i.id)&&!(tour&&tour.pubs.has(i.id))&&!(i.video&&MORTES.has(i.video))&&!partie.vus.has(i.theme+i.saga));
   for(const neuf of [true,false]) for(const t of themes){
     const l=dispo(t).filter(i=>!neuf||!recents.has(i.id));
     if(!l.length) continue;
@@ -1034,7 +1056,7 @@ const preparerAvance = (t,essais) => {
   it.fixe=!!(salon&&salon.partout);
   preparer(it,jeton).catch(e=>{
     if(tour!==t||t.avance!==it||phase()!=='pret'||e instanceof Annule||['youtube','yt153'].includes(e.message)||essais>=4) return;
-    console.warn('Extrait remplacé',it.id,e.message);partie.casses.add(it.id);
+    console.warn('Extrait remplacé',it.id,e.message);ecarter(it,e);
     t.avance=tirer(t.joueur,t.theme);annoncer(t.avance);preparerAvance(t,essais+1);
   });
 };
@@ -1065,8 +1087,8 @@ const nouveauTour = () => {
   const joueur=partie.joueurs[partie.place];
   if(partie.place===0) partie.trouves=0;
   if(partie.regle&&partie.n>=partie.regle.fin) partie.regle=null;
-  tour={joueur,dore:!!partie.alcool&&partie.alcool.dore&&Math.random()<1/6,bu:[],don:0,ici:!joueur.tel,total:joueur.guess,reste:joueur.guess,uses:0,valeur:1,fx:joueur.effets,hap:null,indice:'',essais:[],revoirs:+$('revoirs').value,item:null,roueHap:null,fini:false};
-  joueur.effets=[];tirerHappening();appliquerEffets();
+  tour={joueur,dore:!!partie.alcool&&partie.alcool.dore&&Math.random()<1/6,bu:[],don:0,ici:!joueur.tel,total:joueur.guess,reste:joueur.guess,uses:0,valeur:1,fx:joueur.effets,hap:null,indice:'',essais:[],revoirs:+$('revoirs').value,item:null,roueHap:null,fini:false,pubs:new Set()};
+  joueur.effets=[];presse=0;tirerHappening();appliquerEffets();
   const item=tour.avance=tirer(joueur);                     // préparé pendant que le joueur s'installe
   annoncer(item);
   dessinerScores();cacher((item?'Thème : '+UN_THEME[item.theme]+'\n':'')+'Prêt ? L\'extrait dure '+secondes(Math.round(dureeVue()*100)/100)+'.'+(tour.dore?'\nTour doré : gorgées doublées':''));
@@ -1078,16 +1100,23 @@ const TACTILE = matchMedia('(pointer:coarse)').matches;      // sur téléphone,
 const viser = () => {if(tour.ici&&!TACTILE)$('reponse').focus({preventScroll:true})};
 const occuper = o => {for(const id of ['proposer','passer','autre'])$(id).disabled=o;$('revoir').disabled=o||tour.revoirs<=0;$('revoir').hidden=+$('revoirs').value===0};
 let derniereVue=0;
+/* Une vidéo qui ne part pas est retenue sur cet appareil : on ne perd pas deux fois du temps avec elle */
+const MORTES = new Set(['MUCN-JwUvbY','0c4IoCA5fY0','Ab9ztHX-DVg','DTTCUzmHKvI','mAAKPx-ndAg','9nfs-qYVv0o','vPBU0xBjFFY','IZ8iIHpe4Lg','4rQ1CJQZvzQ','ZM8a3QYtOfA','lpv7Wv-sDAo','gzDKOxrT3-k','o2AsIXSh2xo','fQ9RqgcR24g','MVt32qoyhi0',   // vérifiées le 27/12/2026 en France
+  ...lire('mortes',[])]);
+const ecarter = (item,e) => {
+  partie.casses.add(item.id);ratesSuite++;
+  if(item.video&&!item.id.startsWith('moi:')&&(/^yt1\d\d$/.test(e.message)&&e.message!=='yt153'||(e.message==='delai'&&vitesse&&ratesSuite<3&&!dureeYt()))){MORTES.add(item.video);ecrire('mortes',[...MORTES].slice(-300))}
+};
 const projeter = async nouveau => {
-  const rejoue=!nouveau;
+  const rejoue=!nouveau;presse=performance.now();
   amener($('salle'));
   const j=nouveau&&tour.avance?jeton:++jeton;
   $('zonePret').hidden=true;$('zoneReponse').hidden=false;occuper(true);dessinerEssais();
   if(nouveau) $('message').textContent='';
-  let pannes=0;tour.panne='';
+  let pannes=0,pubs=0;tour.panne='';
   while(true){
     if(nouveau||!tour.item){tour.item=tour.avance||tirer(tour.joueur,tour.theme);tour.avance=null;if(tour.item)annoncer(tour.item);if(!tour.item){enPanne('Il n\'y a plus d\'extrait disponible pour ces thèmes. Ajoutes-en, ou choisis plus de thèmes.');return}}
-    cacher(pannes?'Celui-ci ne se lance pas, en voilà un autre…':'L\'extrait se prépare…');
+    cacher(pubs?'Une pub YouTube passe d\'abord, je prends un autre extrait…':pannes?'Celui-ci ne se lance pas, en voilà un autre…':'L\'extrait se prépare…');
     try{
       if(salon&&salon.partout){                             // on attend que le passage soit choisi pour l'envoyer à tous
         tour.item.fixe=true;await (tour.item.prep||preparer(tour.item,j));if(j!==jeton)return;partie.vue=derniereVue=Math.max(Date.now(),derniereVue+1);
@@ -1097,7 +1126,9 @@ const projeter = async nouveau => {
       if(e instanceof Annule||j!==jeton) return;
       console.warn('Extrait écarté',tour.item.id,e.message);
       if(rejoue){cacher('La vidéo ne se relance pas, réponds de mémoire.');occuper(false);return}   // on ne change jamais d'extrait en pleine réponse
-      partie.casses.add(tour.item.id);nouveau=true;
+      nouveau=true;
+      if(e.message==='pub'){tour.pubs.add(tour.item.id);if(++pubs>=3)presse=0;continue}   // trop de pubs à la suite : on en laisse finir une
+      ecarter(tour.item,e);
       if(e.message==='yt153'||e.message==='youtube'){enPanne(e.message==='yt153'?'YouTube bloque la lecture dans ce navigateur. Essaie avec Chrome, sans bloqueur de pub.':'YouTube ne répond pas. Vérifie ta connexion.');return}
       if(++pannes>=5){enPanne('Plusieurs extraits de suite ne se lancent pas. Vérifie ta connexion, puis réessaie.');return}
     }
