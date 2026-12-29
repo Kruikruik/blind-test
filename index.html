@@ -250,6 +250,10 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .plein .podium li,.plein .podium li:first-child{padding:0 14px;min-height:min(66px,calc((100vh - 230px)/var(--nb,4) - 5px));line-height:1.15;font-size:clamp(12px,calc((100vh - 230px)/var(--nb,4)/3.4),16px)}
 .plein .podium b,.plein .podium .rang{font-size:clamp(14px,calc((100vh - 230px)/var(--nb,4)/2.4),24px)}
 .plein .bilan{padding:10px 16px;gap:6px}.plein .bilan td{padding:min(7px,calc((100vh - 320px)/var(--nb,4)/6)) 0;line-height:1.2;font-size:clamp(13px,calc((100vh - 320px)/var(--nb,4)/2),17px)}
+/* On écrit sur un téléphone : le clavier prend la moitié de l'écran, on ne garde que le titre, le champ et les propositions juste dessous */
+.ecrit .poincons,.ecrit .direct,.ecrit .barre,.ecrit .regle,.ecrit #tJeu>.scores{display:none!important}
+.ecrit #salle{position:fixed;left:-9999px;top:0;width:300px}
+.ecrit.plein .repondre{flex-wrap:wrap;padding:7px 7px 0}.ecrit.plein .idees{position:static;order:3;flex:1 1 100%;max-height:var(--place,220px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .plein .podium.avecBilan{display:none}
 .plein #tEquipe{padding:6px 10px 8px;gap:4px 8px}.plein #tEquipe h2{font-size:15px}.plein #tEquipe .moyen{padding:5px 12px;min-height:40px}.plein #tEquipe .lien{min-height:40px;padding:0}
 .tableau tr.eq td:nth-child(2){white-space:nowrap}.plein #tPodium li{grid-template-columns:1.6em minmax(0,1fr) auto}
@@ -414,7 +418,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <ul class="poincons" id="poincons"></ul>
       <div id="attenteTel" class="billets" hidden><p class="attente" id="attenteNom"></p><div class="actions milieu"><button class="lien" id="repondreIci" type="button">Répondre sur cet écran</button></div></div>
       <form id="formReponse" class="repondre">
-        <input id="reponse" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <input id="reponse" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <ul class="idees" id="idees" role="listbox" aria-label="Titres proches" hidden></ul>
         <button class="gros" id="proposer">Proposer</button>
       </form>
@@ -460,7 +464,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
   <section id="tel" class="billets" hidden>
     <p id="tPerdu" class="alerte" role="status" hidden></p>
     <form id="tInscription" class="billets">
-      <div class="billet"><div class="corps"><label for="tNom">Ton prénom</label><input id="tNom" maxlength="18" autocomplete="off" placeholder="Prénom">
+      <div class="billet"><div class="corps"><label for="tNom">Ton prénom</label><input id="tNom" maxlength="18" autocomplete="off" autocorrect="off" placeholder="Prénom">
         <div class="themes" id="tThemes" role="group" aria-label="Tes thèmes"></div></div><div class="talon"><b id="tGuess"></b><span>guess</span></div></div>
       <p id="tPhrase"></p>
       <p id="tErreur" class="alerte" role="alert" hidden></p>
@@ -478,7 +482,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <button class="moyen" id="tReprendre" type="button" hidden></button>
       <div id="tReponse" class="billets">
         <ul class="poincons" id="tPoincons"></ul>
-        <form id="tForm" class="repondre"><input id="tChamp" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><ul class="idees" id="tIdees" role="listbox" aria-label="Titres proches" hidden></ul><button class="gros" id="tProposer">Proposer</button></form>
+        <form id="tForm" class="repondre"><input id="tChamp" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><ul class="idees" id="tIdees" role="listbox" aria-label="Titres proches" hidden></ul><button class="gros" id="tProposer">Proposer</button></form>
       </div>
       <div class="actions milieu souffle" id="tSouffle" hidden></div>
       <p class="message" id="tMessage" role="status"></p>
@@ -860,7 +864,7 @@ const proposerTitres = (champ,liste,source) => {            // source() → {ite
     fermer();if(!l.length||(l.length===1&&l[0]===champ.value)) return;
     remplir(liste,...l.map((t,k)=>{const li=document.createElement('li');li.textContent=t;li.id=liste.id+k;li.setAttribute('role','option');li.setAttribute('aria-selected','false');
       li.onpointerdown=e=>e.preventDefault();li.onmousedown=e=>e.preventDefault();li.onclick=()=>prendre(li);return li}));
-    liste.hidden=false;champ.setAttribute('aria-expanded','true');
+    liste.hidden=false;liste.scrollTop=0;champ.setAttribute('aria-expanded','true');placerIdees();
   });
   champ.addEventListener('keydown',e=>{
     if(liste.hidden) return;
@@ -870,8 +874,24 @@ const proposerTitres = (champ,liste,source) => {            // source() → {ite
     else if(e.key==='Escape') fermer();
   });
   champ.form.addEventListener('submit',fermer);
+  /* Au téléphone, la page se resserre pendant qu'on écrit. Elle revient un peu après, pour ne pas bouger sous le doigt qui appuie sur « Proposer ». */
+  let fin=0;
+  champ.addEventListener('focus',()=>{clearTimeout(fin);if(!matchMedia('(pointer:coarse),(max-width:700px)').matches)return;document.documentElement.classList.add('ecrit');champEcrit=champ;placerIdees()});
+  champ.addEventListener('blur',()=>{fin=setTimeout(finirEcrit,300)});
   return fermer;
 };
+let champEcrit=null;
+const finirEcrit = () => {champEcrit=null;document.documentElement.classList.remove('ecrit');ajuster()};
+const placerIdees = () => {                                // la liste tient entre le champ et le clavier
+  if(!champEcrit) return;
+  if(!champEcrit.offsetWidth) return finirEcrit();         // le tour est passé pendant qu'on écrivait
+  const v=window.visualViewport, haut=v?v.height:innerHeight;
+  scrollTo(0,0);
+  const place=haut-champEcrit.getBoundingClientRect().bottom+(v?v.offsetTop:0)-22;
+  document.documentElement.style.setProperty('--place',Math.max(98,Math.round(place))+'px');
+};
+document.addEventListener('click',e=>{if(champEcrit&&e.target.closest('button')&&!e.target.closest('form')){champEcrit.blur();finirEcrit()}});   // « Revoir l'extrait » : l'image revient tout de suite, l'iPhone garde sinon le clavier ouvert
+if(window.visualViewport) for(const e of ['resize','scroll']) visualViewport.addEventListener(e,placerIdees);
 
 /* ───────── Mes extraits (gardés dans le navigateur) ───────── */
 const base = new Promise((ok,ko)=>{try{const r=indexedDB.open('bt2s',1);r.onupgradeneeded=()=>r.result.createObjectStore('extraits',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
@@ -1480,7 +1500,7 @@ const donnerCarte = j => {                                  // carte gagnée sur
 /* Effets posés sur l'extrait du joueur en cours */
 const compter = f => tour.fx.filter(x=>x===f).length;
 const NOMS_FX = {envers:'image à l\'envers',flou:'image sale',court:'extrait raccourci',tremble:'ça tremble',moitie:'rideau coincé',serrure:'trou de serrure',trou:'pas de titres proposés',baillon:'1 seul guess',theme:'thème imposé'};
-const nomsEffets = () => [...new Set(tour.fx)].filter(f=>NOMS_FX[f]).map(f=>' · '+NOMS_FX[f]).join('')+(tour.valeur>1?` · ${tour.valeur} points`:'');
+const nomsEffets = () => [...new Set(tour.fx)].filter(f=>NOMS_FX[f]&&f!=='baillon').map(f=>' · '+NOMS_FX[f]).join('')+(tour.valeur>1?` · ${tour.valeur} points`:'');
 const visuels = () => [...new Set(tour.fx)].filter(f=>['envers','flou','tremble','moitie','serrure'].includes(f));
 const appliquerEffets = () => {
   tour.total=compter('baillon')?Math.max(1,tour.uses):guessDe(tour.joueur);tour.reste=Math.max(0,tour.total-tour.uses);
@@ -1697,10 +1717,11 @@ let cleAjuste='';
 const regarder = oui => {const c=document.documentElement.classList;if(c.contains('regarde')!==oui)c.toggle('regarde',oui)};   // pendant l'extrait, sur petit écran, l'image prend la place du tableau
 const ajuster = n => {
   const s=$('salle'), z=s.parentNode.id==='gauche'?$('jeu'):$('tJeu');
-  if(!document.documentElement.classList.contains('plein')||!s.offsetWidth) return;
+  if(champEcrit&&!champEcrit.offsetWidth) finirEcrit();
+  if(!document.documentElement.classList.contains('plein')||!s.offsetWidth||champEcrit) return;
   const cle=[n===undefined?cleAjuste.split('/')[0]:n,innerWidth,innerHeight,document.documentElement.className].join('/'), direct=z.querySelector('.direct');
   if(cle!==cleAjuste){cleAjuste=cle;s.style.maxWidth='';direct.classList.remove('tasse')}
-  for(let k=0;k<4;k++){const trop=z.scrollHeight-z.clientHeight;if(trop<2) return;if(s.offsetWidth<=170){direct.classList.add('tasse');return}s.style.maxWidth=Math.max(170,s.offsetWidth-Math.ceil((trop+1)*1.78))+'px'}
+  for(let k=0;k<4;k++){const trop=z.scrollHeight-z.clientHeight;if(trop<2) return;if(s.offsetWidth<=130){direct.classList.add('tasse');return}s.style.maxWidth=Math.max(130,s.offsetWidth-Math.ceil((trop+1)*1.78))+'px'}
 };
 setInterval(()=>ajuster(),250);
 const montrerDon = (zone,titre,l,agir) => siChange(zone,[titre,l],()=>{   // choisir quelqu'un : à qui donner, ou qui a craqué
