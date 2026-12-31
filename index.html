@@ -272,7 +272,6 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 @media(max-width:700px){.regarde .direct{display:none}}
 @media(min-width:1000px) and (min-height:600px){.plein #jeu,.plein #tJeu{position:relative;padding-right:350px}.plein #jeu>.direct,.plein #tJeu>.direct{position:absolute;right:0;top:0;width:330px;margin:0}.direct th{font-size:14px}.direct td{font-size:17px;line-height:24px;padding:4px 0 4px 10px}.plein .direct:not([hidden])~.barre{margin-top:auto}}
 @media(max-width:560px){.tableau th,.tableau td,.plein .couche .tableau td{padding-left:8px}.plein .couche .tableau{padding:8px 10px}.tableau th{font-size:12px}.tableau tr.eq td{font-size:14px}.direct tr.eq td{font-size:13px}}
-.souffle .moyen{padding:5px 12px;min-height:40px;font-size:15px}
 .happening .info{font-size:.85em;opacity:.85}
 /* Télé : tout en vh, pour tenir sur une page quelle que soit la télé */
 .tele{height:100vh;overflow:hidden;font-size:2.4vh}
@@ -307,7 +306,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
 .tele #droite>#tableau{flex:0 1 auto;min-height:0;overflow:hidden;width:100%;padding:1vh 1.2vw}.tele .tableau th{font-size:1.9vh;padding:.3vh 0 .5vh .8vw}
 .tele .tableau td{font-size:min(2.7vh,calc(30vh/var(--nb,4)));padding:min(.9vh,calc(7vh/var(--nb,4))) 0 min(.9vh,calc(7vh/var(--nb,4))) .8vw;line-height:1.2}.tele .tableau td:nth-child(2){max-width:14vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tele .boisson{font-size:calc(9.2vh/var(--l,3)/1.35);line-height:1.3;padding:.9vh 1vw;gap:0}.tele .boisson p+p{font-size:inherit}
-.tele #attenteSuite{font-size:2.3vh;font-weight:600}
+.tele #attenteSuite{font-size:3vh;font-weight:700}
 .tele #compte.mots{font-size:4.4vh}
 .tele #flash{font-size:3vh;bottom:3vh;max-width:70vw}
 .tele #accueil{height:100%;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:1.6vh 2vw}
@@ -414,7 +413,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <div class="cache" id="cache"><div class="amorce" id="amorce"></div><div id="compte" class="mots"></div></div>
     </div>
 
-    <div id="zonePret" class="actions milieu"><p class="attente" id="attentePret" hidden></p><button class="gros" id="voir" type="button">Voir l'extrait</button></div>
+    <div id="zonePret" class="actions milieu"><p class="attente" id="attentePret" hidden></p><button class="gros" id="voir" type="button">Prêt, lancer l'extrait</button></div>
 
     <div id="zoneReponse" class="billets" hidden>
       <ul class="poincons" id="poincons"></ul>
@@ -424,7 +423,6 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
         <ul class="idees" id="idees" role="listbox" aria-label="Titres proches" hidden></ul>
         <button class="gros" id="proposer">Proposer</button>
       </form>
-      <div class="actions milieu souffle" id="souffle" hidden></div>
       <p class="message" id="message" role="status"></p>
       <p class="essais" id="essais"></p>
       <div class="actions milieu" id="aides">
@@ -438,7 +436,7 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <div class="verdict" role="status"><span class="etat" id="etat"></span><strong id="solution"></strong><span id="detail"></span></div>
       <div class="boisson" id="boisson" role="status" hidden></div>
       <p class="suite centre" id="attenteSuite" hidden></p>
-      <div class="actions milieu"><button class="gros" id="tourner" type="button" hidden>Tourner la roue</button><button class="gros" id="suivant" type="button">Joueur suivant</button><button class="lien" id="accepter" type="button">Sa réponse était bonne, compter le point</button></div>
+      <div class="actions milieu"><button class="gros" id="tourner" type="button" hidden>Tourner la roue</button><button class="gros" id="suivant" type="button">Prêt, lancer l'extrait</button><button class="lien" id="accepter" type="button">Sa réponse était bonne, compter le point</button></div>
     </div>
     </div>
     <div class="tableau direct" id="direct" role="button" tabindex="0" aria-label="Voir le tableau des scores en entier" hidden></div>
@@ -486,7 +484,6 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
         <ul class="poincons" id="tPoincons"></ul>
         <form id="tForm" class="repondre"><input id="tChamp" aria-label="Ta réponse" placeholder="Écris le titre" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><ul class="idees" id="tIdees" role="listbox" aria-label="Titres proches" hidden></ul><button class="gros" id="tProposer">Proposer</button></form>
       </div>
-      <div class="actions milieu souffle" id="tSouffle" hidden></div>
       <p class="message" id="tMessage" role="status"></p>
       <p class="essais" id="tEssais"></p>
       <div class="actions milieu" id="tAides">
@@ -1215,7 +1212,7 @@ const commencer = async () => {
   ecran('jeu');if(absents.length)flash('La liste '+absents.map(t=>THEMES[t]).join(' et ')+' ne se charge pas : on joue sans.');nouveauTour();
 };
 const tirer = (j,theme) => {                                        // un thème au hasard, puis une œuvre pas encore vue
-  const recents=new Set(lire('recents',[])), impose=tour&&tour.joueur===j&&compter('theme')?horsSujet(j):[], themes=melange(impose.length?impose:j.themes).sort((a,b)=>(b===theme)-(a===theme)); // le thème déjà annoncé passe en premier
+  const recents=new Set(lire('recents',[])), impose=(tour&&tour.joueur===j&&!tour.fini?compter('theme'):j.effets.includes('theme'))?horsSujet(j):[], themes=melange(impose.length?impose:j.themes).sort((a,b)=>(b===theme)-(a===theme)); // le thème déjà annoncé passe en premier
   const dispo=t=>stock[t].concat(mes.filter(m=>m.theme===t)).filter(i=>!(salon&&salon.partout&&i.fichier)&&!partie.casses.has(i.id)&&!(tour&&tour.pubs.has(i.id))&&!(i.video&&MORTES.has(i.video))&&!partie.vus.has(i.theme+i.saga));
   for(const neuf of [true,false]) for(const t of themes){
     const l=dispo(t).filter(i=>!neuf||!recents.has(i.id));
@@ -1232,13 +1229,13 @@ const dessinerScores = () => {
   const n=partie.joueurs.length;$('scores').className='scores'+(n>12?' foule tres':n>6?' foule':'');remplir($('scores'),...partie.joueurs.map(j=>{const li=document.createElement('li');li.append(texteDe('span',j.nom),' : '+j.points);li.className=tour&&j===tour.joueur?'actif':j.parti?'parti':'';return li}));};
 const annoncer = item => {                                 // le thème est dit avant l'extrait, et reste affiché
   tour.theme=item?item.theme:null;
-  enseigne('À '+tour.joueur.nom+' de jouer',`${enEquipes()?'Les '+EQUIPES[tour.joueur.eq][0]+' · ':''}${item?'Thème : '+UN_THEME[item.theme]+' · ':''}extrait ${partie.manche+1}${partie.alcool?'':' sur '+partie.manches} · ${tour.total} guess${tour.dore?' · tour doré':''}${nomsEffets()}`.replace(/^e/,'E'));
+  enseigne(enEquipes()?'Aux '+EQUIPES[tour.joueur.eq][0]+' de jouer':'À '+tour.joueur.nom+' de jouer',`${enEquipes()?'Tour '+de(tour.joueur.nom)+' · ':''}${item?'Thème : '+UN_THEME[item.theme]+' · ':''}extrait ${partie.manche+1}${partie.alcool?'':' sur '+partie.manches} · ${tour.total} guess${tour.dore?' · tour doré':''}${nomsEffets()}`.replace(/^e/,'E'));
 };
 /* Un extrait qui ne se charge pas est remplacé pendant que le joueur s'installe, sans qu'il s'en aperçoive */
 const preparerAvance = (t,essais) => {
   const it=t.avance;if(!it) return;
   it.fixe=!!(salon&&salon.partout);
-  preparer(it,jeton).catch(e=>{
+  (it.prep||preparer(it,jeton)).catch(e=>{
     if(tour!==t||t.avance!==it||phase()!=='pret'||e instanceof Annule||['youtube','yt153'].includes(e.message)||essais>=4) return;
     console.warn('Extrait remplacé',it.id,e.message);ecarter(it,e);
     t.avance=tirer(t.joueur,t.theme);annoncer(t.avance);preparerAvance(t,essais+1);
@@ -1278,23 +1275,54 @@ const majPret = () => {
   if(compter('theme')&&horsSujet(tour.joueur).length&&!horsSujet(tour.joueur).includes(tour.theme)){couper();tour.avance=tirer(tour.joueur);tour.panne='';preparerAvance(tour,0)}
   if(!tour.panne) cacher(textePret(tour.avance));
 };
-const nouveauTour = () => {
-  couper();
-  let o=ordre();const N=o.length;
-  for(let k=0;k<N;k++){                                     // on saute tout seul ceux qui sont partis
-    if(partie.place>=o.length){partie.place=0;partie.manche++;partie.trouves=0;o=ordre()}
-    const j=partie.joueurs[o[partie.place]];if(!j.parti||!absent(j)) break;
-    partie.place++;
+/* À qui le tour, à partir d'une place : on saute tout seul ceux qui sont partis */
+const trouverTour = (place,manche) => {
+  let o=ordre(manche);const N=o.length;
+  for(let k=0;k<N;k++){
+    if(place>=o.length){place=0;manche++;o=ordre(manche)}
+    const j=partie.joueurs[o[place]];if(!j.parti||!absent(j)) break;
+    place++;
   }
-  if(partie.place>=o.length){partie.place=0;partie.manche++;o=ordre()}
+  if(place>=o.length){place=0;manche++;o=ordre(manche)}
+  return{place,manche,joueur:partie.joueurs[o[place]]};
+};
+/* Pendant le verdict, le joueur d'après est déjà connu, son thème aussi : c'est lui qui lance la suite, en un seul geste */
+const suite = () => {
+  if(!partie||!tour||phase()!=='verdict') return null;
+  const c=trouverTour(partie.place+1,partie.manche);
+  if(!partie.alcool&&c.manche>=partie.manches) return{fin:true,joueur:tour.joueur,item:null};
+  const impose=c.joueur.effets.includes('theme');
+  if(!tour.suite||tour.suite.joueur!==c.joueur||tour.suite.impose!==impose) tour.suite={joueur:c.joueur,impose,item:tirer(c.joueur)};
+  return tour.suite;
+};
+/* L'extrait suivant se charge pendant qu'on lit la réponse : on laisse voir la suite quelques secondes, puis l'écran annonce qui joue */
+const DEVOILE = 4000;
+const preparerSuite = () => {
+  const t=tour, s=suite();if(!s||s.fin||!s.item||s.lance||s.essais>4||enSuspens()||montre()-t.finT<DEVOILE) return;
+  s.lance=true;couper();presse=0;s.jeton=jeton;s.item.fixe=!!(salon&&salon.partout);cacher(texteSuite(partie.joueurs.length>1?s.joueur.nom:'',UN_THEME[s.item.theme]));
+  const it=s.item;preparer(it,jeton).catch(e=>{
+    if(tour!==t||t.suite!==s||s.item!==it||phase()!=='verdict'||e instanceof Annule||['youtube','yt153'].includes(e.message)) return;
+    console.warn('Extrait remplacé',it.id,e.message);ecarter(it,e);s.item=tirer(s.joueur,it.theme);s.essais=(s.essais||0)+1;s.lance=false;
+  });
+};
+const texteSuite = (nom,theme) => 'Ensuite'+(nom?' : '+nom:'')+'\nThème : '+theme;
+const enSuspens = () => !!tour.don||(!!tour.roue&&tour.roue.etat!=='fini');   // la roue ou un don attend encore celui qui vient de jouer
+const attendu = () => {const s=enSuspens()?null:suite();return s?s.joueur:tour.joueur};   // la personne que tout le monde attend
+const repit = () => montre()-tour.finT<(tour.essais.length&&!tour.gagne?3000:1200);   // le temps de lire la réponse, ou de dire « elle était bonne », avant qu'un doigt pressé lance la suite
+const nouveauTour = () => {
+  const prevu=tour&&tour.suite, c=trouverTour(partie.place,partie.manche);
+  const pretEn=prevu&&prevu.lance&&prevu.jeton===jeton&&c.joueur===prevu.joueur?prevu.item:null;   // déjà en route : surtout ne pas le couper
+  if(!pretEn) couper();partie.place=c.place;partie.manche=c.manche;
   if(!partie.alcool&&partie.manche>=partie.manches) return finir();
   if(partie.n) garderPartie();try{sessionStorage.setItem('bt2s.mode',salon?salon.partout?'partout':'tele':'')}catch{}
-  const joueur=partie.joueurs[o[partie.place]];
+  const joueur=c.joueur, impose=joueur.effets.includes('theme');
   if(partie.place===0) partie.trouves=0;
   if(partie.regle&&partie.n>=partie.regle.fin) partie.regle=null;
-  tour={joueur,dore:!!partie.alcool&&partie.alcool.dore&&Math.random()<1/6,bu:[],don:0,ici:!joueur.tel,total:guessDe(joueur),reste:guessDe(joueur),uses:0,valeur:1,fx:joueur.effets,hap:null,indice:'',essais:[],idees:[],revoirs:+$('revoirs').value,item:null,roueHap:null,fini:false,pubs:new Set()};
+  tour={joueur,dore:!!partie.alcool&&partie.alcool.dore&&Math.random()<1/6,bu:[],don:0,ici:!joueur.tel,total:guessDe(joueur),reste:guessDe(joueur),uses:0,valeur:1,fx:joueur.effets,hap:null,indice:'',essais:[],revoirs:+$('revoirs').value,item:null,roueHap:null,fini:false,pubs:new Set()};
   joueur.effets=[];presse=0;ouvert='';tirerHappening();appliquerEffets();
-  const item=tour.avance=tirer(joueur);                     // préparé pendant que le joueur s'installe
+  const item=tour.avance=prevu&&prevu.item&&prevu.joueur===joueur&&prevu.impose===impose?prevu.item:tirer(joueur);   // celui qui a été annoncé ; préparé pendant que le joueur s'installe
+  if(pretEn&&item!==pretEn) couper();
+  if(item&&item!==pretEn) item.prep=null;
   annoncer(item);
   dessinerScores();cacher(textePret(item));
   $('zonePret').hidden=false;$('zoneReponse').hidden=true;$('zoneVerdict').hidden=true;$('voir').disabled=false;$('voir').focus({preventScroll:true});scrollTo(0,0);
@@ -1328,7 +1356,7 @@ const projeter = async nouveau => {
   let pannes=0,pubs=0;tour.panne='';
   while(true){
     if(nouveau||!tour.item){tour.item=tour.avance||tirer(tour.joueur,tour.theme);tour.avance=null;if(tour.item)annoncer(tour.item);if(!tour.item){enPanne('Il n\'y a plus d\'extrait disponible pour ces thèmes. Ajoutes-en, ou choisis plus de thèmes.');return}}
-    cacher(pubs?'Une pub YouTube passe d\'abord, je prends un autre extrait…':pannes?'Celui-ci ne se lance pas, en voilà un autre…':'L\'extrait se prépare…');
+    cacher(pubs?'Une pub YouTube passe d\'abord, je prends un autre extrait…':pannes?'Celui-ci ne se lance pas, en voilà un autre…':(tour.theme?'Thème : '+UN_THEME[tour.theme]+'\n':'')+'L\'extrait se prépare…');
     try{
       if(salon&&salon.partout){                             // on attend que le passage soit choisi pour l'envoyer à tous
         tour.item.fixe=true;await (tour.item.prep||preparer(tour.item,j));if(j!==jeton)return;partie.vue=derniereVue=Math.max(Date.now(),derniereVue+1);
@@ -1350,38 +1378,32 @@ const projeter = async nouveau => {
 };
 const enPanne = m => {couper();tour.panne=m;cacher(m);$('zoneReponse').hidden=true;$('zonePret').hidden=false;$('voir').disabled=false;tour.item=null};
 const dessinerEssais = () => {
-  const aide=!tour.ici&&enEquipes()&&!!joueurLocal()&&memeCamp(joueurLocal(),tour.joueur);
-  $('attenteTel').hidden=tour.ici;$('aides').hidden=!tour.ici;$('formReponse').hidden=!tour.ici&&!aide;texte('proposer',aide?'Souffler':'Proposer');
-  $('attenteNom').textContent=tour.joueur.nom+(salon&&salon.partout?' répond de son côté':' répond sur son téléphone');
+  const aide=aideLocale();
+  $('attenteTel').hidden=tour.ici;$('aides').hidden=!tour.ici;$('formReponse').hidden=!tour.ici&&!aide;
+  $('attenteNom').textContent=aide?'Ton équipe joue : réponds aussi !':enEquipes()?'Les '+EQUIPES[tour.joueur.eq][0]+(salon&&salon.partout?' répondent de leur côté':' répondent sur leur téléphone'):tour.joueur.nom+(salon&&salon.partout?' répond de son côté':' répond sur son téléphone');
   const total=tour.total, uses=total-tour.reste;
-  montrerSouffle($('souffle'),tour.ici?tour.idees.filter(x=>!tour.essais.some(y=>cle(y)===cle(x.t))):[],proposer);
   $('poincons').innerHTML=Array.from({length:total},(_,i)=>`<li class="${i<uses?'use':''}">${i<uses?'✕':i+1}</li>`).join('');
   $('poincons').setAttribute('aria-label',`${tour.reste} guess restants sur ${total}`);
   $('autre').hidden=tour.essais.length>0;                   // on ne change plus d'extrait après une réponse
   remplir($('essais'),...tour.essais.map(t=>{const s=document.createElement('s');s.textContent=t;return s}));
   $('revoir').textContent=tour.revoirs>0&&tour.revoirs<50?`Revoir l'extrait (${tour.revoirs})`:'Revoir l\'extrait';
 };
-/* Par équipes : les coéquipiers soufflent des titres, mais seul celui dont c'est le tour répond */
-const souffler = (j,texte) => {
-  const t=texte.trim();if(!t||!tour||tour.fini||tour.essais.concat(tour.idees.map(x=>x.t)).some(x=>cle(x)===cle(t))) return;
-  tour.idees=tour.idees.concat({de:j.nom,t}).slice(-3);dessinerEssais();
-};
-const montrerSouffle = (zone,l,proposerTitre) => siChange(zone,l,()=>{zone.hidden=!l.length;remplir(zone,...l.map(x=>bouton(x.de+' souffle : '+x.t,()=>proposerTitre(x.t))))});
-$('formReponse').onsubmit=e=>{e.preventDefault();const v=$('reponse').value, moi=joueurLocal();
-  if(tour&&!tour.ici&&enEquipes()&&moi&&moi!==tour.joueur){if(v.trim()){souffler(moi,v);$('reponse').value='';fermerIdees();flashLocal('Soufflé à '+tour.joueur.nom+'.')}return}
-  proposer(v)};
+/* Par équipes, toute l'équipe peut répondre et partage les guess. Le joueur de cet écran aide-t-il celui dont c'est le tour ? */
+const aideLocale = () => !tour.ici&&enEquipes()&&!!joueurLocal()&&memeCamp(joueurLocal(),tour.joueur);
+$('formReponse').onsubmit=e=>{e.preventDefault();if(tour&&(tour.ici||aideLocale()))proposer($('reponse').value,tour.ici?null:joueurLocal())};
 const fermerIdees = proposerTitres($('reponse'),$('idees'),()=>$('suggestions').value==='1'&&tour&&tour.theme&&!compter('trou')?{items:stock[tour.theme].concat(mes.filter(m=>m.theme===tour.theme)),essais:tour.essais}:null);
 $('repondreIci').onclick=()=>{tour.ici=true;dessinerEssais();viser()};
-const proposer=texte=>{
+const proposer=(texte,auteur,distant)=>{                   // distant : la réponse vient d'un téléphone, on ne touche pas à ce qui s'écrit ici
   if($('proposer').disabled||!tour||tour.fini)return;
+  const qui=auteur||tour.joueur, nom=enEquipes()&&!(tour.ici&&!distant&&!salon)?qui.nom+' : ':'';
   const r=texte.trim();if(!r)return $('message').textContent='Écris un titre avant de proposer.';
-  $('reponse').value='';viser();
-  if(tour.essais.some(x=>cle(x)===cle(r))) return $('message').textContent='Déjà proposé, ça ne compte pas.';
+  if(!distant){$('reponse').value='';viser()}
+  if(tour.essais.some(x=>cle(x)===cle(r))) return $('message').textContent=nom+(nom?'d':'D')+'éjà proposé, ça ne compte pas.';
   tour.reste--;tour.uses++;
-  if(estJuste(r,tour.item)) return conclure(true);
+  if(estJuste(r,tour.item)) return conclure(true,qui);
   tour.essais.push(r);dessinerEssais();
   if(!tour.reste) return conclure(false);
-  $('message').textContent=`Raté, il reste ${tour.reste} guess.`+(tour.indice?' '+tour.indice:'');
+  $('message').textContent=nom+`${nom?'r':'R'}até, il reste ${tour.reste} guess.`+(tour.indice?' '+tour.indice:'');
 };
 /* ───────── Mode Alcool ─────────
    Les gorgées sont comptées pour rappeler de boire de l'eau ; elles ne changent jamais le classement. */
@@ -1482,7 +1504,6 @@ const CARTES = {
   bouclier:   {rare:2,nom:'Bouclier',        quand:'auto',   texte:'Bloque tout seul le prochain coup bas contre toi.'},
   miroir:     {rare:2,nom:'Miroir',          quand:'gorgee',cible:true,alcool:true,texte:'Renvoie tes gorgées à un autre joueur : celles que tu dois boire, ou les prochaines.'},
   quitte:     {rare:2,nom:'Quitte ou double', quand:'gorgee', alcool:true,texte:'Tes gorgées, ou les prochaines, à pile ou face : elles disparaissent ou elles doublent.'},
-  maitre:     {rare:2,vrai:true,nom:'Maître des questions',quand:'libre',texte:'Pendant 1 tour de table, celui qui répond à une de tes questions est puni.'},
   binome:     {rare:3,nom:'Binôme',          cible:true,alcool:true,texte:'Pendant 1 tour de table, un joueur boit chaque fois que tu bois.'},
   serrure:    {rare:3,nom:'Trou de serrure', cible:true,     texte:'Un joueur verra son prochain extrait par un petit trou qui bouge.'},
   theme:      {rare:2,nom:'Hors sujet',      cible:true,     texte:'Impose à un joueur un thème qu\'il n\'a pas choisi, à son prochain tour.'},
@@ -1503,7 +1524,7 @@ const poserMalus = (q,f) => {
   (q===tour.joueur&&phase()==='pret'?tour.fx:q.effets).push(f);return q.nom+' : '+NOMS_FX[f];
 };
 const malusAuHasard = q => {const l=MALUS.filter(f=>!q.effets.includes(f));return poserMalus(q,hasard(l.length?l:MALUS))};
-const MOMENT = {auto:'Se déclenche tout seul',gorgee:'À jouer quand tu veux',libre:'Pas maintenant : une règle est déjà en cours'};
+const MOMENT = {auto:'Se déclenche tout seul',gorgee:'À jouer quand tu veux'};
 const MAIN_MAX = 3;
 const flash = t => {partie.flashs=partie.flashs.filter(f=>montre()-f.t<6000).concat({t:montre()+partie.flashs.length/100,x:t}).slice(-3)};
 const pese = (l,poids) => {let x=Math.random()*l.reduce((s,q)=>s+poids(q),0);for(const q of l)if((x-=poids(q))<0)return q;return l[l.length-1]};
@@ -1530,7 +1551,6 @@ const appliquerEffets = () => {
 const peutJouer = (j,c) => {
   const p=phase(), x=CARTES[c];
   if(p==='fin') return false;
-  if(c==='maitre'&&partie.regle) return false;             // une seule règle à la fois
   return x.quand!=='auto';
 };
 const jouerCarte = (j,c,k) => {
@@ -1558,7 +1578,6 @@ const jouerCarte = (j,c,k) => {
     if(c==='croche'){const n=Math.min(1,v.points);v.points-=n;j.points+=n;flash(n?j.nom+' vole 1 point à '+v.nom+' !':v.nom+' n\'a aucun point à voler.');dessinerScores()}
     if(c==='vaudou'){j.poupee={i:partie.joueurs.indexOf(v),fin:partie.n+ordre().length};flash(j.nom+' a une poupée vaudou '+de(v.nom)+' : '+v.nom+' boira à sa place pendant 1 tour de table.')}
     if(c==='binome'){j.binome={i:partie.joueurs.indexOf(v),fin:partie.n+ordre().length};flash(v.nom+' devient le binôme '+de(j.nom)+' : '+v.nom+' boira pareil pendant 1 tour de table.')}
-    if(c==='maitre'){regleQuestions(j,1)}
     if(c==='vol'){if(!v.main.length)flash('Quelqu\'un fouille '+v.nom+'… qui n\'a aucune carte.');else{const [z]=v.main.splice(Math.floor(Math.random()*v.main.length),1);j.main.push(z);flash('Quelqu\'un vole une carte à '+v.nom+' !')}}
     if(c==='intouchable'){v.intouchable=partie.n+ordre().length;flash(v.nom+' est intouchable pendant 1 tour de table.')}
     if(c==='immu'){v.immu+=3;flash(v.nom+' est immunisé contre 3 gorgées.')}
@@ -1573,14 +1592,9 @@ const jouerCarte = (j,c,k) => {
 const DEFIS = ['pierre-feuille-ciseaux','duel de regards, le premier qui rit a perdu','imitez un animal, les autres votent','tenez sur un pied le plus longtemps possible','citez chacun votre tour un film, le premier qui sèche a perdu'];
 const INTERDITS = ['Interdit de dire « oui »','Interdit de dire « non »','Interdit de prononcer un prénom','Tout le monde se vouvoie','Interdit de montrer du doigt','Il faut chuchoter','Interdit de dire « film », « série » ou « anime »','Interdit de se toucher le visage','Il faut lever la main avant de parler'];
 const GAGES = ['raconte une blague','fais un compliment à chaque joueur','parle comme un présentateur de journal télé jusqu\'à la fin de ton tour','fredonne un générique, les autres doivent le trouver','fais ta meilleure voix de bande-annonce','imite un joueur jusqu\'à ce qu\'on le reconnaisse'];
-const JAMAIS = ['pleuré devant un dessin animé','regardé une série entière en un week-end','dormi au cinéma','spoilé quelqu\'un exprès','fait semblant d\'avoir vu un film','chanté un générique dans la rue','regardé un film juste pour un acteur','relancé une série que je connais par cœur','arrêté un film au bout de 10 minutes','confondu deux acteurs',
-  'regardé un film en accéléré','lu la fin d\'une histoire avant le début','regardé un épisode en cachette sans attendre les autres','passé plus de temps à choisir un film qu\'à le regarder','crié devant un film d\'horreur','regardé un film d\'horreur derrière un coussin','appris une réplique de film par cœur','imité un personnage devant un miroir','essayé de faire un Kamé Hamé Ha','couru comme Naruto','regardé un Disney tout seul à l\'âge adulte','dit que le livre était mieux sans l\'avoir lu','détesté un film que tout le monde adore','regardé le même film plus de cinq fois','fini une série juste pour savoir la fin','quitté une salle de cinéma avant la fin','ramené à manger en cachette au cinéma','passé une nuit blanche sur une série','cherché le nom d\'un acteur en plein film','regardé mon téléphone pendant tout un film'];
-let piocheJamais = [];                                      // une phrase ne revient pas tant que toutes ne sont pas sorties
-const phraseJamais = () => {if(!piocheJamais.length)piocheJamais=melange([...JAMAIS]);return piocheJamais.pop()};
 const RAPIDES = ['Pouce sur la table !','Le sol est de la lave, pieds en l\'air !','Main sur la tête !','Tout le monde debout !','Touchez du bois !'];
 const CITER = ['une série','un méchant de film','un Disney','un anime','un acteur ou une actrice','un super-héros','un film avec un chiffre dans le titre','un personnage de manga'];
 const LEPLUS = ['s\'endort le premier devant un film','spoile tout le monde','pleure devant un dessin animé','triche le plus à ce jeu','ferait le meilleur méchant de film','mourrait en premier dans un film d\'horreur','connaît le plus de génériques'];
-const regleQuestions = (v,tours) => {partie.regle={texte:'Ne réponds à aucune question '+de(v.nom)+'.',fin:partie.n+tours*ordre().length};flash(v.nom+' est Maître des questions : ne lui réponds plus !')};
 const ensemble = () => !(salon&&salon.partout);            // « sans télé », on n'est pas forcément dans la même pièce
 const designer = h => {h.choix=[...partie.joueurs];h.qui=tour.joueur;h.suite=v=>{h.fait=punir(v)}};
 /* Les jeux où plusieurs répondent en même temps, chacun sur son appareil. q.fin(rep) donne le résultat, ou '' pour recommencer. */
@@ -1606,9 +1620,6 @@ const HAPPENINGS = [
   {rare:1,nom:'Réflexe',ton:0,aide:'le dernier à appuyer sur son téléphone est puni',multi:true,si:appareils,fait:h=>{
     h.texte='Dès que le bouton apparaît sur ton écran, appuie ! Le dernier '+puni()+'.';
     lancerTous(h,presents(),['Appuie !'],13,rep=>{const q=h.tous.qui, l=melange([...q]).sort((a,b)=>(rep.has(a)?rep.get(a).ms:1e9)-(rep.has(b)?rep.get(b).ms:1e9));return(rep.has(l[0])?l[0].nom+' est le plus rapide ('+(rep.get(l[0]).ms/1000).toFixed(2).replace('.',',')+' s). ':'')+'Le dernier : '+punir(l[l.length-1])},{apres:1500+Math.random()*3500})}},
-  {rare:1,nom:'Je n\'ai jamais',ton:0,aide:'chacun avoue sur son téléphone, ceux qui l\'ont fait boivent 1 gorgée',alcool:true,multi:true,si:appareils,fait:h=>{
-    h.texte='Je n\'ai jamais '+phraseJamais()+'. Et toi ? Ceux qui l\'ont fait boivent 1 gorgée.';
-    lancerTous(h,presents(),['Ça m\'est arrivé','Jamais'],25,rep=>{const l=[...rep].filter(x=>x[1].c===0).map(x=>x[0]);l.forEach(j=>verser(j,1,'fete'));return l.length?noms(l)+(l.length>1?' avouent et boivent':' avoue et boit')+' 1 gorgée.':'Personne n\'avoue. On fait semblant d\'y croire.'})}},
   {rare:2,nom:'Tribunal',ton:-1,aide:'vote secret sur les téléphones, le plus désigné est puni',multi:true,si:()=>appareils()&&presents().length>2,fait:h=>{
     const l=presents();h.texte='Qui '+hasard(LEPLUS)+' ? Vote en secret sur ton téléphone : le plus désigné '+puni()+'.';
     lancerTous(h,l,l.map(j=>j.nom),30,rep=>{const v=l.map((_,i)=>[...rep.values()].filter(x=>x.c===i).length), max=Math.max(...v);if(!max) return'Personne n\'a voté : tout le monde s\'en sort.';
@@ -1634,13 +1645,11 @@ const HAPPENINGS = [
     const tenir=()=>{const q=h.tous;q.cibles=l.filter(j=>j!==lui);q.qui=[lui];q.choix=q.cibles.map(j=>j.nom);q.rep=new Map();h.texte=lui.nom+' a la patate chaude ! Passe-la avant qu\'elle explose. Celui qui la tient '+puni()+'.'};
     lancerTous(h,[],[],12+Math.random()*10,()=>'Boum ! '+lui.nom+' tenait la patate. '+punir(lui),{passe:c=>{lui=h.tous.cibles[c];h.tous.passes++;tenir()}});tenir()}},
   {rare:1,vrai:true,nom:'Le dernier !',ton:0,aide:'le dernier à faire le geste est puni',multi:true,si:ensemble,fait:h=>{h.texte=hasard(RAPIDES)+' Le dernier '+puni()+'. '+tour.joueur.nom+' dit qui c\'est.';designer(h)}},
-  {rare:1,vrai:true,nom:'Je n\'ai jamais',ton:0,aide:'ceux qui l\'ont déjà fait boivent 1 gorgée',alcool:true,multi:true,fait:h=>{h.texte='Je n\'ai jamais '+phraseJamais()+'. Ceux qui l\'ont déjà fait boivent 1 gorgée.'}},
   {rare:1,nom:'Plus ou moins',ton:0,aide:'devine si la prochaine carte est plus haute ou plus basse',multi:true,fait:h=>{
     const a=3+Math.floor(Math.random()*7), nomC=n=>n===1?'l\'as':n>10?['le valet','la dame','le roi'][n-11]:'le '+n;let b=a;while(b===a)b=1+Math.floor(Math.random()*13);
     h.texte=tour.joueur.nom+', la carte est '+nomC(a)+'. La prochaine sera plus haute ou plus basse ?';h.choix=['Plus haute','Plus basse'];h.qui=tour.joueur;
     h.suite=c=>{const ok=(c==='Plus haute')===b>a;h.fait='C\'est '+nomC(b)+' ! '+(ok?'Bien vu. ':'Perdu. ')+punir(ok?hasard(autres()):tour.joueur)}}},
   {rare:2,vrai:true,nom:'Chacun son tour',ton:0,aide:'on cite à tour de rôle, le premier qui sèche est puni',multi:true,fait:h=>{h.texte='Chacun cite '+hasard(CITER)+', à tour de rôle, en partant '+de(tour.joueur.nom)+'. Le premier qui sèche '+puni()+'.';designer(h)}},
-  {rare:2,vrai:true,nom:'Maître des questions',ton:0,aide:'celui qui répond à ses questions est puni',multi:true,si:()=>!partie.regle,fait:h=>{const v=hasard(presents());regleQuestions(v,2);h.texte='Pendant 2 tours de table, celui qui répond à une question '+de(v.nom)+' '+(partie.alcool?'boit 1 gorgée':'perd 1 point')+' : dénonce-le avec le bouton « Craqué ! ».'}},
   {rare:1,vrai:true,nom:'Barman',ton:0,aide:'un joueur fait le service',alcool:true,multi:true,si:()=>ensemble()&&!partie.regle,fait:h=>{const v=hasard(presents());partie.regle={texte:v.nom+' sert à boire à tout le monde.',fin:partie.n+ordre().length};h.texte=v.nom+' fait le service pendant 1 tour de table. S\'il laisse un verre vide : bouton « Craqué ! ».'}},
   {rare:2,nom:'Binômes',ton:-1,aide:'deux joueurs liés : quand l\'un boit, l\'autre aussi',alcool:true,multi:true,si:()=>partie.joueurs.length>2,fait:h=>{const l=melange([...presents()]), a=l[0], b=l.find(j=>!memeCamp(j,a))||l[1]||partie.joueurs.find(j=>j!==a), fin=partie.n+ordre().length;a.binome={i:partie.joueurs.indexOf(b),fin};b.binome={i:partie.joueurs.indexOf(a),fin};h.texte=a.nom+' et '+b.nom+' sont liés pendant 1 tour de table : quand l\'un boit, l\'autre aussi.'}},
   {rare:1,vrai:true,nom:'Gage',ton:0,aide:'un joueur au hasard a un gage, sinon il est puni',fait:h=>{
@@ -1686,7 +1695,7 @@ const tirerHappening = () => {                              // la roue des happe
 };
 const vueRoueHap = () => {const q=tour.roueHap;return q&&phase()==='pret'?{cle:q.cle,cases:q.cases.map(x=>[x.nom,x.ton,x.poids,x.rare]),etat:q.etat,index:q.index,texte:'',titre:'La roue des happenings'}:null};
 const choisirHap = i => {const q=tour.hap,c=q&&q.choix[i];if(!c||q.fait)return;q.suite(c);q.finT=montre();q.choix=[];appliquerEffets();dessinerScores();dessinerFete()};
-const hapAttend = () => {const q=tour.hap;return!!q&&!q.fait&&(!!q.tous||(q.choix.length>0&&montre()-q.t<60000))};   // l'extrait attend la réponse, une minute au plus
+const hapAttend = () => {const q=tour.hap;return!!q&&(q.fait?montre()-q.finT<1500:!!q.tous||(q.choix.length>0&&montre()-q.t<60000))};   // l'extrait attend la réponse, une minute au plus
 /* Règle interdite : n'importe qui peut dénoncer celui qui craque */
 let dernierCraque=-1e9;
 const craquer = i => {
@@ -1728,8 +1737,10 @@ const gererCouche = (zone,fermer,l,redessiner) => {
   for(const e of zone.children){const m=!!q&&(e.id===q.id||(e===fermer&&!!q.f));if(e.classList.contains('montre')!==m)e.classList.toggle('montre',m)}
   if(!q||!q.f) return;
   if(fermer.textContent!==q.f) fermer.textContent=q.f;
-  fermer.onclick=()=>{if(q.libre)ouvert='';else zone._vus={...zone._vus,[q.id]:q.cle};redessiner()};
+  fermer.onclick=()=>{if(q.libre)ouvert='';else zone._vus={...zone._vus,[q.id]:q.cle};if(q.faire)q.faire();redessiner()};
 };
+/* Le bouton sous un happening : celui dont c'est le tour lance son extrait directement, les autres ferment */
+const suiteHap = (q,aLui,lancer) => q.choix.length||q.pret?{f:''}:aLui?{f:'Prêt, lancer l\'extrait',faire:lancer}:{f:'Continuer'};
 const PANNEAUX = {tableau:['tableau','tTableau'],cartes:['mainCartes','tMain'],accuser:['accuser','tAccuser'],menu:['menu','tMenu'],retirer:['retrait','tRetrait']};
 const panneau = tel => ouvert?{id:PANNEAUX[ouvert][tel],libre:true,cle:'ouvert',f:'Fermer'}:null;
 const plein = oui => {const c=document.documentElement.classList;if(c.contains('plein')!==oui)c.toggle('plein',oui)};
@@ -1739,7 +1750,7 @@ const regarder = oui => {const c=document.documentElement.classList;if(c.contain
 const ajuster = n => {
   const s=$('salle'), z=s.parentNode.id==='gauche'?$('jeu'):$('tJeu');
   if(champEcrit&&!champEcrit.offsetWidth) finirEcrit();
-  if(!document.documentElement.classList.contains('plein')||!s.offsetWidth||champEcrit) return;
+  if(!document.documentElement.classList.contains('plein')||champEcrit) return;
   const cle=[n===undefined?cleAjuste.split('/')[0]:n,innerWidth,innerHeight,document.documentElement.className].join('/'), direct=z.querySelector('.direct');
   if(cle!==cleAjuste){cleAjuste=cle;s.style.maxWidth='';direct.classList.remove('tasse')}
   for(let k=0;k<4;k++){const trop=z.scrollHeight-z.clientHeight;if(trop<2) return;if(s.offsetWidth<=130){direct.classList.add('tasse');return}s.style.maxWidth=Math.max(130,s.offsetWidth-Math.ceil((trop+1)*1.78))+'px'}
@@ -1752,7 +1763,7 @@ const montrerDon = (zone,titre,l,agir) => siChange(zone,[titre,l],()=>{   // cho
 /* ───────── Roue de la chance : on ne choisit rien, elle décide ─────────
    rare : 1 commune … 4 légendaire ; plus c'est rare, plus la part est fine et l'effet fort. ton : 1 bonne case, 0 neutre, -1 mauvaise. */
 const autres = () => {const l=presents().filter(j=>!memeCamp(j,tour.joueur));return l.length?l:partie.joueurs.filter(j=>!memeCamp(j,tour.joueur))};   // par équipes : seulement les adversaires
-const suivantJ = () => {const o=ordre(),k=partie.place+1;return partie.joueurs[k<o.length?o[k]:ordre(partie.manche+1)[0]]};
+const suivantJ = () => trouverTour(partie.place+1,partie.manche).joueur;
 const J = () => tour.joueur;
 const paye = () => tour.du?' Et '+perdre(tour.du).map(dire).join(' '):'';
 const puni = () => partie.alcool?'boit 2 gorgées':'perd 1 point';
@@ -1769,7 +1780,7 @@ const ROUE_GAGNE = [
   {rare:2,nom:'Bâillon',ton:1,aide:'le joueur suivant n\'aura qu\'un guess',multi:true,fait:()=>'Chut ! '+poserMalus(suivantJ(),'baillon')+'.'},
   {rare:2,vrai:true,nom:'Ta règle',ton:1,aide:'le gagnant invente une règle pour 1 tour de table',multi:true,si:()=>!partie.regle,fait:()=>{partie.regle={texte:'celle que '+J().nom+' a inventée.',fin:partie.n+1+ordre().length};return J().nom+' invente une règle et la dit tout haut. Celui qui craque est puni.'}},
   {rare:2,nom:'Copains de verre',ton:0,aide:'le gagnant et un joueur au hasard boivent 2 gorgées',alcool:true,multi:true,fait:()=>'Santé les copains. '+dire(verser(J(),2,'fete'))+' '+dire(verser(hasard(autres()),2,'fete'))},
-  {rare:2,nom:'Point annulé',ton:-1,aide:'le point gagné disparaît',alcool:false,fait:()=>{J().points=Math.max(0,J().points-tour.valeur);return'Trop facile : le point est annulé.'}},
+  {rare:2,nom:'Point annulé',ton:-1,aide:'le point gagné disparaît',alcool:false,fait:()=>{const g=tour.heros||J();g.points=Math.max(0,g.points-tour.valeur);return'Trop facile : le point est annulé.'}},
   {rare:3,nom:'Tu offres 4',ton:1,aide:'donne 4 gorgées à un joueur',alcool:true,multi:true,fait:()=>{tour.don=4;return J().nom+' offre 4 gorgées à qui il veut.'}},
   {rare:3,nom:'Sabotage total',ton:1,aide:'un coup bas au hasard pour tous les autres',multi:true,fait:()=>'Tout le monde y passe ! '+autres().map(malusAuHasard).join(', ')+'.'},
   {rare:3,nom:'Immunité',ton:1,aide:'échappe à ses 3 prochaines gorgées',alcool:true,fait:()=>{J().immu+=3;return J().nom+' échappera à ses 3 prochaines gorgées.'}},
@@ -1911,6 +1922,7 @@ const joueurLocal = () => {const l=partie.joueurs.filter(j=>!j.tel);return l.len
 const dessinerFete = () => {
   if(!partie||!tour||!visible('jeu')){montrerFlash([]);return}
   if(tour.hap&&tour.hap.tous&&!tour.hap.fait&&montre()-tour.hap.tous.t>tour.hap.tous.duree) finirTous();
+  preparerSuite();
   const tele=document.body.className==='tele', vr0=vueRoue(), q0=vueHap(), ici=joueurLocal(), tous=q0&&q0.tous, vite=(t,d)=>montre()-t<d;
   const vr=tele&&vr0&&(vr0.etat==='attente'||(vr0.etat==='fini'&&!vite(tour.roue.finT,8000)))?null:vr0;   // sur la télé, la roue passe devant l'image puis la laisse revenir
   let q=vuePour(q0,ici?partie.joueurs.indexOf(ici):-1,i=>partie.joueurs[i].nom,()=>dessinerFete());
@@ -1921,15 +1933,17 @@ const dessinerFete = () => {
   montrerTableau($('tableau'),ouvert==='tableau'||tele?scoresDe():null);
   if(tele){$('scores').hidden=true;$('scene').hidden=!vueRoueHap()&&!vr&&!q;const t=vr0&&vr0.etat==='fini'?vr0.texte:'';$('resultatRoue').hidden=!t;texte('resultatRoue',t)}
   else{montrerTableau($('direct'),scoresDe());$('voirTableau').hidden=!$('direct')._coupe&&!$('direct').classList.contains('tasse');regarder(phase()==='extrait')}
-  montrerRoue($('roueTele'),!tele&&vr&&vr.etat==='attente'?null:vr,null,tour.joueur.nom+' tourne la roue sur son téléphone…');$('suivant').disabled=(!!tour.roue&&tour.roue.etat!=='fini')||!!tour.don;
-  const ailleurs=!!tour.joueur.tel&&!tour.ici, nom=tour.joueur.nom, parti=absent(tour.joueur);
+  montrerRoue($('roueTele'),!tele&&vr&&vr.etat==='attente'?null:vr,null,tour.joueur.nom+' tourne la roue sur son téléphone…');
+  const ailleurs=!!tour.joueur.tel&&!tour.ici, nom=tour.joueur.nom, s=suite(), lui=attendu(), parti=absent(lui), luiAilleurs=!!lui.tel&&!(lui===tour.joueur&&tour.ici&&(!s||s.fin));
   const aTourner=!!tour.roue&&tour.roue.etat==='attente';
-  $('voir').hidden=ailleurs;$('suivant').hidden=ailleurs||aTourner;$('tourner').hidden=ailleurs||!aTourner;   // c'est à lui d'appuyer, sur son téléphone
+  $('voir').hidden=ailleurs;$('suivant').hidden=luiAilleurs||aTourner;$('suivant').disabled=!s||enSuspens()||repit();texte('suivant',s&&s.fin?'Voir le classement':'Prêt, lancer l\'extrait');$('tourner').hidden=ailleurs||!aTourner;   // c'est à lui d'appuyer, sur son téléphone
   $('accepter').style.display=salon&&partie.joueurs.length>1&&(!ailleurs||(ici&&memeCamp(ici,tour.joueur)))?'none':'';   // ce sont les autres qui accordent le point
-  $('repondreIci').hidden=!parti;$('sauter').hidden=!ailleurs||!parti;texte('sauter','Passer le tour '+de(nom));
-  const attend=parti?nom+' ne répond plus : un autre joueur peut passer son tour.':'';
+  $('repondreIci').hidden=!absent(tour.joueur);$('sauter').hidden=!luiAilleurs||!parti;texte('sauter','Passer le tour '+de(lui.nom));
+  const attend=parti?lui.nom+' ne répond plus : un autre joueur peut passer son tour.':'';
   $('attentePret').hidden=!ailleurs||(!parti&&!!tour.roueHap);texte('attentePret',attend||(hapAttend()?(tour.hap.tous?(tour.hap.tous.qui.length>2?'Tout le monde répond':noms(tour.hap.tous.qui)+(tour.hap.tous.qui.length>1?' répondent':' répond')):tour.hap.qui&&tour.hap.qui.tel?tour.hap.qui.nom+' répond':'On répond')+' sur son téléphone':nom+' lance l\'extrait sur son téléphone'));
-  $('attenteSuite').hidden=!ailleurs;texte('attenteSuite',attend||(aTourner?nom+' va tourner la roue…':tour.roue&&tour.roue.etat!=='fini'?'':tour.don?nom+' choisit qui va boire…':nom+' passe au joueur suivant sur son téléphone'));
+  const apres=!s||enSuspens()?'':s.fin?(ailleurs?nom+' affiche le classement sur son téléphone':''):(partie.joueurs.length>1?'Ensuite : '+s.joueur.nom+' · ':'Ensuite, ')+(s.item?'Thème : '+UN_THEME[s.item.theme]:'');
+  const quoi=attend||(!ailleurs&&enSuspens()?'':aTourner?nom+' va tourner la roue…':tour.roue&&tour.roue.etat!=='fini'?'':tour.don?nom+' choisit qui va boire…':apres);
+  $('attenteSuite').hidden=!quoi;texte('attenteSuite',quoi);
   $('pot').hidden=!partie.alcool||!partie.pot;texte('pot','Cagnotte : '+gorgees(partie.pot)+' pour le perdant');
   $('regle').hidden=!partie.regle;texte('regle',partie.regle?'Règle du moment : '+partie.regle.texte:'');
   const j=joueurLocal();montrerMain($('mainCartes'),j?mainDe(j):[],j?ciblesDe(j):[],(c,k)=>jouerCarte(j,c,k),j&&!salon?'Les cartes '+de(j.nom):'');
@@ -1950,7 +1964,7 @@ const dessinerFete = () => {
       panneau(0),
       vr&&vr.etat==='fini'&&{id:'roueTele',cle:vr.cle,f:'Continuer'},
       choix.length&&{id:'don',cle:pid+':don'+partie.n,f:''},
-      q&&{id:'happening',cle:pid+':h'+partie.n+(q.fait?'f':''),f:q.choix.length||q.pret?'':'Continuer'}],dessinerFete);
+      q&&{id:'happening',cle:pid+':h'+partie.n+(q.fait?'f':''),...suiteHap(q,!ailleurs&&!$('voir').disabled,()=>$('voir').click())}],dessinerFete);
     ajuster(partie.n);
   }
   $('sobre').hidden=!partie.alcool||!j;if(j)texte('sobre',(salon?'Je':j.nom)+(j.sobre?' repren'+(salon?'ds':'d')+' l\'alcool':' passe au sans alcool'));
@@ -1970,18 +1984,18 @@ const aideFete = () => {
 };
 aideFete();
 
-const conclure = trouve => {
-  tour.fini=true;couper();fermerIdees();
-  const {item,joueur,uses}=tour;effets([]);
-  if(trouve){joueur.points+=tour.valeur;joueur.utilises+=uses;partie.trouves++}
+const conclure = (trouve,auteur) => {
+  tour.fini=true;tour.finT=montre();couper();fermerIdees();
+  const {item,joueur,uses}=tour, heros=tour.heros=auteur||joueur;effets([]);   // par équipes, le point va à celui qui a trouvé
+  if(trouve){heros.points+=tour.valeur;heros.utilises+=uses;partie.trouves++}
   $('boisson').hidden=true;tour.potAvant=partie.pot;tour.aRoue=Math.random()*100<partie.roue;cloturer(trouve);
   $('zoneReponse').hidden=true;$('zoneVerdict').hidden=false;$('reponse').value='';$('message').textContent='';
-  $('etat').textContent=trouve?`Trouvé en ${uses} guess, +${tour.valeur} point${tour.valeur>1?'s':''}`:'Pas trouvé';$('etat').className='etat'+(trouve?' ok':'');
+  $('etat').textContent=trouve?`Trouvé${heros!==joueur?' par '+heros.nom:''} en ${uses} guess, +${tour.valeur} point${tour.valeur>1?'s':''}`:'Pas trouvé';$('etat').className='etat'+(trouve?' ok':'');
   $('solution').textContent=item.titre;$('solution').className=item.titre.length>24?'long':'';$('detail').textContent=UN_THEME[item.theme]+(item.autre?' · '+item.autre:'');
   $('accepter').hidden=trouve||!tour.essais.length;
-  $('suivant').textContent=!partie.alcool&&partie.manche+1>=partie.manches&&partie.place+1>=ordre().length?'Voir le classement':partie.joueurs.length>1?'Joueur suivant':'Extrait suivant';
-  enseigne(trouve?'Bien joué '+joueur.nom+' !':'C\'était…',trouve?'':'Dommage '+joueur.nom+', au prochain extrait.');
-  dessinerScores();devoiler(item);dessinerFete();$('suivant').focus({preventScroll:true});
+  enseigne(trouve?'Bien joué '+heros.nom+' !':'C\'était…',trouve?'':'Dommage '+joueur.nom+', au prochain extrait.');
+  dessinerScores();devoiler(item);dessinerFete();
+  const t=tour;setTimeout(()=>{if(tour!==t||phase()!=='verdict')return;dessinerFete();if(!$('suivant').disabled&&!$('suivant').hidden)$('suivant').focus({preventScroll:true})},3050);
 };
 const finir = () => {
   couper();erreur('');ecrire('reprise',null);try{sessionStorage.removeItem('bt2s.mode')}catch{}
@@ -2004,12 +2018,17 @@ $('revoir').onclick=()=>{if(tour.revoirs<=0)return;tour.revoirs--;projeter(false
 $('autre').onclick=()=>projeter(true);
 $('passer').onclick=()=>conclure(false);
 $('accepter').onclick=()=>{tour.joueur.points+=tour.valeur;tour.joueur.utilises+=tour.uses;partie.trouves++;cloturer(true);dessinerFete();enseigne('Bien joué '+tour.joueur.nom+' !','');$('etat').textContent='Point accordé';$('etat').className='etat ok';$('accepter').hidden=true;dessinerScores()};
-$('suivant').onclick=()=>{if(tour.don||(tour.roue&&tour.roue.etat!=='fini'))return;partie.n++;partie.place++;nouveauTour()};
+$('suivant').onclick=()=>{                                 // le joueur d'après est prêt : on enchaîne sur son extrait, sauf si un happening tombe
+  if(phase()!=='verdict'||enSuspens()||repit()) return;
+  partie.n++;partie.place++;nouveauTour();
+  if(visible('jeu')&&!tour.roueHap&&!absent(tour.joueur)) projeter(true);
+};
 /* Un joueur dont le téléphone ne répond plus ne bloque pas la partie : les autres peuvent passer son tour */
 const absent = (j,delai=12000) => !!salon&&!!j.tel&&montre()-(salon.presents[j.tel]===undefined?-1e9:salon.presents[j.tel])>delai;
 const presents = () => {const l=partie.joueurs.filter(j=>!j.parti&&!absent(j));return l.length?l:partie.joueurs};
 const sauter = force => {
-  if(!absent(tour.joueur)) return;
+  const q=force===true?tour.joueur:attendu();if(!absent(q)) return;
+  if(phase()==='verdict'&&!enSuspens()&&!suite().fin){q.parti=true;dessinerFete();return}   // le joueur d'après n'est pas là : on propose au suivant
   if(force===true){if(tour.du&&((tour.roue&&tour.roue.etat!=='fini')||tour.refile))partie.pot=tour.potAvant}
   else{
     if(tour.roue&&tour.roue.etat!=='fini') return tournerRoue();
@@ -2081,7 +2100,7 @@ const relier=async(code,moi,autre,recevoir)=>{             // renvoie {envoyer, 
 let salon=null;
 const phase=()=>visible('accueil')?($('lancer').disabled?'charge':'salon'):visible('fin')?'fin':visible('zoneVerdict')?'verdict':visible('zonePret')?'pret':$('proposer').disabled?'extrait':'reponse';
 const etatTele=()=>{
-  const p=phase(), e={p,partout:salon.partout,seance:salon.seance,attendus:enAttente(),meneur:meneur(),absent:p!=='salon'&&p!=='charge'&&p!=='fin'&&absent(tour.joueur),regles:[DUREE,GUESS_BASE,GUESS_PAR_THEME],vus:salon.vus,exclus:[...salon.exclus],alerte:p==='salon'||p==='fin'?$('erreurAccueil').textContent:''};
+  const p=phase(), e={p,partout:salon.partout,seance:salon.seance,attendus:enAttente(),meneur:meneur(),absent:p!=='salon'&&p!=='charge'&&p!=='fin'&&absent(attendu()),regles:[DUREE,GUESS_BASE,GUESS_PAR_THEME],vus:salon.vus,exclus:[...salon.exclus],alerte:p==='salon'||p==='fin'?$('erreurAccueil').textContent:''};
   if(p==='salon'){const g=partieGardee();if(g&&g.mode==='tele'&&!salon.partout)e.reprise=g.joueurs.map(j=>j.nom+' '+j.points).join(', ')}
   e.alcool=$('alcool').value==='1';if(!salon.partout&&(p==='salon'||p==='fin')) e.reglages=lireReglages();
   if(p==='salon'||p==='charge'||p==='fin'){e.equipes=nbEq();if(e.equipes)e.eqs=joueurs.map(j=>[j.tel||'',j.eq])}else e.equipes=partie.equipes;
@@ -2089,7 +2108,7 @@ const etatTele=()=>{
   else{
     e.joueurs=partie.joueurs.map(j=>({id:j.tel||'',nom:j.nom,points:j.points,eq:j.eq,cartes:nbCartes(j),gorgees:partie.alcool?j.gorgees:undefined,parti:j.parti||undefined}));
     if(p==='fin') Object.assign(e,{classement:partie.classement,classementEq:partie.classementEq,fin:[$('titre').textContent,partie.classementEq?$('sous').textContent:'']});
-    else{e.pid=partie.id||'';e.n=partie.n;e.actif=partie.joueurs.indexOf(tour.joueur);e.sous=visible('zoneVerdict')?'':$('sous').textContent;if($('suggestions').value==='1'&&tour.theme&&!compter('trou')){e.theme=tour.theme;e.perso=mes.filter(m=>m.theme===tour.theme).map(m=>m.titre).slice(0,60)}e.total=tour.total;e.reste=tour.reste;e.essais=tour.essais;e.idees=tour.idees.filter(x=>!tour.essais.some(y=>cle(y)===cle(x.t)));e.message=$('message').textContent;
+    else{e.pid=partie.id||'';e.n=partie.n;e.actif=partie.joueurs.indexOf(tour.joueur);e.sous=visible('zoneVerdict')?'':$('sous').textContent;if($('suggestions').value==='1'&&tour.theme&&!compter('trou')){e.theme=tour.theme;e.perso=mes.filter(m=>m.theme===tour.theme).map(m=>m.titre).slice(0,60)}e.total=tour.total;e.reste=tour.reste;e.essais=tour.essais;e.attendu=partie.joueurs.indexOf(attendu());e.genre=tour.theme?UN_THEME[tour.theme]:'';e.message=$('message').textContent;
       e.revoir=+$('revoirs').value?tour.revoirs:-1;e.autre=!tour.essais.length;if(p==='pret')e.alerte=tour.panne||'';if(salon.bloques&&Object.keys(salon.bloques).length)e.bloques=salon.bloques}
     if(p!=='fin'){
       const it=tour.item||tour.avance;
@@ -2099,13 +2118,15 @@ const etatTele=()=>{
       e.regle=partie.regle?partie.regle.texte:'';e.flash=partie.flashs.filter(f=>montre()-f.t<6000);
       if(salon.partout){                                    // chacun lit l'extrait chez lui, au même passage
         e.fois=FOIS;e.fx=visuels();e.son=$('son').value;e.vue=partie.vue;e.annonce=$('compte').className==='mots'&&p==='pret'?$('compte').textContent:'';
-        if(it&&it.pret) e.ext=it.video?{id:it.id,video:it.video,debut:it.debut}:{id:it.id,image:it.image,zone:it.zone};
+        const envoi=q=>q&&(q.pret||(q.video&&q.fixe&&q.debut!==undefined))?q.video?{id:q.id,video:q.video,debut:q.debut}:{id:q.id,image:q.image,zone:q.zone}:undefined;
+        e.ext=envoi(it);const s=suite();if(s&&s.lance)e.extSuite=envoi(s.item);
       }
     }
-    if(p==='verdict') Object.assign(e,{etat:$('etat').textContent,ok:$('etat').classList.contains('ok'),solution:$('solution').textContent,detail:$('detail').textContent,boire:partie.alcool?lignesBoisson():[],don:tour.don,choix:choixBoisson(),accepter:visible('accepter'),suivant:$('suivant').textContent});
+    if(p==='verdict') Object.assign(e,{etat:$('etat').textContent,ok:$('etat').classList.contains('ok'),solution:$('solution').textContent,detail:$('detail').textContent,boire:partie.alcool?lignesBoisson():[],don:tour.don,choix:choixBoisson(),accepter:visible('accepter'),suite:suitePour()});
   }
   return e;
 };
+const suitePour=()=>{const s=suite();return{fin:!!s.fin,theme:s.item?UN_THEME[s.item.theme]:'',pret:!enSuspens()&&!repit()}};
 /* Le meneur : le premier joueur arrivé et encore là. Il règle et lance la partie depuis son téléphone. Sans télé, c'est la page qui a créé la partie. */
 const meneur=()=>{if(salon.partout)return'';const j=joueurs.find(x=>x.tel&&!absent(x));return j?j.tel:''};
 const CHOIX=['revoirs','son','suggestions','equipes','defis','alcool','dore','tournee'];
@@ -2184,14 +2205,13 @@ const recevoirTele=m=>{
   if(m.a==='sobre'){if(auteur){auteur.sobre=!auteur.sobre;if(auteur.sobre)flash(auteur.nom+' passe au sans alcool et continue de jouer.')}return}
   if(m.a==='stop'){if(auteur&&(partie.alcool||id===meneur()))finir();return}
   if(m.a==='roue'){if(p==='verdict'&&auteur===tour.joueur)tournerRoue();return}
-  if(m.a==='sauter'){if(auteur&&auteur!==tour.joueur)sauter();return}
-  if(p==='verdict'){if(m.a==='suivant'&&auteur===tour.joueur)$('suivant').click();if(m.a==='accepter'&&visible('accepter')&&auteur&&(!memeCamp(auteur,tour.joueur)||partie.joueurs.length===1))$('accepter').click();if(m.a==='donner'&&tour.joueur.tel===id)donner(m.v);return}
-  if(m.a==='guess'&&p==='reponse'&&auteur&&auteur!==tour.joueur&&memeCamp(auteur,tour.joueur)) return souffler(auteur,String(m.v||'').slice(0,80));   // un coéquipier
+  if(m.a==='sauter'){if(auteur&&auteur!==attendu())sauter();return}
+  if(p==='verdict'){if(m.a==='suivant'&&auteur&&auteur===attendu())$('suivant').onclick();if(m.a==='accepter'&&visible('accepter')&&auteur&&(!memeCamp(auteur,tour.joueur)||partie.joueurs.length===1))$('accepter').click();if(m.a==='donner'&&tour.joueur.tel===id)donner(m.v);return}
+  if(m.a==='guess'&&p==='reponse'&&auteur&&memeCamp(auteur,tour.joueur)) return proposer(String(m.v||'').slice(0,120),auteur,true);   // lui, ou quelqu'un de son équipe
   if(tour.joueur.tel!==id) return;                          // pour le reste, c'est à lui de jouer
   if(m.a==='voir'&&p==='pret'&&!tour.roueHap&&!hapAttend()) $('voir').click();
   else if(p==='reponse'){
-    if(m.a==='guess') proposer(String(m.v||'').slice(0,120));
-    else if(m.a==='revoir'&&tour.revoirs>0) $('revoir').click();
+    if(m.a==='revoir'&&tour.revoirs>0) $('revoir').click();
     else if(m.a==='autre'&&!tour.essais.length) $('autre').click();
     else if(m.a==='passer') $('passer').click();
   }
@@ -2281,30 +2301,34 @@ const demarrerTel=async code=>{
   };
   const montrerSi=(id,ok)=>{if($(id).hidden!==!ok)$(id).hidden=!ok};
   /* Sans télé : ce téléphone lit lui-même l'extrait choisi par l'hôte */
-  let local=null,tourVu=-1,vueLancee=0,vueFinie=0,devoile=-1,annonceVue='';
+  let local=null,apres=null,tourVu=-1,vueLancee=0,vueFinie=0,devoile=-1,annonceVue='';
+  const prepare=e=>(e.genre?'Thème : '+e.genre+'\n':'')+'L\'extrait se prépare…';
   const suivreExtrait=e=>{
     if(!e.partout||!inscrit) return;
-    if(e.n===undefined){if(tourVu!==-1){tourVu=-1;local=null;annonceVue='';couper()}return}
+    if(e.n===undefined){if(tourVu!==-1){tourVu=-1;local=apres=null;annonceVue='';couper()}return}
     $('son').value=e.son;FOIS=e.fois;
-    if(e.n!==tourVu){tourVu=e.n;devoile=-1;local=null;annonceVue='';couper();effets([]);cacher(e.annonce||'L\'extrait se prépare…')}
+    if(e.n!==tourVu){tourVu=e.n;devoile=-1;annonceVue='';local=apres&&e.ext&&apres.id===e.ext.id&&apres.jeton===jeton?apres:null;apres=null;if(!local)couper();effets([]);cacher(e.annonce||prepare(e))}
     if(e.p!=='verdict') effets(e.fx);
     if(e.ext&&(!local||local.id!==e.ext.id)){couper();local={...e.ext,fixe:true};preparer(local,jeton)}
     if(e.p!=='pret') annonceVue='';else if(e.annonce&&e.annonce!==annonceVue){annonceVue=e.annonce;cacher(e.annonce)}
     if(local&&e.vue>vueLancee&&(e.p==='extrait'||e.p==='reponse')){
-      const v=vueLancee=e.vue, j=local.vu?++jeton:jeton;local.vu=true;amener($('salle'));cacher('L\'extrait se prépare…');
+      const v=vueLancee=e.vue, j=local.vu?++jeton:jeton;local.vu=true;amener($('salle'));cacher(prepare(e));
       montrer(local,j).catch(x=>{if(x instanceof Annule||j!==jeton)return;console.warn(x.message);cacher('L\'extrait ne se lance pas chez toi.')}).then(()=>{vueFinie=Math.max(vueFinie,v);dessiner()});
     }
     if(e.p==='verdict'&&devoile!==e.n&&local){
       devoile=e.n;const n=e.n, it=local;couper();effets([]);
       if(it.video||it.img) devoiler(it);
-      else{cacher('Chargement de l\'image…');(it.prep||preparer(it,jeton)).then(()=>{if(tourVu===n&&local===it&&etat&&etat.p==='verdict')devoiler(it)},()=>{if(tourVu===n&&local===it&&etat&&etat.p==='verdict')cacher('L\'image ne se charge pas.')})}
+      else{cacher('Chargement de l\'image…');(it.prep||preparer(it,jeton)).then(()=>{if(tourVu===n&&local===it&&!apres&&etat&&etat.p==='verdict')devoiler(it)},()=>{if(tourVu===n&&local===it&&!apres&&etat&&etat.p==='verdict')cacher('L\'image ne se charge pas.')})}
+    }
+    if(e.p==='verdict'&&e.extSuite&&(!apres||apres.id!==e.extSuite.id)){   // l'extrait d'après se charge déjà ici aussi
+      couper();effets([]);devoile=e.n;apres={...e.extSuite,fixe:true,jeton};cacher(texteSuite(e.joueurs[e.attendu].nom,e.suite.theme));preparer(apres,jeton);
     }
   };
   const fiche=()=>{                                         // l'écran du prénom : on n'est pas encore dans la partie
     if(modifie) return enseigne(nomJeu(),'Change ce que tu veux.');
     enseigne(parti?'Tu as quitté la partie':nomJeu(),etat&&etat.n!==undefined?(etat.joueurs.some(j=>j.id===moi.id)&&!etat.exclus.includes(moi.id)?'Ta place est gardée : rejoins la partie pour continuer.':etat.alcool?'La partie est lancée : tu peux y entrer.':'Une partie est en cours : tu joueras à la suivante.'):'Choisis ton prénom et tes thèmes.');
   };
-  const quitter=()=>{agir('quitter');inscrit=modifie=false;avant=null;parti=true;ouvert='';moi.seance='';ecrire('tel',moi);if(etat&&etat.partout){couper();tourVu=-1;local=null;annonceVue=''}dessiner();scrollTo(0,0)};
+  const quitter=()=>{agir('quitter');inscrit=modifie=false;avant=null;parti=true;ouvert='';moi.seance='';ecrire('tel',moi);if(etat&&etat.partout){couper();tourVu=-1;local=apres=null;annonceVue=''}dessiner();scrollTo(0,0)};
   const dessiner=()=>{
     const perdu=!recu||Date.now()-recu>9000;
     montrerSi('tPerdu',perdu&&Date.now()-debut>5000);
@@ -2313,23 +2337,24 @@ const demarrerTel=async code=>{
     texte('tRejoindre',modifie?'Enregistrer':'Rejoindre la partie');
     if(!inscrit) fiche();
     if(!inscrit||!etat){plein(false);return}
-    const e=etat,p=e.partout&&e.p==='reponse'&&vueFinie<e.vue?'extrait':e.p,enJeu=e.n!==undefined,actif=enJeu?e.joueurs[e.actif]:null,cestMoi=!!actif&&actif.id===moi.id,monEq=(e.joueurs.find(j=>j.id===moi.id)||{}).eq,aide=!!actif&&!cestMoi&&e.equipes>0&&monEq!==undefined&&actif.eq===monEq,exclu=e.exclus.includes(moi.id),dedans=!exclu&&e.joueurs.some(j=>j.id===moi.id),oqp=!!attente;
+    const e=etat,p=e.partout&&e.p==='reponse'&&vueFinie<e.vue?'extrait':e.p,enJeu=e.n!==undefined,actif=enJeu?e.joueurs[e.actif]:null,cestMoi=!!actif&&actif.id===moi.id,att=enJeu?e.joueurs[e.attendu]||actif:null,aMoi=!!att&&att.id===moi.id,monEq=(e.joueurs.find(j=>j.id===moi.id)||{}).eq,aide=!!actif&&!cestMoi&&e.equipes>0&&monEq!==undefined&&actif.eq===monEq,exclu=e.exclus.includes(moi.id),dedans=!exclu&&e.joueurs.some(j=>j.id===moi.id),oqp=!!attente;
     siChange($('tScores'),[e.joueurs,e.actif,enJeu],()=>remplir($('tScores'),...e.joueurs.map((j,i)=>{const li=document.createElement('li');if(j.eq!==undefined)li.append(pastille(j.eq));li.append(j.points===undefined?`${j.nom} · ${j.guess} guess`:`${j.nom} : ${j.points}`);li.className=enJeu&&i===e.actif?'actif':'';return li})));
     montrerSi('tScores',p!=='fin');plein(enJeu||p==='fin');
     const chef=!!e.meneur&&e.meneur===moi.id, lui=e.joueurs.find(j=>j.id&&j.id===e.meneur), nomChef=lui?lui.nom:'', seul=e.joueurs.length===1, bloque=!dedans&&e.bloques&&e.bloques[moi.id];
+    const monTourVient=p==='verdict'&&aMoi&&dedans&&!e.suite.fin&&!e.don&&!(e.roue&&e.roue.etat!=='fini');   // le tour est fini, et c'est lui le suivant
     if(exclu) enseigne('Tu as été retiré','Reviens quand tu veux.');
     else if(p==='salon'&&!dedans&&e.joueurs.length>=20) enseigne('La partie est complète','20 joueurs, c\'est le maximum.');
     else if(p==='salon'||p==='charge') enseigne(dedans?'Tu es dans la partie !':'Connexion…',p==='charge'?'Les titres se chargent…':(chef?'Lance la partie quand tout le monde est là.':(nomChef||'Celui qui a créé la partie')+' lance la partie quand tout le monde est là.')+(e.alcool?' Mode Alcool activé.':''));
     else if(p==='fin') enseigne(e.fin[0],e.fin[1]||(e.partout?'':'Le classement est aussi sur la télé.'));
-    else if(p==='verdict') enseigne('C\'était…','');
+    else if(p==='verdict'){if(monTourVient)enseigne('À toi de jouer !',e.suite.theme?'Thème : '+e.suite.theme:'');else enseigne('C\'était…','')}
     else if(cestMoi) enseigne('À toi de jouer !',p==='extrait'?(e.partout?'Regarde bien !':'Regarde la télé !'):e.sous);
-    else if(aide&&dedans) enseigne(actif.nom+' joue pour ton équipe',p==='reponse'?'Souffle une réponse, '+actif.nom+' décidera.':p==='extrait'?'Regarde bien !':e.partout?e.sous:'Regarde la télé.');
+    else if(aide&&dedans) enseigne('À ton équipe de jouer !',p==='reponse'?'Tout le monde peut répondre, vous partagez les guess.':p==='extrait'?'Regarde bien !':e.partout?e.sous:'Regarde la télé.');
     else if(bloque) enseigne('Thème indisponible',bloque);
-    else enseigne('Au tour '+de(actif.nom),dedans?(e.partout?e.sous:'Regarde la télé.'):e.alcool?'Tu entres dans la partie, encore un instant…':'La partie a déjà commencé : tu joueras à la prochaine.');
-    const action=exclu?['Revenir dans la partie','revenir']:e.absent&&dedans&&!cestMoi?['Passer le tour '+de(actif.nom),'sauter']:p==='salon'&&dedans&&chef?['Lancer la partie','lancer']:p==='fin'&&chef?['Rejouer','lancer']:p==='verdict'&&cestMoi?(e.roue&&e.roue.etat==='attente'?['Tourner la roue','roue']:(e.roue&&e.roue.etat!=='fini')||e.choix.length?null:[e.suivant,'suivant']):p==='pret'&&cestMoi&&!e.roueHap&&!e.hapAttend?['Voir l\'extrait','voir']:null;
+    else enseigne(e.equipes&&actif.eq!==undefined?'Au tour des '+EQUIPES[actif.eq][0]:'Au tour '+de(actif.nom),dedans?(e.partout?e.sous:'Regarde la télé.'):e.alcool?'Tu entres dans la partie, encore un instant…':'La partie a déjà commencé : tu joueras à la prochaine.');
+    const action=exclu?['Revenir dans la partie','revenir']:e.absent&&dedans&&!aMoi?['Passer le tour '+de(att.nom),'sauter']:p==='salon'&&dedans&&chef?['Lancer la partie','lancer']:p==='fin'&&chef?['Rejouer','lancer']:p==='verdict'?(e.roue&&e.roue.etat!=='fini'?(cestMoi&&e.roue.etat==='attente'?['Tourner la roue','roue']:null):e.don||!aMoi||!dedans?null:[e.suite.fin?'Voir le classement':'Prêt, lancer l\'extrait','suivant']):p==='pret'&&cestMoi&&!e.roueHap&&!e.hapAttend?['Prêt, lancer l\'extrait','voir']:null;
     montrerSi('salle',!!e.partout&&enJeu);
     montrerSi('tReprendre',p==='salon'&&chef&&e.reprise);texte('tReprendre','Reprendre la partie en cours ('+e.reprise+')');$('tReprendre').disabled=oqp;
-    const attend=exclu||!dedans?'':p==='salon'?(e.attendus?texteAttente(e.attendus):''):e.absent&&!cestMoi?actif.nom+' ne répond plus.':p==='verdict'&&!cestMoi?(e.roue&&e.roue.etat==='attente'?actif.nom+' va tourner la roue…':e.don?actif.nom+' choisit qui va boire…':e.roue&&e.roue.etat!=='fini'?'':actif.nom+' passe au joueur suivant.'):p==='fin'&&!chef?(nomChef||'Celui qui a créé la partie')+' peut relancer une partie.':'';
+    const attend=exclu||!dedans?'':p==='salon'?(e.attendus?texteAttente(e.attendus):''):e.absent&&!aMoi?att.nom+' ne répond plus.':p==='verdict'?(e.roue&&e.roue.etat!=='fini'?(cestMoi||e.roue.etat!=='attente'?'':actif.nom+' va tourner la roue…'):e.don?(cestMoi?'':actif.nom+' choisit qui va boire…'):e.suite.fin?(cestMoi?'':actif.nom+' affiche le classement.'):aMoi?'':'Ensuite : '+att.nom+(e.suite.theme?' · Thème : '+e.suite.theme:'')):p==='fin'&&!chef?(nomChef||'Celui qui a créé la partie')+' peut relancer une partie.':'';
     montrerSi('tAttend',attend);texte('tAttend',attend);
     const eqs=(p==='salon'||p==='fin')&&dedans&&e.equipes?e.eqs||[]:null, mien=eqs?(eqs.find(x=>x[0]===moi.id)||[])[1]:undefined;
     siChange($('tEquipe'),[eqs,mien,chef,e.equipes,oqp],()=>{
@@ -2368,15 +2393,14 @@ const demarrerTel=async code=>{
       panneau(1),
       e.roue&&e.roue.etat==='fini'&&{id:'tRoue',cle:e.roue.cle,f:'Continuer'},
       choix.length&&{id:'tDon',cle:pid+':don'+e.n,f:''},
-      hap&&{id:'tHappening',cle:pid+':h'+e.n+(hap.fait?'f':''),f:hap.pret?'':'Continuer'}]:[panneau(1)],dessiner);
+      hap&&{id:'tHappening',cle:pid+':h'+e.n+(hap.fait?'f':''),...suiteHap(hap,!!action&&action[1]==='voir'&&!oqp,()=>agir('voir'))}]:[panneau(1)],dessiner);
     setTimeout(()=>ajuster(e.n),0);
-    montrerSi('tAction',action);if(action){texte('tAction',action[0]);$('tAction').dataset.a=action[1];$('tAction').disabled=oqp}
-    const joue=(cestMoi&&(p==='reponse'||p==='extrait'))||(aide&&dedans&&p==='reponse');
+    montrerSi('tAction',action);if(action){texte('tAction',action[0]);$('tAction').dataset.a=action[1];$('tAction').disabled=oqp||(action[1]==='suivant'&&!e.suite.pret)}
+    const joue=(cestMoi||(aide&&dedans))&&(p==='reponse'||p==='extrait');
     if((cestMoi||aide)&&e.theme&&DEMANDES[e.theme]) chargerAnilist(e.theme).catch(()=>{});   // titres à proposer, gardés 7 jours
     if(!joue) fermerIdees();
     montrerSi('tReponse',joue);montrerSi('tAides',cestMoi&&p==='reponse');
-    $('tProposer').disabled=oqp||p!=='reponse';texte('tProposer',aide?'Souffler':'Proposer');
-    montrerSouffle($('tSouffle'),cestMoi&&p==='reponse'&&!oqp?e.idees||[]:[],t=>agir('guess',t));
+    $('tProposer').disabled=oqp||p!=='reponse';
     if(joue) siChange($('tPoincons'),[e.total,e.reste],()=>{$('tPoincons').innerHTML=Array.from({length:e.total},(_,i)=>i<e.total-e.reste?'<li class="use">✕</li>':`<li>${i+1}</li>`).join('')});
     montrerSi('tRevoir',e.revoir>=0);$('tRevoir').disabled=oqp||!(e.revoir>0);texte('tRevoir','Revoir l\'extrait'+(e.revoir>0&&e.revoir<50?` (${e.revoir})`:''));
     montrerSi('tAutre',e.autre);$('tAutre').disabled=$('tPasser').disabled=oqp;
@@ -2393,7 +2417,7 @@ const demarrerTel=async code=>{
     const bar=e.alcool&&enJeu&&dedans;montrerSi('tSobre',bar);montrerSi('tStop',bar||(enJeu&&chef));montrerSi('tVoirMenu',enJeu&&dedans);
     if(bar) texte('tSobre',(e.sobres||[]).includes(moi.id)?'Je reprends l\'alcool':'Je passe au sans alcool');
     montrerSi('tModifier',p==='salon'||p==='fin'||!!bloque);
-    const cle2=cestMoi&&p==='pret'?e.n:null;                // une petite vibration quand c'est son tour
+    const cle2=cestMoi&&p==='pret'?e.n:p==='verdict'&&aMoi&&!e.suite.fin&&action?e.n+1:null;                // une petite vibration quand c'est son tour
     if(cle2!==null&&cle2!==monTour){monTour=cle2;try{navigator.vibrate(180)}catch{}}
   };
   $('tInscription').onsubmit=e=>{e.preventDefault();const nom=$('tNom').value.trim();
@@ -2403,7 +2427,7 @@ const demarrerTel=async code=>{
   $('tQuitter').onclick=$('tQuitterJeu').onclick=quitter;
   for(const b of ['tInviter','tInviterJeu']) $(b).onclick=()=>inviterPar(PAGE+'#'+code,$(b));
   $('tAction').onclick=()=>{const a=$('tAction').dataset.a;if(a==='revenir'){retour=true;presence();setTimeout(()=>retour=false,2500)}else agir(a)};
-  $('tForm').onsubmit=e=>{e.preventDefault();const v=$('tChamp').value.trim();if($('tProposer').disabled)return;if(!v){direTel('Écris un titre avant de proposer.');return dessiner()}$('tChamp').value='';if($('tProposer').textContent==='Souffler')flashLocal('Soufflé à ton équipe.');agir('guess',v)};
+  $('tForm').onsubmit=e=>{e.preventDefault();const v=$('tChamp').value.trim();if($('tProposer').disabled)return;if(!v){direTel('Écris un titre avant de proposer.');return dessiner()}$('tChamp').value='';agir('guess',v)};
   let persoCle='',perso=[];
   const fermerIdees=proposerTitres($('tChamp'),$('tIdees'),()=>{
     if(!etat||!etat.theme) return null;
