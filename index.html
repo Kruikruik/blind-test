@@ -1589,7 +1589,6 @@ const jouerCarte = (j,c,k) => {
 };
 
 /* ───────── Happenings : ils tombent au début d'un tour ───────── */
-const DEFIS = ['pierre-feuille-ciseaux','duel de regards, le premier qui rit a perdu','imitez un animal, les autres votent','tenez sur un pied le plus longtemps possible','citez chacun votre tour un film, le premier qui sèche a perdu'];
 const INTERDITS = ['Interdit de dire « oui »','Interdit de dire « non »','Interdit de prononcer un prénom','Tout le monde se vouvoie','Interdit de montrer du doigt','Il faut chuchoter','Interdit de dire « film », « série » ou « anime »','Interdit de se toucher le visage','Il faut lever la main avant de parler'];
 const GAGES = ['raconte une blague','fais un compliment à chaque joueur','parle comme un présentateur de journal télé jusqu\'à la fin de ton tour','fredonne un générique, les autres doivent le trouver','fais ta meilleure voix de bande-annonce','imite un joueur jusqu\'à ce qu\'on le reconnaisse'];
 const RAPIDES = ['Pouce sur la table !','Le sol est de la lave, pieds en l\'air !','Main sur la tête !','Tout le monde debout !','Touchez du bois !'];
@@ -1624,14 +1623,6 @@ const HAPPENINGS = [
     const l=presents();h.texte='Qui '+hasard(LEPLUS)+' ? Vote en secret sur ton téléphone : le plus désigné '+puni()+'.';
     lancerTous(h,l,l.map(j=>j.nom),30,rep=>{const v=l.map((_,i)=>[...rep.values()].filter(x=>x.c===i).length), max=Math.max(...v);if(!max) return'Personne n\'a voté : tout le monde s\'en sort.';
       const e=l.filter((_,i)=>v[i]===max), c=hasard(e);return c.nom+' est désigné avec '+max+' voix'+(e.length>1?', tiré au sort à égalité':'')+'. '+punir(c)})}},
-  {rare:2,nom:'Duel',ton:0,aide:'pierre-feuille-ciseaux sur deux téléphones',multi:true,si:appareils,fait:h=>{
-    const l=melange([...presents()]), a=l[0], b=l.find(j=>!memeCamp(j,a))||l[1], S=['Pierre','Feuille','Ciseaux'];let k=0;
-    if(!b){h.texte='Il n\'y a plus assez de joueurs présents pour un duel.';h.fait='Duel annulé.';h.finT=montre();return}
-    h.texte=a.nom+' contre '+b.nom+' : pierre-feuille-ciseaux, sur leur téléphone. Le perdant '+puni()+'.';
-    lancerTous(h,[a,b],S,20,rep=>{const x=j=>rep.has(j)?rep.get(j).c:Math.floor(Math.random()*3), p=x(a), q=x(b), m=S[p]+' contre '+S[q].toLowerCase()+'. ';
-      if(p===q&&++k<4){h.texte=m+'Égalité, '+a.nom+' et '+b.nom+' recommencent !';h.tous.rep=new Map();h.tous.t=montre();h.tous.passes++;return''}
-      if(p===q) return m+'Toujours égalité : personne n\'est puni.';
-      return m+punir((p-q+3)%3===1?b:a)})}},
   {rare:2,nom:'L\'intrus',ton:0,aide:'quatre titres, un seul n\'est pas du même thème',multi:true,si:()=>appareils()&&pairesPretes().length>0,fait:h=>{
     const [a,b]=hasard(pairesPretes()), dans=t=>new Set(stock[t].map(i=>cle(i.titre))), A=dans(a), B=dans(b);
     const bons=[...new Set(melange(stock[a].filter(i=>!B.has(cle(i.titre)))).map(i=>i.titre))].slice(0,3), intrus=hasard(stock[b].filter(i=>!A.has(cle(i.titre)))).titre, l=melange([...bons,intrus]);
@@ -1660,11 +1651,6 @@ const HAPPENINGS = [
   {rare:1,nom:'Séisme',ton:-1,aide:'l\'écran tremble',fait:h=>{h.texte='Accroche-toi '+tour.joueur.nom+', l\'écran va trembler.';tour.fx.push('tremble')}},
   {rare:1,nom:'Rideau coincé',ton:-1,aide:'la moitié de l\'image est cachée',fait:h=>{h.texte='Le rideau ne s\'ouvre qu\'à moitié pour '+tour.joueur.nom+'.';tour.fx.push('moitie')}},
   {rare:1,nom:'Santé !',ton:0,aide:'tout le monde boit 1 gorgée',alcool:true,fait:h=>{h.texte='Tout le monde boit 1 gorgée.';partie.joueurs.forEach(j=>verser(j,1,'fete'))}},
-  {rare:2,vrai:true,nom:'Duel en vrai',ton:0,aide:'deux joueurs s\'affrontent',multi:true,fait:h=>{
-    const l0=presents(), l1=melange(l0.length>1?l0:partie.joueurs), a=l1[0], b=l1.find(j=>!memeCamp(j,a))||l1[1];
-    h.choix=[a,b];h.qui=hasard(l0.filter(j=>j!==a&&j!==b))||null;   // un arbitre neutre quand on est au moins 3
-    h.texte=a.nom+' contre '+b.nom+' : '+hasard(DEFIS)+'. '+(h.qui?h.qui.nom+' désigne le gagnant.':'Qui a gagné ?');
-    h.suite=g=>{const p=g===a?b:a;if(partie.alcool)h.fait=g.nom+' gagne. '+dire(verser(p,2,'fete'));else{const n=Math.min(1,p.points);p.points-=n;g.points++;h.fait=g.nom+' gagne 1 point'+(n?', pris à '+p.nom:'')+'.'}}}},
   {rare:2,vrai:true,nom:'Au doigt',ton:-1,aide:'tout le monde pointe un coupable du doigt',multi:true,fait:h=>{
     h.texte='À trois, tout le monde pointe celui qui '+hasard(LEPLUS)+'. Le plus visé '+(partie.alcool?'boit 2 gorgées':'perd 1 point')+'. '+tour.joueur.nom+' donne son nom.';
     h.choix=[...partie.joueurs];h.qui=tour.joueur;
