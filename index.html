@@ -365,7 +365,6 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <div class="pas"><label for="roue">Chance que la roue arrive (%)</label><div><input id="roue"></div></div>
       <div class="pas"><label for="cartes">Part des cartes sur la roue (%)</label><div><input id="cartes"></div></div>
       <div class="pas"><label for="happenings">Chance d'un happening (%)</label><div><input id="happenings"></div></div>
-      <label for="defis">Défis hors écran (gages, règles…)<select id="defis"><option value="0" selected>Sans</option><option value="1">Avec</option></select></label>
       <label for="alcool">Mode Alcool<select id="alcool"><option value="0" selected>Non</option><option value="1">Oui</option></select></label>
     </div>
     <div id="reglesAlcool" hidden>
@@ -404,7 +403,6 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
   <section id="jeu" class="billets" hidden>
     <ul class="scores" id="scores" aria-label="Scores"></ul>
     <p class="regle pot" id="pot" hidden></p>
-    <p class="regle" id="regle" hidden></p>
     <div class="billets" id="gauche">
     <div class="ecran" id="salle">
       <div class="lecteur" id="cadreYt"><div id="yt"></div></div>
@@ -440,12 +438,11 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
     </div>
     </div>
     <div class="tableau direct" id="direct" role="button" tabindex="0" aria-label="Voir le tableau des scores en entier" hidden></div>
-    <div class="barre" id="barre"><button class="moyen" id="sauter" type="button" hidden></button><button class="moyen" id="voirTableau" type="button">Scores</button><button class="moyen" id="voirCartes" type="button" hidden></button><button class="moyen" id="voirAccuser" type="button" hidden>Craqué !</button><button class="moyen" id="voirMenu" type="button">Options</button></div>
+    <div class="barre" id="barre"><button class="moyen" id="sauter" type="button" hidden></button><button class="moyen" id="voirTableau" type="button">Scores</button><button class="moyen" id="voirCartes" type="button" hidden></button><button class="moyen" id="voirMenu" type="button">Options</button></div>
     <div class="couche" id="couche" hidden>
       <div class="don" id="don" hidden></div>
       <div class="tableau" id="tableau" hidden></div>
       <div class="cartes" id="mainCartes" hidden></div>
-      <div class="don" id="accuser" hidden></div>
       <div class="don" id="menu"><h2>Options</h2><button class="moyen" id="sobre" type="button" hidden>Je passe au sans alcool</button><button class="moyen" id="quitter" type="button">Arrêter la partie pour tous</button><button class="moyen" id="retirer" type="button" hidden>Retirer un joueur</button></div>
       <div class="don" id="retrait" hidden></div>
       <div class="roue" id="roueHap" hidden></div>
@@ -473,7 +470,6 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
     <div id="tJeu" class="billets" hidden>
       <ul class="scores" id="tScores" aria-label="Joueurs"></ul>
       <p class="regle pot" id="tPot" hidden></p>
-      <p class="regle" id="tRegle" hidden></p>
       <div class="don" id="tEquipe" hidden></div>
       <div class="verdict" id="tVerdict"><span class="etat" id="tEtat"></span><strong id="tSolution"></strong><span id="tDetail"></span></div>
       <div class="boisson" id="tBoisson" role="status" hidden></div>
@@ -497,12 +493,11 @@ details>div{padding:2px 18px 18px;display:grid;gap:14px}
       <div class="bilan" id="tBilan" hidden></div>
       <div class="actions milieu"><button class="lien" id="tAccepter" type="button">Sa réponse était bonne, compter le point</button><button class="lien" id="tModifier" type="button">Changer mon prénom ou mes thèmes</button><button class="lien" id="tRetirer" type="button" hidden>Retirer un joueur</button><button class="lien" id="tQuitter" type="button" hidden>Quitter la partie</button></div>
       <div class="tableau direct" id="tDirect" role="button" tabindex="0" aria-label="Voir le tableau des scores en entier" hidden></div>
-      <div class="barre" id="tBarre" hidden><button class="moyen" id="tVoirTableau" type="button">Scores</button><button class="moyen" id="tVoirCartes" type="button" hidden></button><button class="moyen" id="tVoirAccuser" type="button" hidden>Craqué !</button><button class="moyen" id="tVoirMenu" type="button" hidden>Options</button></div>
+      <div class="barre" id="tBarre" hidden><button class="moyen" id="tVoirTableau" type="button">Scores</button><button class="moyen" id="tVoirCartes" type="button" hidden></button><button class="moyen" id="tVoirMenu" type="button" hidden>Options</button></div>
       <div class="couche" id="tCouche" hidden>
         <div class="don" id="tDon" hidden></div>
         <div class="tableau" id="tTableau" hidden></div>
         <div class="cartes" id="tMain" hidden></div>
-        <div class="don" id="tAccuser" hidden></div>
         <div class="don" id="tMenu"><h2>Options</h2><button class="moyen" id="tSobre" type="button">Je passe au sans alcool</button><button class="moyen" id="tStop" type="button">Arrêter la partie pour tous</button><button class="moyen" id="tRetirerJeu" type="button">Retirer un joueur</button><button class="moyen" id="tInviterJeu" type="button">Inviter avec un lien</button><button class="moyen" id="tQuitterJeu" type="button">Quitter la partie</button></div>
         <div class="don" id="tRetrait" hidden></div>
         <div class="roue" id="tRoueHap" hidden></div>
@@ -1162,11 +1157,11 @@ const installerRegles = () => {
     e.onchange=appliquerRegles;e.onfocus=()=>e.select();
     e.onkeydown=k=>{const s=k.key==='ArrowUp'?1:k.key==='ArrowDown'?-1:0;if(s){k.preventDefault();e.value=lireRegle(id)+s*REGLES[id][2];appliquerRegles()}else if(k.key==='Enter')appliquerRegles()};
   }
-  const CHOIX_ORIGINE={revoirs:'1',son:'1',suggestions:'1',equipes:'0',defis:'0',alcool:'0',dore:'0',tournee:'0'};
+  const CHOIX_ORIGINE={revoirs:'1',son:'1',suggestions:'1',equipes:'0',alcool:'0',dore:'0',tournee:'0'};
   $('regleOrigine').onclick=()=>{for(const id in REGLES)$(id).value=REGLES[id][3];for(const [id,v] of Object.entries(CHOIX_ORIGINE))if($(id).value!==v){$(id).value=v;$(id).dispatchEvent(new Event('change'))}appliquerRegles()};
   appliquerRegles();
 };
-for(const id of ['revoirs','son','suggestions','equipes','defis','alcool','dore','tournee']){const v=lire(id,null);if(v!==null&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).onchange=()=>{if(!sansGarder)ecrire(id,$(id).value)}}
+for(const id of ['revoirs','son','suggestions','equipes','alcool','dore','tournee']){const v=lire(id,null);if(v!==null&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).onchange=()=>{if(!sansGarder)ecrire(id,$(id).value)}}
 const montrerAlcool = () => {const a=$('alcool').value==='1';$('reglesAlcool').hidden=!a;$('manches').parentNode.parentNode.hidden=a};   // pas de nombre de tours en mode Alcool
 $('alcool').addEventListener('change',montrerAlcool);montrerAlcool();
 $('equipes').addEventListener('change',()=>melangerEquipes(false));$('melangerEquipes').onclick=()=>melangerEquipes(true);
@@ -1205,7 +1200,7 @@ const commencer = async () => {
   if(rates.length){ecran('accueil');enseigne(nomJeu(),sousJeu());
     return erreur(`La liste ${rates.join(' et ')} n'a pas pu se charger (AniList ne répond pas). Vérifie ta connexion et réessaie dans une minute, ou retire ${rates.length>1?'ces thèmes':'ce thème'}.`)}
   resetCaches();if(salon)salon.bloques={};
-  partie={id:nouvelId(),joueurs:joueurs.map(entrant),equipes:nbEq(),defis:$('defis').value==='1',manches:lireRegle('manches'),trouves:0,vue:0,flashs:[],regle:null,
+  partie={id:nouvelId(),joueurs:joueurs.map(entrant),equipes:nbEq(),manches:lireRegle('manches'),trouves:0,vue:0,flashs:[],
     cartes:lireRegle('cartes'),roue:lireRegle('roue'),happenings:lireRegle('happenings')/100,pot:0,place:0,manche:0,
     alcool:$('alcool').value==='1'?{rate:lireRegle('gorgeesRate'),don:lireRegle('gorgeesDon'),dore:$('dore').value==='1',tournee:$('tournee').value==='1'}:null,n:0,vus:new Set(),casses:new Set()};
   Object.keys(DEMANDES).forEach(t=>chargerAnilist(t).then(recalculer).catch(()=>{}));   // en fond, pour pouvoir imposer ces thèmes
@@ -1317,7 +1312,6 @@ const nouveauTour = () => {
   if(partie.n) garderPartie();try{sessionStorage.setItem('bt2s.mode',salon?salon.partout?'partout':'tele':'')}catch{}
   const joueur=c.joueur, impose=joueur.effets.includes('theme');
   if(partie.place===0) partie.trouves=0;
-  if(partie.regle&&partie.n>=partie.regle.fin) partie.regle=null;
   tour={joueur,dore:!!partie.alcool&&partie.alcool.dore&&Math.random()<1/6,bu:[],don:0,ici:!joueur.tel,total:guessDe(joueur),reste:guessDe(joueur),uses:0,valeur:1,fx:joueur.effets,hap:null,indice:'',essais:[],revoirs:+$('revoirs').value,item:null,roueHap:null,fini:false,pubs:new Set()};
   joueur.effets=[];presse=0;ouvert='';tirerHappening();appliquerEffets();
   const item=tour.avance=prevu&&prevu.item&&prevu.joueur===joueur&&prevu.impose===impose?prevu.item:tirer(joueur);   // celui qui a été annoncé ; préparé pendant que le joueur s'installe
@@ -1528,7 +1522,7 @@ const MOMENT = {auto:'Se déclenche tout seul',gorgee:'À jouer quand tu veux'};
 const MAIN_MAX = 3;
 const flash = t => {partie.flashs=partie.flashs.filter(f=>montre()-f.t<6000).concat({t:montre()+partie.flashs.length/100,x:t}).slice(-3)};
 const pese = (l,poids) => {let x=Math.random()*l.reduce((s,q)=>s+poids(q),0);for(const q of l)if((x-=poids(q))<0)return q;return l[l.length-1]};
-const permise = x => (x.alcool===undefined||x.alcool===!!partie.alcool)&&(!x.vrai||partie.defis);   // vrai : ça se passe hors de l'écran
+const permise = x => (x.alcool===undefined||x.alcool===!!partie.alcool);
 const recevoirCarte = j => {
   if(j.main.length>=MAIN_MAX||partie.joueurs.length<2) return null;   // seul, il n'y a personne à embêter
   const c=pese(Object.keys(CARTES).filter(k=>permise(CARTES[k])),k=>poidsPour(j,CARTES[k]));
@@ -1589,13 +1583,7 @@ const jouerCarte = (j,c,k) => {
 };
 
 /* ───────── Happenings : ils tombent au début d'un tour ───────── */
-const INTERDITS = ['Interdit de dire « oui »','Interdit de dire « non »','Interdit de prononcer un prénom','Tout le monde se vouvoie','Interdit de montrer du doigt','Il faut chuchoter','Interdit de dire « film », « série » ou « anime »','Interdit de se toucher le visage','Il faut lever la main avant de parler'];
-const GAGES = ['raconte une blague','fais un compliment à chaque joueur','parle comme un présentateur de journal télé jusqu\'à la fin de ton tour','fredonne un générique, les autres doivent le trouver','fais ta meilleure voix de bande-annonce','imite un joueur jusqu\'à ce qu\'on le reconnaisse'];
-const RAPIDES = ['Pouce sur la table !','Le sol est de la lave, pieds en l\'air !','Main sur la tête !','Tout le monde debout !','Touchez du bois !'];
-const CITER = ['une série','un méchant de film','un Disney','un anime','un acteur ou une actrice','un super-héros','un film avec un chiffre dans le titre','un personnage de manga'];
 const LEPLUS = ['s\'endort le premier devant un film','spoile tout le monde','pleure devant un dessin animé','triche le plus à ce jeu','ferait le meilleur méchant de film','mourrait en premier dans un film d\'horreur','connaît le plus de génériques'];
-const ensemble = () => !(salon&&salon.partout);            // « sans télé », on n'est pas forcément dans la même pièce
-const designer = h => {h.choix=[...partie.joueurs];h.qui=tour.joueur;h.suite=v=>{h.fait=punir(v)}};
 /* Les jeux où plusieurs répondent en même temps, chacun sur son appareil. q.fin(rep) donne le résultat, ou '' pour recommencer. */
 const appareils = () => !!salon&&presents().length>1&&presents().every(j=>j.tel||j===joueurLocal());
 const lancerTous = (h,qui,choix,secondes,fin,plus) => {h.tous={qui,choix,duree:secondes*1000,t:montre(),rep:new Map(),fin,passes:0,...plus}};
@@ -1635,26 +1623,14 @@ const HAPPENINGS = [
     let lui=hasard(l);
     const tenir=()=>{const q=h.tous;q.cibles=l.filter(j=>j!==lui);q.qui=[lui];q.choix=q.cibles.map(j=>j.nom);q.rep=new Map();h.texte=lui.nom+' a la patate chaude ! Passe-la avant qu\'elle explose. Celui qui la tient '+puni()+'.'};
     lancerTous(h,[],[],12+Math.random()*10,()=>'Boum ! '+lui.nom+' tenait la patate. '+punir(lui),{passe:c=>{lui=h.tous.cibles[c];h.tous.passes++;tenir()}});tenir()}},
-  {rare:1,vrai:true,nom:'Le dernier !',ton:0,aide:'le dernier à faire le geste est puni',multi:true,si:ensemble,fait:h=>{h.texte=hasard(RAPIDES)+' Le dernier '+puni()+'. '+tour.joueur.nom+' dit qui c\'est.';designer(h)}},
   {rare:1,nom:'Plus ou moins',ton:0,aide:'devine si la prochaine carte est plus haute ou plus basse',multi:true,fait:h=>{
     const a=3+Math.floor(Math.random()*7), nomC=n=>n===1?'l\'as':n>10?['le valet','la dame','le roi'][n-11]:'le '+n;let b=a;while(b===a)b=1+Math.floor(Math.random()*13);
     h.texte=tour.joueur.nom+', la carte est '+nomC(a)+'. La prochaine sera plus haute ou plus basse ?';h.choix=['Plus haute','Plus basse'];h.qui=tour.joueur;
     h.suite=c=>{const ok=(c==='Plus haute')===b>a;h.fait='C\'est '+nomC(b)+' ! '+(ok?'Bien vu. ':'Perdu. ')+punir(ok?hasard(autres()):tour.joueur)}}},
-  {rare:2,vrai:true,nom:'Chacun son tour',ton:0,aide:'on cite à tour de rôle, le premier qui sèche est puni',multi:true,fait:h=>{h.texte='Chacun cite '+hasard(CITER)+', à tour de rôle, en partant '+de(tour.joueur.nom)+'. Le premier qui sèche '+puni()+'.';designer(h)}},
-  {rare:1,vrai:true,nom:'Barman',ton:0,aide:'un joueur fait le service',alcool:true,multi:true,si:()=>ensemble()&&!partie.regle,fait:h=>{const v=hasard(presents());partie.regle={texte:v.nom+' sert à boire à tout le monde.',fin:partie.n+ordre().length};h.texte=v.nom+' fait le service pendant 1 tour de table. S\'il laisse un verre vide : bouton « Craqué ! ».'}},
   {rare:2,nom:'Binômes',ton:-1,aide:'deux joueurs liés : quand l\'un boit, l\'autre aussi',alcool:true,multi:true,si:()=>partie.joueurs.length>2,fait:h=>{const l=melange([...presents()]), a=l[0], b=l.find(j=>!memeCamp(j,a))||l[1]||partie.joueurs.find(j=>j!==a), fin=partie.n+ordre().length;a.binome={i:partie.joueurs.indexOf(b),fin};b.binome={i:partie.joueurs.indexOf(a),fin};h.texte=a.nom+' et '+b.nom+' sont liés pendant 1 tour de table : quand l\'un boit, l\'autre aussi.'}},
-  {rare:1,vrai:true,nom:'Gage',ton:0,aide:'un joueur au hasard a un gage, sinon il est puni',fait:h=>{
-    const l=presents(), v=hasard(l), prix=partie.alcool?'2 gorgées':'1 point en moins';
-    h.texte=v.nom+', '+hasard(GAGES)+'. Refus : '+prix+'.';h.choix=['C\'est fait','Il refuse'];h.qui=hasard(l.filter(j=>j!==v))||null;
-    h.suite=c=>{if(c===h.choix[0])h.fait=v.nom+' s\'en sort bien.';else if(partie.alcool)h.fait=dire(verser(v,2,'fete'));else{v.points=Math.max(0,v.points-1);h.fait=v.nom+' perd 1 point.'}}}},
-  {rare:1,vrai:true,nom:'Règle interdite',ton:0,aide:'une règle pendant 2 tours de table ; dénonce ceux qui craquent',multi:true,si:()=>!partie.regle,fait:h=>{const t=hasard(INTERDITS)+'.';h.texte=t+' Celui qui craque '+(partie.alcool?'boit 1 gorgée':'perd 1 point')+' : dénonce-le avec le bouton « Craqué ! ».';partie.regle={texte:t,fin:partie.n+2*ordre().length}}},
   {rare:1,nom:'Séisme',ton:-1,aide:'l\'écran tremble',fait:h=>{h.texte='Accroche-toi '+tour.joueur.nom+', l\'écran va trembler.';tour.fx.push('tremble')}},
   {rare:1,nom:'Rideau coincé',ton:-1,aide:'la moitié de l\'image est cachée',fait:h=>{h.texte='Le rideau ne s\'ouvre qu\'à moitié pour '+tour.joueur.nom+'.';tour.fx.push('moitie')}},
   {rare:1,nom:'Santé !',ton:0,aide:'tout le monde boit 1 gorgée',alcool:true,fait:h=>{h.texte='Tout le monde boit 1 gorgée.';partie.joueurs.forEach(j=>verser(j,1,'fete'))}},
-  {rare:2,vrai:true,nom:'Au doigt',ton:-1,aide:'tout le monde pointe un coupable du doigt',multi:true,fait:h=>{
-    h.texte='À trois, tout le monde pointe celui qui '+hasard(LEPLUS)+'. Le plus visé '+(partie.alcool?'boit 2 gorgées':'perd 1 point')+'. '+tour.joueur.nom+' donne son nom.';
-    h.choix=[...partie.joueurs];h.qui=tour.joueur;
-    h.suite=v=>{if(partie.alcool)h.fait=dire(verser(v,2,'fete'));else{v.points=Math.max(0,v.points-1);h.fait=v.nom+' perd 1 point.'}}}},
   {rare:2,nom:'Trou de serrure',ton:-1,aide:'l\'extrait se voit par un petit trou',fait:h=>{h.texte=tour.joueur.nom+' regarde par le trou de la serrure.';tour.fx.push('serrure')}},
   {rare:2,nom:'Hors sujet',ton:-1,aide:'un thème que le joueur n\'a pas choisi',si:()=>horsSujet(tour.joueur).length>0,fait:h=>{h.texte=tour.joueur.nom+' joue sur un thème qu\'il n\'a pas choisi !';tour.fx.push('theme')}},
   {rare:2,nom:'Tireur fou',ton:-1,aide:'un joueur au hasard boit 3 gorgées',alcool:true,multi:true,fait:h=>{h.texte='Le tireur fou a choisi. '+dire(verser(hasard(presents()),3,'fete'))}},
@@ -1682,14 +1658,6 @@ const tirerHappening = () => {                              // la roue des happe
 const vueRoueHap = () => {const q=tour.roueHap;return q&&phase()==='pret'?{cle:q.cle,cases:q.cases.map(x=>[x.nom,x.ton,x.poids,x.rare]),etat:q.etat,index:q.index,texte:'',titre:'La roue des happenings'}:null};
 const choisirHap = i => {const q=tour.hap,c=q&&q.choix[i];if(!c||q.fait)return;q.suite(c);q.finT=montre();q.choix=[];appliquerEffets();dessinerScores();dessinerFete()};
 const hapAttend = () => {const q=tour.hap;return!!q&&(q.fait?montre()-q.finT<1500:!!q.tous||(q.choix.length>0&&montre()-q.t<60000))};   // l'extrait attend la réponse, une minute au plus
-/* Règle interdite : n'importe qui peut dénoncer celui qui craque */
-let dernierCraque=-1e9;
-const craquer = i => {
-  const v=partie.joueurs[i];if(!partie.regle||!v||montre()-dernierCraque<3000) return;
-  dernierCraque=montre();
-  if(partie.alcool) flash(v.nom+' a craqué ! '+dire(verser(v,1,'fete')));else{v.points=Math.max(0,v.points-1);flash(v.nom+' a craqué et perd 1 point !');dessinerScores()}
-  dessinerFete();
-};
 /* Tableau des scores : classement en direct. l : [{nom,points,gorgees,parti,actif}] ou null */
 const montrerTableau = (zone,l0) => siChange(zone,l0,()=>{
   let l=l0;zone.hidden=!l;if(!l) return;
@@ -1715,7 +1683,7 @@ const montrerTableau = (zone,l0) => siChange(zone,l0,()=>{
 const nomLigne = j => j.nom+(j.moi?' (toi)':'')+(j.parti?' (parti)':'');
 const nbCartes = j => partie.joueurs.length>1&&(partie.cartes>0||partie.joueurs.some(q=>q.main.length))?j.main.length:undefined;   // combien, jamais lesquelles
 const scoresDe = () => partie.joueurs.map(j=>({cartes:nbCartes(j),moi:!!salon&&j===joueurLocal(),eq:enEquipes()?j.eq:undefined,nom:j.nom,points:j.points,gorgees:partie.alcool?j.gorgees:undefined,parti:!!j.parti,actif:j===tour.joueur}));
-let ouvert='';                                              // panneau ouvert par la personne : tableau, cartes, accuser ou menu
+let ouvert='';                                              // panneau ouvert par la personne : tableau, cartes ou menu
 /* Une seule chose à la fois par-dessus la page. l : panneaux possibles, du plus urgent au moins urgent ; f : texte du bouton pour fermer, vide si on ne peut pas encore */
 const gererCouche = (zone,fermer,l,redessiner) => {
   const q=l.find(x=>x&&(zone._vus||{})[x.id]!==x.cle);
@@ -1727,7 +1695,7 @@ const gererCouche = (zone,fermer,l,redessiner) => {
 };
 /* Le bouton sous un happening : celui dont c'est le tour lance son extrait directement, les autres ferment */
 const suiteHap = (q,aLui,lancer) => q.choix.length||q.pret?{f:''}:aLui?{f:'Prêt, lancer l\'extrait',faire:lancer}:{f:'Continuer'};
-const PANNEAUX = {tableau:['tableau','tTableau'],cartes:['mainCartes','tMain'],accuser:['accuser','tAccuser'],menu:['menu','tMenu'],retirer:['retrait','tRetrait']};
+const PANNEAUX = {tableau:['tableau','tTableau'],cartes:['mainCartes','tMain'],menu:['menu','tMenu'],retirer:['retrait','tRetrait']};
 const panneau = tel => ouvert?{id:PANNEAUX[ouvert][tel],libre:true,cle:'ouvert',f:'Fermer'}:null;
 const plein = oui => {const c=document.documentElement.classList;if(c.contains('plein')!==oui)c.toggle('plein',oui)};
 /* Tout doit tenir sans défiler : l'image se réduit juste ce qu'il faut, et reprend sa taille au tour suivant */
@@ -1742,7 +1710,7 @@ const ajuster = n => {
   for(let k=0;k<4;k++){const trop=z.scrollHeight-z.clientHeight;if(trop<2) return;if(s.offsetWidth<=130){direct.classList.add('tasse');return}s.style.maxWidth=Math.max(130,s.offsetWidth-Math.ceil((trop+1)*1.78))+'px'}
 };
 setInterval(()=>ajuster(),250);
-const montrerDon = (zone,titre,l,agir) => siChange(zone,[titre,l],()=>{   // choisir quelqu'un : à qui donner, ou qui a craqué
+const montrerDon = (zone,titre,l,agir) => siChange(zone,[titre,l],()=>{   // choisir quelqu'un : à qui donner, ou qui retirer
   zone.hidden=!l;remplir(zone,...(l?[texteDe('h2',titre),...l.map(c=>bouton(c.nom,()=>agir(c.i)))]:[]));
 });
 
@@ -1757,14 +1725,12 @@ const punir = v => {if(partie.alcool)return dire(verser(v,2,'fete'));v.points=Ma
 const ROUE_GAGNE = [
   {rare:1,nom:'Coup bas',ton:1,aide:'un coup bas au hasard pour le joueur suivant',multi:true,fait:()=>'Coup bas ! '+malusAuHasard(suivantJ())+'.'},
   {rare:1,nom:'Sabotage',ton:1,aide:'un coup bas au hasard pour un joueur au hasard',multi:true,fait:()=>'Sabotage ! '+malusAuHasard(hasard(autres()))+'.'},
-  {rare:1,vrai:true,nom:'Gage',ton:1,aide:'un gage pour un autre joueur',multi:true,fait:()=>hasard(autres()).nom+', '+hasard(GAGES)+'.'},
   {rare:1,nom:'Tu bois aussi',ton:-1,aide:'le gagnant boit 1 gorgée',alcool:true,fait:()=>'Gagné, mais '+dire(verser(J(),1,'fete'))},
   {rare:1,nom:'Cagnotte +2',ton:1,aide:'2 gorgées de plus pour le prochain perdant',alcool:true,fait:()=>{partie.pot+=2;return'La cagnotte prend 2 gorgées de plus.'}},
   {rare:1,nom:'Tu offres 2',ton:1,aide:'donne 2 gorgées à un joueur',alcool:true,multi:true,fait:()=>{tour.don=2;return J().nom+' offre 2 gorgées à qui il veut.'}},
   {rare:1,nom:'+1 point',ton:1,aide:'1 point de plus',alcool:false,fait:()=>{J().points++;return J().nom+' gagne 1 point de plus.'}},
   {rare:1,nom:'Croche-patte',ton:1,aide:'un joueur au hasard perd 1 point',alcool:false,multi:true,fait:()=>{const v=hasard(autres());v.points=Math.max(0,v.points-1);return v.nom+' trébuche et perd 1 point.'}},
   {rare:2,nom:'Bâillon',ton:1,aide:'le joueur suivant n\'aura qu\'un guess',multi:true,fait:()=>'Chut ! '+poserMalus(suivantJ(),'baillon')+'.'},
-  {rare:2,vrai:true,nom:'Ta règle',ton:1,aide:'le gagnant invente une règle pour 1 tour de table',multi:true,si:()=>!partie.regle,fait:()=>{partie.regle={texte:'celle que '+J().nom+' a inventée.',fin:partie.n+1+ordre().length};return J().nom+' invente une règle et la dit tout haut. Celui qui craque est puni.'}},
   {rare:2,nom:'Copains de verre',ton:0,aide:'le gagnant et un joueur au hasard boivent 2 gorgées',alcool:true,multi:true,fait:()=>'Santé les copains. '+dire(verser(J(),2,'fete'))+' '+dire(verser(hasard(autres()),2,'fete'))},
   {rare:2,nom:'Point annulé',ton:-1,aide:'le point gagné disparaît',alcool:false,fait:()=>{const g=tour.heros||J();g.points=Math.max(0,g.points-tour.valeur);return'Trop facile : le point est annulé.'}},
   {rare:3,nom:'Tu offres 4',ton:1,aide:'donne 4 gorgées à un joueur',alcool:true,multi:true,fait:()=>{tour.don=4;return J().nom+' offre 4 gorgées à qui il veut.'}},
@@ -1776,7 +1742,6 @@ const ROUE_GAGNE = [
   {rare:4,nom:'Braquage',ton:1,aide:'vole 1 point à chaque joueur',alcool:false,multi:true,fait:()=>{let n=0;autres().forEach(j=>{if(j.points>0){j.points--;n++}});J().points+=n;return J().nom+' braque tout le monde : '+pluriel(n,'point')+' de plus !'}}];
 const ROUE_PERD = [
   {rare:1,nom:'On partage',ton:0,aide:'la moitié pour un joueur au hasard',alcool:true,multi:true,fait:()=>{const v=hasard(autres()),m=Math.ceil(tour.du/2);perdre(m);boire(v,m,'offert',J());return camp(J()).replace(/^l/,'L')+' et '+v.nom+' se partagent l\'addition.'}},
-  {rare:1,vrai:true,nom:'Gage',ton:0,aide:'un gage à la place des gorgées',fait:()=>{partie.pot=0;return J().nom+', '+hasard(GAGES)+(tour.du?'. Ça remplace les gorgées !':'.')}},
   {rare:1,nom:'Tous ensemble',ton:0,aide:'tout le monde boit 1 gorgée, la cagnotte disparaît',alcool:true,multi:true,fait:()=>{partie.joueurs.forEach(j=>verser(j,1,'fete'));return'Tout le monde boit 1 gorgée, et la cagnotte disparaît.'}},
   {rare:2,nom:'Mauvais voisin',ton:1,aide:'un joueur au hasard boit à sa place',alcool:true,multi:true,fait:()=>{const v=hasard(autres());boire(v,tour.du,'offert',J());return'La roue désigne '+v.nom+', qui boit à sa place.'}},
   {rare:2,nom:'Quitte ou double',ton:0,aide:'pile : rien à boire ; face : deux fois plus',alcool:true,fait:()=>Math.random()<.5?'Quitte ! '+J().nom+' ne boit rien.':'Double ! '+perdre(tour.du*2).map(dire).join(' ')},
@@ -1931,14 +1896,12 @@ const dessinerFete = () => {
   const quoi=attend||(!ailleurs&&enSuspens()?'':aTourner?nom+' va tourner la roue…':tour.roue&&tour.roue.etat!=='fini'?'':tour.don?nom+' choisit qui va boire…':apres);
   $('attenteSuite').hidden=!quoi;texte('attenteSuite',quoi);
   $('pot').hidden=!partie.alcool||!partie.pot;texte('pot','Cagnotte : '+gorgees(partie.pot)+' pour le perdant');
-  $('regle').hidden=!partie.regle;texte('regle',partie.regle?'Règle du moment : '+partie.regle.texte:'');
   const j=joueurLocal();montrerMain($('mainCartes'),j?mainDe(j):[],j?ciblesDe(j):[],(c,k)=>jouerCarte(j,c,k),j&&!salon?'Les cartes '+de(j.nom):'');
   if(!tele){
     plein(true);
-    const main=j?j.main.length:0, regle=!!partie.regle&&!(salon&&!j), choix=ailleurs?[]:choixBoisson();
-    if((ouvert==='cartes'&&!main)||(ouvert==='accuser'&&!regle)) ouvert='';
-    $('voirCartes').hidden=!main;texte('voirCartes','Cartes ('+main+')');$('voirAccuser').hidden=!regle;
-    montrerDon($('accuser'),'Qui a craqué ?',regle?partie.joueurs.map((x,i)=>({i,nom:x.nom})):null,i=>{ouvert='';craquer(i)});
+    const main=j?j.main.length:0, choix=ailleurs?[]:choixBoisson();
+    if(ouvert==='cartes'&&!main) ouvert='';
+    $('voirCartes').hidden=!main;texte('voirCartes','Cartes ('+main+')');
     const ote=salon&&salon.partout?partie.joueurs.filter(x=>x.tel&&!x.parti):[];$('retirer').hidden=!ote.length;if(ouvert==='retirer'&&!ote.length) ouvert='';
     montrerDon($('retrait'),'Retirer qui ?',ote.length?ote.map(x=>({i:x.tel,nom:x.nom})):null,i=>{ouvert='';sortir(i,true)});
     montrerDon($('don'),tour.joueur.nom+' donne '+gorgees(tour.don)+' : à qui ?',choix.length?choix:null,donner);
@@ -1957,14 +1920,14 @@ const dessinerFete = () => {
   $('sobre').onclick=()=>{j.sobre=!j.sobre;dessinerFete()};
   montrerFlash(partie.flashs.filter(f=>montre()-f.t<6000));
 };
-for(const [b,x] of [['voirTableau','tableau'],['voirCartes','cartes'],['voirAccuser','accuser'],['voirMenu','menu'],['retirer','retirer']]) $(b).onclick=()=>{ouvert=x;dessinerFete()};
+for(const [b,x] of [['voirTableau','tableau'],['voirCartes','cartes'],['voirMenu','menu'],['retirer','retirer']]) $(b).onclick=()=>{ouvert=x;dessinerFete()};
 $('direct').onclick=()=>{ouvert='tableau';dessinerFete()};
 $('tourner').onclick=()=>tournerRoue();
 setInterval(dessinerFete,250);
 const montrerReprise = () => {const g=partieGardee();$('reprendre').hidden=!g||g.mode!==(salon?salon.partout?'partout':'tele':'seul')};
 const aideFete = () => {
   const l=(t,x)=>{const u=texteDe('ul','','liste');u.append(...[...x].sort((a,b)=>(a.rare||0)-(b.rare||0)).map(q=>{const li=document.createElement('li');
-    li.append(texteDe('strong',q.nom),(q.rare?', '+RARETES[q.rare].toLowerCase():'')+(q.vrai?', défi hors écran':'')+(q.alcool?', mode Alcool':q.alcool===false?', sans alcool':'')+' : '+(q.texte||q.aide));return li}));return[texteDe('h2',t),u]};
+    li.append(texteDe('strong',q.nom),(q.rare?', '+RARETES[q.rare].toLowerCase():'')+(q.alcool?', mode Alcool':q.alcool===false?', sans alcool':'')+' : '+(q.texte||q.aide));return li}));return[texteDe('h2',t),u]};
   remplir($('aideFete'),texteDe('p','Après un extrait, la roue peut arriver : elle est composée au hasard et décide toute seule. Plus une part est fine, plus elle est rare et puissante. En mode Alcool, ceux qui ont déjà bien bu ont plus de chances d\'avoir les bonnes cases rares. Les cartes se gagnent sur la roue, elles sont secrètes, et on en garde 3 au maximum.'),
     ...l('La roue quand on trouve',ROUE_GAGNE),...l('La roue quand on perd',ROUE_PERD),...l('Les cartes',Object.values(CARTES)),...l('La roue des happenings, pour tout le monde',HAPPENINGS));
 };
@@ -2101,7 +2064,7 @@ const etatTele=()=>{
       e.pot=partie.alcool?partie.pot:0;e.sobres=partie.joueurs.filter(j=>j.sobre).map(j=>j.tel);e.roue=vueRoue();e.roueHap=vueRoueHap();
       e.mains={};partie.joueurs.forEach(j=>{if(j.tel&&j.main.length)e.mains[j.tel]=mainDe(j)});
       e.hap=vueHap();if(e.hap&&tour.hap.qui) e.hapQui=tour.hap.qui.tel||'-';e.hapAttend=p==='pret'&&hapAttend();
-      e.regle=partie.regle?partie.regle.texte:'';e.flash=partie.flashs.filter(f=>montre()-f.t<6000);
+      e.flash=partie.flashs.filter(f=>montre()-f.t<6000);
       if(salon.partout){                                    // chacun lit l'extrait chez lui, au même passage
         e.fois=FOIS;e.fx=visuels();e.son=$('son').value;e.vue=partie.vue;e.annonce=$('compte').className==='mots'&&p==='pret'?$('compte').textContent:'';
         const envoi=q=>q&&(q.pret||(q.video&&q.fixe&&q.debut!==undefined))?q.video?{id:q.id,video:q.video,debut:q.debut}:{id:q.id,image:q.image,zone:q.zone}:undefined;
@@ -2115,7 +2078,7 @@ const etatTele=()=>{
 const suitePour=()=>{const s=suite();return{fin:!!s.fin,theme:s.item?UN_THEME[s.item.theme]:'',pret:!enSuspens()&&!repit()}};
 /* Le meneur : le premier joueur arrivé et encore là. Il règle et lance la partie depuis son téléphone. Sans télé, c'est la page qui a créé la partie. */
 const meneur=()=>{if(salon.partout)return'';const j=joueurs.find(x=>x.tel&&!absent(x));return j?j.tel:''};
-const CHOIX=['revoirs','son','suggestions','equipes','defis','alcool','dore','tournee'];
+const CHOIX=['revoirs','son','suggestions','equipes','alcool','dore','tournee'];
 const lireReglages=()=>Object.fromEntries([...Object.keys(REGLES),...CHOIX].map(id=>[id,$(id).value]));
 const poserReglages=v=>{
   for(const id in REGLES) if(typeof v[id]==='string') $(id).value=v[id].slice(0,6);
@@ -2182,10 +2145,9 @@ const recevoirTele=m=>{
   if(m.a==='regles'){if(id===meneur()&&!visible('jeu')){erreur('');recevoirRegles(m.v)}return}
   if(m.a==='reprendre'){if(id===meneur()&&visible('accueil'))relancerPartie();return}
   if(m.a==='lancer'){if(id!==meneur())return;if(visible('accueil'))$('lancer').click();else if(visible('fin'))$('rejouer').click();return}
-  if(!partie||!tour||!visible('jeu')||(m.n!==partie.n&&!['stop','sobre','carte','craque'].includes(m.a))) return;   // ceux-là restent valables si le tour vient de changer
+  if(!partie||!tour||!visible('jeu')||(m.n!==partie.n&&!['stop','sobre','carte'].includes(m.a))) return;   // ceux-là restent valables si le tour vient de changer
   const p=phase(), auteur=partie.joueurs.find(j=>j.tel===id);
   if(m.a==='carte'){if(auteur&&m.v)jouerCarte(auteur,String(m.v.c),m.v.k);return}
-  if(m.a==='craque'){if(auteur)craquer(m.v);return}
   if(m.a==='tous'){if(auteur&&m.v)repondreTous(auteur,m.v.c,m.v.ms);return}
   if(m.a==='hap'){if(auteur&&p==='pret'&&tour.hap&&(!tour.hap.qui||tour.hap.qui===auteur))choisirHap(m.v);return}
   if(m.a==='sobre'){if(auteur){auteur.sobre=!auteur.sobre;if(auteur.sobre)flash(auteur.nom+' passe au sans alcool et continue de jouer.')}return}
@@ -2208,7 +2170,7 @@ const installerTele=()=>{
   const d=document.createElement('div');d.id='droite';
   const res=document.createElement('p'), scene=document.createElement('div');res.className='regle';res.id='resultatRoue';scene.id='scene';res.hidden=scene.hidden=true;
   scene.append($('roueHap'),$('happening'),$('roueTele'));$('gauche').append(scene);   // les roues et les happenings passent devant l'image, le tableau des scores ne bouge pas
-  d.append($('scores'),$('pot'),$('regle'),res,$('zoneReponse'),$('tableau'));$('jeu').append(d);
+  d.append($('scores'),$('pot'),res,$('zoneReponse'),$('tableau'));$('jeu').append(d);
   $('resume').hidden=false;
 };
 const ouvrir = async partout => {
@@ -2359,17 +2321,15 @@ const demarrerTel=async code=>{
     montrerSi('tPot',e.pot);texte('tPot','Cagnotte : '+gorgees(e.pot||0)+' pour le perdant');
     montrerRoue($('tRoueHap'),e.roueHap||null,null,'');
     montrerRoue($('tRoue'),e.roue&&e.roue.etat!=='attente'?e.roue:null,null,'');
-    montrerSi('tRegle',e.regle);texte('tRegle','Règle du moment : '+e.regle);
     const main=(e.mains&&e.mains[moi.id])||[];
     montrerMain($('tMain'),main.map(x=>({c:x.c,ok:x.ok&&!oqp})),enJeu?e.joueurs.map((j,i)=>({i,nom:j.nom,moi:j.id===moi.id||(e.equipes>0&&j.eq===monEq)})):[],(c,k)=>agir('carte',{c,k}));
     montrerFlash(e.flash||[]);
-    const accuse=!!e.regle&&enJeu&&dedans, choix=cestMoi&&!oqp&&e.choix?e.choix:[];
+    const choix=cestMoi&&!oqp&&e.choix?e.choix:[];
     const ote=chef?e.joueurs.filter(j=>j.id&&j.id!==moi.id&&!j.parti):[];
     montrerSi('tInviter',p==='salon'&&dedans);montrerSi('tQuitter',(p==='salon'||p==='fin')&&dedans);montrerSi('tRetirer',p==='salon'&&ote.length);montrerSi('tRetirerJeu',ote.length);montrerSi('tInviterJeu',e.alcool);
     montrerDon($('tRetrait'),'Retirer qui ?',ote.length?ote.map(j=>({i:j.id,nom:j.nom})):null,i=>{ouvert='';agir('retirer',i)});
-    if((!enJeu&&ouvert!=='retirer')||(ouvert==='retirer'&&!ote.length)||(ouvert==='cartes'&&!main.length)||(ouvert==='accuser'&&!accuse)) ouvert='';
-    montrerSi('tBarre',enJeu);montrerSi('tVoirTableau',$('tDirect')._coupe||$('tDirect').classList.contains('tasse'));montrerSi('tVoirCartes',main.length);texte('tVoirCartes','Cartes ('+main.length+')');montrerSi('tVoirAccuser',accuse);
-    montrerDon($('tAccuser'),'Qui a craqué ?',accuse?e.joueurs.map((j,i)=>({i,nom:j.nom})):null,i=>{ouvert='';agir('craque',i)});
+    if((!enJeu&&ouvert!=='retirer')||(ouvert==='retirer'&&!ote.length)||(ouvert==='cartes'&&!main.length)) ouvert='';
+    montrerSi('tBarre',enJeu);montrerSi('tVoirTableau',$('tDirect')._coupe||$('tDirect').classList.contains('tasse'));montrerSi('tVoirCartes',main.length);texte('tVoirCartes','Cartes ('+main.length+')');
     montrerDon($('tDon'),'Tu donnes '+gorgees(e.don||0)+' : à qui ?',choix.length?choix:null,i=>agir('donner',i));
     const pid=e.pid||'';
     gererCouche($('tCouche'),$('tFermer'),enJeu?[
@@ -2422,7 +2382,7 @@ const demarrerTel=async code=>{
     return{items:stock[etat.theme].concat(perso),essais:etat.essais};
   });
   $('tReprendre').onclick=()=>agir('reprendre');
-  for(const [b,x] of [['tVoirTableau','tableau'],['tVoirCartes','cartes'],['tVoirAccuser','accuser'],['tVoirMenu','menu'],['tRetirer','retirer'],['tRetirerJeu','retirer']]) $(b).onclick=()=>{ouvert=x;dessiner()};
+  for(const [b,x] of [['tVoirTableau','tableau'],['tVoirCartes','cartes'],['tVoirMenu','menu'],['tRetirer','retirer'],['tRetirerJeu','retirer']]) $(b).onclick=()=>{ouvert=x;dessiner()};
   $('tDirect').onclick=()=>{ouvert='tableau';dessiner()};
   $('tSobre').onclick=()=>{ouvert='';agir('sobre')};
   $('tStop').onclick=()=>confirmer($('tStop'),()=>agir('stop'));
